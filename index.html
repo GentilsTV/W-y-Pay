@@ -3,12 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#10261e">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
 <title>WôyôPay</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
@@ -63,7 +57,7 @@ video{width:100%;border-radius:14px;background:#000;aspect-ratio:1}
     <label for="rn">Nom complet</label><input id="rn" autocomplete="name">
     <label for="rp">Numéro de téléphone</label><input id="rp" type="tel" inputmode="numeric" placeholder="0700000000">
     <div id="reg2" hidden>
-      <label for="ro">Code reçu par SMS</label><input id="ro" inputmode="numeric" maxlength="6">
+      <div id="rotpb"><label for="ro">Code reçu par SMS</label><input id="ro" inputmode="numeric" maxlength="6"></div>
       <label for="rpin">Choisissez un PIN à 4 chiffres</label><input id="rpin" type="password" inputmode="numeric" maxlength="4">
     </div>
     <button class="b" id="rb" onclick="reg()">Recevoir le code par SMS</button>
@@ -195,7 +189,9 @@ function go(v, t) {
 }
 
 /* ---------- Connexion ---------- */
-function swap(reg) { $("loginBox").hidden = reg; $("regBox").hidden = !reg; }
+async function cfg() { if (S.otpReq === undefined) { try { S.otpReq = (await api({ action: "config" })).otpRequired; } catch (e) { S.otpReq = true; } } return S.otpReq; }
+function swap(reg) { $("loginBox").hidden = reg; $("regBox").hidden = !reg;
+  if (reg) act(async () => { const o = await cfg(); $("reg2").hidden = o; $("rotpb").hidden = !o; $("rb").textContent = o ? "Recevoir le code par SMS" : "Créer mon compte"; }); }
 function sess(r, p) { S.token = r.token; S.phone = p; sessionStorage.setItem("wp_t", r.token); localStorage.setItem("wp_p", p); go("home"); }
 function login() { act(async () => {
   const p = norm($("lp").value), pin = $("lpin").value;
@@ -203,16 +199,17 @@ function login() { act(async () => {
   sess(await api({ action: "login", phone: p, pin }), p); $("lpin").value = "";
 }); }
 function reg() { act(async () => {
-  const p = norm($("rp").value);
+  const p = norm($("rp").value), name = $("rn").value.trim();
   if (!p) throw new Error("Numéro invalide (10 chiffres).");
-  if ($("reg2").hidden) {
-    if (!$("rn").value.trim()) throw new Error("Entrez votre nom.");
+  if (!name) throw new Error("Entrez votre nom.");
+  const o = await cfg();
+  if (o && $("reg2").hidden) {
     await api({ action: "request_otp", phone: p });
     $("reg2").hidden = false; $("rb").textContent = "Créer mon compte"; toast("Code envoyé par SMS.");
   } else {
     const pin = $("rpin").value;
     if (!/^\d{4}$/.test(pin)) throw new Error("Le PIN doit avoir 4 chiffres.");
-    sess(await api({ action: "register", phone: p, otp: $("ro").value, pin, name: $("rn").value.trim() }), p);
+    sess(await api({ action: "register", phone: p, otp: o ? $("ro").value : "", pin, name }), p);
   }
 }); }
 function logout() { S.token = ""; sessionStorage.removeItem("wp_t"); $("lp").value = S.phone; go("auth"); }
@@ -291,6 +288,5 @@ function pay() { act(async () => {
 $("lp").value = S.phone;
 go(S.token ? "home" : "auth");
 </script>
-<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
 </body>
 </html>
