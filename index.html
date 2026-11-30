@@ -6,164 +6,190 @@
 <title>WôyôPay</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{--ink:#10261e;--gold:#f5b700;--bg:#f6f7f2;--card:#fff;--mut:#66726c;--in:#0e7a4b;--out:#c0392b;--line:#e3e7e0}
+:root{--ink:#10261e;--ink2:#1c4a37;--gold:#f5b700;--bg:#f2f4ef;--mut:#6b776f;--in:#0e7a4b;--out:#c0392b;--line:#e4e8e1}
 *{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{background:var(--bg);color:var(--ink);min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body{background:var(--bg);color:var(--ink);min-height:100vh}
 [hidden]{display:none!important}
-header{display:flex;align-items:center;gap:8px;padding:14px 16px;background:var(--ink);color:#fff;position:sticky;top:0;z-index:5}
-header button{background:none;border:0;color:#fff;font-size:28px;line-height:1;padding:0 8px}
-header b{font-size:18px}
-.v{padding:16px;max-width:480px;margin:0 auto}
-.logo{font-size:40px;font-weight:800;margin:32px 0 20px;letter-spacing:-1px}.logo span{color:var(--gold);background:var(--ink);padding:0 8px;border-radius:8px;margin-left:2px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+button{font:inherit;cursor:pointer;color:inherit}
+.scr{max-width:480px;margin:0 auto;min-height:100vh}
+.bar{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;background:var(--ink);color:#fff;position:sticky;top:0;z-index:5}
+.bar button{background:none;border:0;color:#fff;font-size:28px;line-height:1;padding:0 8px}.bar b{font-size:18px}
+.v{padding:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
-input,select{width:100%;padding:14px;font-size:17px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input,select{width:100%;padding:15px;font-size:17px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
 input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
-.b{width:100%;margin-top:16px;padding:15px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-size:17px;font-weight:700}
-.l{width:100%;margin-top:8px;padding:12px;border:0;background:none;color:var(--ink);font-size:16px;text-decoration:underline}
-.hero{background:var(--ink);color:#fff;border-radius:18px;padding:22px 20px;margin-bottom:16px}
-.hero small{color:#b9cbc2}
-.bal{font-size:36px;font-weight:800;margin:6px 0 2px;letter-spacing:-.5px}
-.eye{float:right;background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:20px;padding:6px 12px;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
-.grid button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 4px;font-size:14px;font-weight:600;color:var(--ink)}
-.grid button i{display:block;font-style:normal;font-size:26px;margin-bottom:4px}
-.grid .main{background:var(--gold);border-color:var(--gold)}
-h3{font-size:16px;margin:6px 0 8px}
-.row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.row small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
-.pos{color:var(--in)}.neg{color:var(--out)}.mut{color:var(--mut);font-size:14px}
-.pv{margin-top:12px;padding:10px 12px;background:#f1f4ee;border-radius:8px;font-size:14px;color:var(--mut)}
-#qrbox{display:flex;justify-content:center;padding:16px;background:#fff;border-radius:14px;border:1px solid var(--line);min-height:252px;word-break:break-all;font-size:11px}
-video{width:100%;border-radius:14px;background:#000;aspect-ratio:1}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;padding:14px 16px;border-radius:12px;font-size:15px;z-index:9;text-align:center}
+.b{width:100%;margin-top:16px;padding:16px;border:0;border-radius:16px;background:var(--ink);color:#fff;font-size:17px;font-weight:700}
+.l{width:100%;margin-top:8px;padding:12px;border:0;background:none;font-size:16px;text-decoration:underline}
+.pv{margin-top:12px;padding:10px 12px;background:#f1f4ee;border-radius:12px;font-size:14px;color:var(--mut)}
+.mut{color:var(--mut);font-size:14px}
+/* Connexion */
+.hd{background:linear-gradient(160deg,var(--ink),var(--ink2));padding:calc(40px + env(safe-area-inset-top)) 20px 70px;border-radius:0 0 28px 28px}
+.logo{font-size:38px;font-weight:800;color:#fff;letter-spacing:-1px}.logo span{background:var(--gold);color:var(--ink);padding:0 8px;border-radius:9px;margin-left:3px}
+.hd p{color:#b9cbc2;margin-top:8px}
+.au{margin:-44px 16px 0}
+/* Accueil */
+.top{background:linear-gradient(160deg,var(--ink),var(--ink2));color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 112px;text-align:center;border-radius:0 0 30px 30px}
+.tr{display:flex;justify-content:space-between;align-items:center}
+.circ{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);border:0;color:#fff;font-size:20px}
+.chip{background:#fff;color:var(--ink);border-radius:20px;padding:7px 13px;font-weight:700;font-size:14px}
+.bal{font-size:46px;font-weight:800;letter-spacing:-1px;margin-top:12px;display:flex;justify-content:center;align-items:center;gap:10px}
+.bal small{font-size:24px}.bal button{background:none;border:0;font-size:22px;opacity:.85}
+.qc{margin:-96px 18px 0;background:var(--gold);background-image:radial-gradient(circle at 12% 18%,rgba(255,255,255,.35) 0 22px,transparent 23px),radial-gradient(circle at 92% 80%,rgba(16,38,30,.12) 0 34px,transparent 35px);border-radius:28px;padding:14px;box-shadow:0 10px 26px rgba(16,38,30,.18)}
+.qp{background:#fff;border-radius:20px;padding:14px 12px 8px;text-align:center}
+#qrbox{min-height:216px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mut)}
+.pg{height:4px;background:#e9ece6;border-radius:4px;margin:8px 14px 4px;overflow:hidden}.pg i{display:block;height:100%;width:100%;background:var(--gold);transition:width 1s linear}
+.sb{border:0;background:none;font-weight:700;padding:8px;font-size:16px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 4px;padding:22px 12px 14px}
+.tile{background:none;border:0;font-size:13px;font-weight:600;text-align:center}
+.tile i{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;margin:0 auto 6px;font-style:normal;font-size:28px}
+.soon{opacity:.5}
+.hist{background:#fff;border-radius:24px 24px 0 0;padding:14px 18px 30px;min-height:280px;border-top:1px solid var(--line)}
+.hist h3{font-size:16px;color:var(--mut);margin-bottom:4px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
+.row b{font-size:16px}.row small{display:block;color:var(--mut);font-size:13px;margin-top:3px}
+.row .a{font-weight:800;white-space:nowrap}.pos{color:var(--in)}.neg{color:var(--ink)}
+/* Réglages */
+.sec{font-size:14px;font-weight:700;color:var(--mut);margin:18px 4px 8px}
+.set{background:#fff;border-radius:18px;overflow:hidden}
+.set button{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:17px}
+.set button:last-child{border:0}.set i{font-style:normal;font-size:22px;width:28px;text-align:center}
+.set em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut);background:#eef1ec;padding:3px 8px;border-radius:10px}
+video{width:100%;border-radius:20px;background:#000;aspect-ratio:1;object-fit:cover}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;padding:14px 16px;border-radius:14px;font-size:15px;z-index:9;text-align:center}
 </style>
 </head>
 <body>
-<header id="top" hidden><button onclick="go('home')" aria-label="Retour">‹</button><b id="title"></b></header>
+<header id="top" class="bar" hidden><button onclick="go('home')" aria-label="Retour">‹</button><b id="title"></b></header>
 
 <!-- Connexion / inscription -->
-<section id="v-auth" class="v" hidden>
-  <div class="logo">Wôyô<span>Pay</span></div>
-  <div class="card" id="loginBox">
-    <label for="lp">Numéro de téléphone</label>
-    <input id="lp" type="tel" inputmode="numeric" placeholder="0700000000" autocomplete="tel">
-    <label for="lpin">Code PIN à 4 chiffres</label>
-    <input id="lpin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password">
-    <button class="b" onclick="login()">Se connecter</button>
-    <button class="l" onclick="swap(true)">Créer un compte</button>
-  </div>
-  <div class="card" id="regBox" hidden>
-    <label for="rn">Nom complet</label><input id="rn" autocomplete="name">
-    <label for="rp">Numéro de téléphone</label><input id="rp" type="tel" inputmode="numeric" placeholder="0700000000">
-    <div id="reg2" hidden>
-      <div id="rotpb"><label for="ro">Code reçu par SMS</label><input id="ro" inputmode="numeric" maxlength="6"></div>
-      <label for="rpin">Choisissez un PIN à 4 chiffres</label><input id="rpin" type="password" inputmode="numeric" maxlength="4">
+<section id="v-auth" class="scr" hidden>
+  <div class="hd"><div class="logo">Wôyô<span>Pay</span></div><p>Envoyez et recevez de l’argent partout en Afrique.</p></div>
+  <div class="au">
+    <div class="card" id="loginBox">
+      <label for="lp">Numéro de téléphone</label>
+      <input id="lp" type="tel" inputmode="numeric" placeholder="0700000000" autocomplete="tel">
+      <label for="lpin">Code PIN à 4 chiffres</label>
+      <input id="lpin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password">
+      <button class="b" onclick="login()">Se connecter</button>
+      <button class="l" onclick="swap(true)">Créer un compte</button>
     </div>
-    <button class="b" id="rb" onclick="reg()">Recevoir le code par SMS</button>
-    <button class="l" onclick="swap(false)">J’ai déjà un compte</button>
+    <div class="card" id="regBox" hidden>
+      <label for="rn">Nom complet</label><input id="rn" autocomplete="name">
+      <label for="rp">Numéro de téléphone</label><input id="rp" type="tel" inputmode="numeric" placeholder="0700000000">
+      <div id="reg2" hidden>
+        <div id="rotpb"><label for="ro">Code reçu par SMS</label><input id="ro" inputmode="numeric" maxlength="6"></div>
+        <label for="rpin">Choisissez un PIN à 4 chiffres</label><input id="rpin" type="password" inputmode="numeric" maxlength="4">
+      </div>
+      <button class="b" id="rb" onclick="reg()">Créer mon compte</button>
+      <button class="l" onclick="swap(false)">J’ai déjà un compte</button>
+    </div>
   </div>
 </section>
 
 <!-- Accueil -->
-<section id="v-home" class="v" hidden>
-  <div class="hero">
-    <button class="eye" onclick="S.hide=!S.hide;paint()">Afficher / masquer</button>
-    <small id="hp"></small>
-    <div class="bal" id="bal">…</div>
-    <small id="lim"></small>
+<section id="v-home" class="scr" hidden>
+  <div class="top">
+    <div class="tr"><button class="circ" onclick="go('set','Réglages')" aria-label="Réglages">⚙️</button><span class="chip" id="chip"></span></div>
+    <div class="bal"><span id="bal">…</span><button onclick="toggle()" aria-label="Afficher ou masquer le solde" id="eye">👁</button></div>
   </div>
-  <div class="grid">
-    <button onclick="go('send','Envoyer à un compte WôyôPay')"><i>💸</i>Envoyer</button>
-    <button onclick="go('mm','Vers mobile money')"><i>📲</i>Mobile money</button>
-    <button class="main" onclick="go('qr','Mon QR code')"><i>🔳</i>Mon QR</button>
-    <button onclick="go('scan','Scanner')"><i>📷</i>Scanner</button>
-    <button onclick="go('hist','Historique')"><i>🧾</i>Historique</button>
-    <button onclick="go('prof','Profil')"><i>👤</i>Profil</button>
+  <div class="qc"><div class="qp">
+    <div id="qrbox">Chargement…</div>
+    <div class="pg"><i id="pg"></i></div>
+    <button class="sb" onclick="go('scan','Scanner')">📷 Scanner</button>
+  </div></div>
+  <div class="tiles">
+    <button class="tile" onclick="go('send','Envoyer')"><i style="background:#dff3e8">💸</i>Envoyer</button>
+    <button class="tile" onclick="go('mm','Mobile money')"><i style="background:#fff1c9">📲</i>Mobile money</button>
+    <button class="tile" onclick="go('scan','Payer un commerçant')"><i style="background:#fde1ea">🛍️</i>Payer</button>
+    <button class="tile" onclick="go('set','Réglages')"><i style="background:#e1e8fb">👤</i>Mon compte</button>
+    <button class="tile soon" onclick="toast('Bientôt disponible')"><i style="background:#e8f6fb">📞</i>Crédit</button>
+    <button class="tile soon" onclick="toast('Bientôt disponible')"><i style="background:#eee4fb">🌐</i>Internet</button>
+    <button class="tile soon" onclick="toast('Bientôt disponible')"><i style="background:#fff1c9">💡</i>CIE</button>
+    <button class="tile soon" onclick="toast('Bientôt disponible')"><i style="background:#fbe4df">📺</i>Canal+ / TV</button>
   </div>
-  <h3>Dernières opérations</h3>
-  <div class="card" id="recent"></div>
+  <div class="hist"><h3>Historique</h3><div id="hl"></div></div>
 </section>
 
 <!-- Envoyer WôyôPay -> WôyôPay -->
-<section id="v-send" class="v" hidden>
-  <div class="card">
-    <label for="sp">Numéro du destinataire (compte WôyôPay)</label>
-    <input id="sp" type="tel" inputmode="numeric" placeholder="0700000000">
-    <label for="sa">Montant en FCFA</label>
-    <input id="sa" type="number" inputmode="numeric" min="1" oninput="pv('sa','sf',0.0095)">
-    <div class="pv" id="sf">Frais : 0,95 %</div>
-    <button class="b" onclick="send()">Envoyer</button>
-  </div>
-</section>
+<section id="v-send" class="scr v" hidden><div class="card">
+  <label for="sp">Numéro du destinataire (compte WôyôPay)</label>
+  <input id="sp" type="tel" inputmode="numeric" placeholder="0700000000">
+  <label for="sa">Montant en FCFA</label>
+  <input id="sa" type="number" inputmode="numeric" min="1" oninput="pv('sa','sf',0.0095)">
+  <div class="pv" id="sf">Frais : 0,95 %</div>
+  <button class="b" onclick="send()">Envoyer</button>
+</div></section>
 
 <!-- Vers mobile money -->
-<section id="v-mm" class="v" hidden>
-  <div class="card">
-    <label for="mo">Réseau du bénéficiaire</label>
-    <select id="mo"><option value="wave">Wave</option><option value="orange">Orange Money</option><option value="mtn">MTN Money</option><option value="moov">Moov Money</option></select>
-    <label for="mn">Nom du bénéficiaire</label><input id="mn" autocomplete="off">
-    <label for="mp">Numéro du bénéficiaire</label><input id="mp" type="tel" inputmode="numeric" placeholder="0700000000">
-    <label for="ma">Montant reçu par le bénéficiaire (FCFA)</label>
-    <input id="ma" type="number" inputmode="numeric" min="1" oninput="pv('ma','mf',0.03)">
-    <div class="pv" id="mf">Frais : 3 %</div>
-    <button class="b" onclick="mm()">Envoyer</button>
-  </div>
-</section>
-
-<!-- Mon QR -->
-<section id="v-qr" class="v" hidden>
-  <div id="qrbox"></div>
-  <p class="mut" style="text-align:center;margin-top:12px">Ce code change dans <b id="cd">60</b> s. Montrez-le pour recevoir un transfert.</p>
-</section>
+<section id="v-mm" class="scr v" hidden><div class="card">
+  <label for="mo">Réseau du bénéficiaire</label>
+  <select id="mo"><option value="wave">Wave</option><option value="orange">Orange Money</option><option value="mtn">MTN Money</option><option value="moov">Moov Money</option></select>
+  <label for="mn">Nom du bénéficiaire</label><input id="mn" autocomplete="off">
+  <label for="mp">Numéro du bénéficiaire</label><input id="mp" type="tel" inputmode="numeric" placeholder="0700000000">
+  <label for="ma">Montant reçu par le bénéficiaire (FCFA)</label>
+  <input id="ma" type="number" inputmode="numeric" min="1" oninput="pv('ma','mf',0.03)">
+  <div class="pv" id="mf">Frais : 3 %</div>
+  <button class="b" onclick="mm()">Envoyer</button>
+</div></section>
 
 <!-- Scanner -->
-<section id="v-scan" class="v" hidden>
+<section id="v-scan" class="scr v" hidden>
   <video id="vid" playsinline muted></video>
-  <p class="mut" id="sst" style="margin-top:12px">Placez le QR code dans le cadre.</p>
+  <p class="mut" id="sst" style="margin-top:12px;text-align:center">Placez le QR code dans le cadre.</p>
 </section>
 
 <!-- Payer un commerçant -->
-<section id="v-pay" class="v" hidden>
-  <div class="card">
-    <p id="payto" style="font-weight:700"></p>
-    <label for="pa">Montant en FCFA</label><input id="pa" type="number" inputmode="numeric" min="1">
-    <button class="b" onclick="pay()">Payer</button>
+<section id="v-pay" class="scr v" hidden><div class="card">
+  <p id="payto" style="font-weight:700"></p>
+  <label for="pa">Montant en FCFA</label><input id="pa" type="number" inputmode="numeric" min="1">
+  <button class="b" onclick="pay()">Payer</button>
+</div></section>
+
+<!-- Réglages -->
+<section id="v-set" class="scr v" hidden>
+  <div class="sec">Compte</div>
+  <div class="set">
+    <button onclick="toast('Numéro : '+S.phone)"><i>📱</i>Mon numéro <em id="sph"></em></button>
+    <button onclick="toast('Plafond mensuel : '+fmt(S.lim))"><i>📊</i>Plafond mensuel <em id="slim"></em></button>
+    <button onclick="toast('Bientôt disponible')"><i>🪪</i>Augmenter mon plafond <em>Bientôt</em></button>
   </div>
+  <div class="sec">Partager</div>
+  <div class="set"><button onclick="invite()"><i>🔗</i>Inviter un ami à rejoindre WôyôPay</button></div>
+  <div class="sec">Support</div>
+  <div class="set">
+    <button onclick="toast('Bientôt disponible')"><i>📞</i>Contacter le service client <em>Bientôt</em></button>
+    <button onclick="toast('Bientôt disponible')"><i>📍</i>Trouver un point de vente <em>Bientôt</em></button>
+  </div>
+  <div class="sec">Sécurité</div>
+  <div class="set"><button onclick="go('pin','Code secret')"><i>🛡️</i>Modifier mon code secret</button></div>
+  <div class="set" style="margin-top:18px"><button onclick="logout()"><i>🚪</i>Se déconnecter <span class="mut" id="slo"></span></button></div>
+  <p class="mut" style="text-align:center;margin-top:18px">WôyôPay · version 0.3</p>
 </section>
 
-<!-- Historique -->
-<section id="v-hist" class="v" hidden><div class="card" id="hl"></div></section>
-
-<!-- Profil -->
-<section id="v-prof" class="v" hidden>
-  <div class="card">
-    <b id="pf"></b>
-    <p class="mut" id="pl" style="margin-top:6px"></p>
-    <p class="mut" style="margin-top:10px">Pour augmenter votre plafond, la vérification de pièce d’identité sera disponible dans une prochaine version.</p>
-    <button class="b" onclick="logout()">Se déconnecter</button>
-  </div>
-</section>
+<section id="v-pin" class="scr v" hidden><div class="card">
+  <label for="op">Ancien code secret</label><input id="op" type="password" inputmode="numeric" maxlength="4">
+  <label for="np">Nouveau code secret (4 chiffres)</label><input id="np" type="password" inputmode="numeric" maxlength="4">
+  <label for="np2">Confirmez le nouveau code</label><input id="np2" type="password" inputmode="numeric" maxlength="4">
+  <button class="b" onclick="chPin()">Modifier</button>
+</div></section>
 
 <div id="toast" hidden></div>
 
 <script>
-/* === 1. COLLEZ ICI L’ADRESSE /exec DE VOTRE APPLICATION WEB APPS SCRIPT === */
 const API = "https://script.google.com/macros/s/AKfycbyW1HFXK7C_vLhvdNRbroR4-2MUxiAI9vPafCAvJzZ5GgO3PumWbmBMKIGbbqkXx4Y/exec";
 
-const S = { token: sessionStorage.getItem("wp_t") || "", phone: localStorage.getItem("wp_p") || "", bal: 0, lim: 0, hide: false, idem: {} };
+const S = { token: sessionStorage.getItem("wp_t") || "", phone: localStorage.getItem("wp_p") || "", bal: 0, lim: 0, hide: localStorage.getItem("wp_h") === "1", idem: {} };
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ") + " FCFA";
+const F = n => Number(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ");
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "i" + Date.now() + Math.random().toString(36).slice(2));
 const norm = v => { let s = String(v || "").replace(/\D/g, ""); if (s.length === 13 && s.startsWith("225")) s = s.slice(3); return s.length === 10 ? s : ""; };
 const idem = (k, v) => { const key = k + JSON.stringify(v); return S.idem[key] || (S.idem[key] = uuid()); };
 const done = (k, v) => delete S.idem[k + JSON.stringify(v)];
-
 function toast(m) { const t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(S.tt); S.tt = setTimeout(() => t.hidden = true, 3500); }
 async function act(fn) { try { await fn(); } catch (e) { toast(e.message); } }
-
 async function api(p) {
-  if (API.indexOf("COLLEZ") === 0) throw new Error("Configurez l’adresse API dans le fichier.");
   if (S.token) p.token = S.token;
   let r;
   try { r = await (await fetch(API, { method: "POST", body: JSON.stringify(p) })).json(); }
@@ -172,20 +198,47 @@ async function api(p) {
   return r;
 }
 
+/* QR code stylé (points arrondis, repères arrondis, logo WôyôPay au centre). Niveau de correction H. */
+function drawQR(text, size) {
+  size = size || 216;
+  if (!window.QRCode) { const s = document.createElement("span"); s.textContent = "QR indisponible : vérifiez votre connexion."; return s; }
+  const INK = "#10261e", GOLD = "#f5b700", tmp = document.createElement("div");
+  const m = new QRCode(tmp, { text: text, width: 64, height: 64, correctLevel: QRCode.CorrectLevel.H })._oQRCode;
+  const n = m.getModuleCount(), cell = size / (n + 2), o = cell, dpr = window.devicePixelRatio || 1;
+  const cv = document.createElement("canvas"); cv.width = cv.height = size * dpr; cv.style.width = cv.style.height = size + "px";
+  const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  const rr = (x, y, w, h, r, f) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); g.fillStyle = f; g.fill(); };
+  const fz = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7), mid = size / 2, hole = size * 0.16;
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    if (fz(r, c) || !m.isDark(r, c)) continue;
+    const x = o + c * cell, y = o + r * cell;
+    if (Math.hypot(x + cell / 2 - mid, y + cell / 2 - mid) < hole) continue;
+    rr(x + cell * 0.04, y + cell * 0.04, cell * 0.92, cell * 0.92, cell * 0.34, INK);
+  }
+  [[0, 0], [0, n - 7], [n - 7, 0]].forEach(([r, c]) => {
+    const x = o + c * cell, y = o + r * cell;
+    rr(x, y, 7 * cell, 7 * cell, 2 * cell, INK); rr(x + cell, y + cell, 5 * cell, 5 * cell, 1.4 * cell, "#fff"); rr(x + 2 * cell, y + 2 * cell, 3 * cell, 3 * cell, cell, INK);
+  });
+  const L = size * 0.25, x0 = (size - L) / 2; rr(x0, x0, L, L, L * 0.28, "#fff");
+  const l = L * 0.8, y0 = (size - l) / 2; rr(y0, y0, l, l, l * 0.26, INK);
+  g.strokeStyle = GOLD; g.lineWidth = l * 0.13; g.lineCap = g.lineJoin = "round"; g.beginPath();
+  [[.22, .32], [.37, .72], [.5, .46], [.63, .72], [.78, .32]].forEach((p, i) => g[i ? "lineTo" : "moveTo"](y0 + p[0] * l, y0 + p[1] * l)); g.stroke();
+  return cv;
+}
+
+
 /* ---------- Navigation ---------- */
 function stopCam() { clearInterval(S.sc); if (S.cam) { S.cam.getTracks().forEach(t => t.stop()); S.cam = null; } }
 function go(v, t) {
   clearInterval(S.tm); stopCam();
-  document.querySelectorAll(".v").forEach(e => e.hidden = true);
+  document.querySelectorAll("section").forEach(e => e.hidden = true);
   $("v-" + v).hidden = false;
   $("top").hidden = (v === "home" || v === "auth");
   $("title").textContent = t || "";
   scrollTo(0, 0);
   if (v === "home") home();
-  if (v === "qr") qr();
-  if (v === "hist") hist();
   if (v === "scan") scan();
-  if (v === "prof") { $("pf").textContent = S.phone; $("pl").textContent = "Plafond mensuel : " + fmt(S.lim); }
+  if (v === "set") { $("sph").textContent = S.phone; $("slim").textContent = fmt(S.lim); $("slo").textContent = "(" + S.phone + ")"; }
 }
 
 /* ---------- Connexion ---------- */
@@ -212,24 +265,43 @@ function reg() { act(async () => {
     sess(await api({ action: "register", phone: p, otp: o ? $("ro").value : "", pin, name }), p);
   }
 }); }
-function logout() { S.token = ""; sessionStorage.removeItem("wp_t"); $("lp").value = S.phone; go("auth"); }
+function logout() { S.token = ""; sessionStorage.removeItem("wp_t"); $("lp").value = S.phone; go("auth"); swap(false); }
+function chPin() { act(async () => {
+  const o = $("op").value, n = $("np").value;
+  if (!/^\d{4}$/.test(o) || !/^\d{4}$/.test(n)) throw new Error("Les codes doivent avoir 4 chiffres.");
+  if (n !== $("np2").value) throw new Error("Les deux nouveaux codes sont différents.");
+  await api({ action: "change_pin", oldPin: o, newPin: n });
+  ["op", "np", "np2"].forEach(i => $(i).value = ""); toast("Code secret modifié."); go("set", "Réglages");
+}); }
+function invite() { const d = { title: "WôyôPay", text: "Rejoins-moi sur WôyôPay pour envoyer et recevoir de l’argent.", url: location.origin }; if (navigator.share) navigator.share(d).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(d.url); toast("Lien copié."); } }
 
-/* ---------- Accueil / historique ---------- */
-const LB = { TRANSFER: "Transfert WôyôPay", DEPOSIT: "Dépôt", WITHDRAW: "Retrait", PAY: "Paiement commerçant", B2C: "Reçu du compte Business", PAYOUT_HOLD: "Transfert mobile money", PAYOUT_REFUND: "Remboursement" };
+/* ---------- Accueil : solde, QR, historique ---------- */
+const LB = { TRANSFER: "Transfert WôyôPay", DEPOSIT: "Dépôt chez un point de vente", WITHDRAW: "Retrait chez un point de vente", PAY: "Paiement commerçant", B2C: "Reçu du compte Business", PAYOUT_HOLD: "Transfert mobile money", PAYOUT_REFUND: "Remboursement" };
 function rows(a) {
-  if (!a.length) return '<p class="mut">Aucune opération pour le moment. Faites un dépôt chez un point de vente WôyôPay.</p>';
+  if (!a.length) return '<p class="mut" style="padding:16px 0">Aucune opération pour le moment. Faites un dépôt chez un point de vente WôyôPay.</p>';
   const me = "CLIENT_" + S.phone;
   return a.map(t => {
     const out = t.FromAcc === me, amt = Number(t.Amount) + (out && t.Type === "TRANSFER" ? Number(t.Fee) : 0);
-    return `<div class="row"><div><b>${LB[t.Type] || t.Type}</b><small>${new Date(t.Ts).toLocaleString("fr-FR")}${t.Status === "REFUNDED" ? " — remboursé" : ""}</small></div><b class="${out ? "neg" : "pos"}">${out ? "−" : "+"}${fmt(amt)}</b></div>`;
+    return `<div class="row"><div><b>${LB[t.Type] || t.Type}</b><small>${new Date(t.Ts).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}${t.Status === "REFUNDED" ? " · remboursé" : ""}</small></div><span class="a ${out ? "neg" : "pos"}">${out ? "−" : "+"}${F(amt)} F</span></div>`;
   }).join("");
 }
-function paint() { $("bal").textContent = S.hide ? "•••• FCFA" : fmt(S.bal); $("lim").textContent = "Plafond mensuel : " + fmt(S.lim); }
-function home() { $("hp").textContent = "Compte " + S.phone; act(async () => {
-  const b = await api({ action: "balance", type: "CLIENT" }); S.bal = b.balance; S.lim = b.limit; paint();
-  $("recent").innerHTML = rows((await api({ action: "history", type: "CLIENT" })).items.slice(0, 5));
-}); }
-function hist() { act(async () => { $("hl").innerHTML = rows((await api({ action: "history", type: "CLIENT" })).items); }); }
+function paint() { $("bal").innerHTML = S.hide ? "••••" : F(S.bal) + "<small> F</small>"; $("eye").textContent = S.hide ? "🙈" : "👁"; }
+function toggle() { S.hide = !S.hide; localStorage.setItem("wp_h", S.hide ? "1" : "0"); paint(); }
+function home() {
+  $("chip").textContent = "•••• " + S.phone.slice(-4); paint(); qr();
+  act(async () => {
+    const b = await api({ action: "balance", type: "CLIENT" }); S.bal = b.balance; S.lim = b.limit; paint();
+    $("hl").innerHTML = rows((await api({ action: "history", type: "CLIENT" })).items);
+  });
+}
+async function qr() {
+  const run = async () => {
+    try { const r = await api({ action: "qr_generate", type: "CLIENT" }); $("qrbox").replaceChildren(drawQR(r.qr)); S.t = 60; }
+    catch (e) { $("qrbox").textContent = "QR indisponible : " + e.message; S.t = 5; }
+  };
+  S.t = 60; await run();
+  S.tm = setInterval(() => { S.t--; $("pg").style.width = Math.max(S.t, 0) / 60 * 100 + "%"; if (S.t <= 0) { S.t = 60; run(); } }, 1000);
+}
 function pv(i, o, rate) { const a = Math.round(+$(i).value) || 0, f = Math.round(a * rate); $(o).textContent = a ? "Frais : " + fmt(f) + " — total débité : " + fmt(a + f) : "Frais : " + (rate * 100).toString().replace(".", ",") + " %"; }
 
 /* ---------- Transferts ---------- */
@@ -252,17 +324,10 @@ function mm() { act(async () => {
   done("m", v); $("ma").value = ""; toast("Transfert en cours. Vous serez remboursé automatiquement en cas d’échec."); go("home");
 }); }
 
-/* ---------- QR code ---------- */
-function qr() {
-  const run = () => act(async () => {
-    const r = await api({ action: "qr_generate", type: "CLIENT" }), box = $("qrbox"); box.innerHTML = ""; S.t = 60;
-    if (window.QRCode) new QRCode(box, { text: r.qr, width: 220, height: 220 }); else box.textContent = r.qr;
-  });
-  run(); S.tm = setInterval(() => { S.t--; $("cd").textContent = Math.max(S.t, 0); if (S.t <= 0) run(); }, 1000);
-}
+/* ---------- Scanner ---------- */
 async function scan() {
   const st = $("sst");
-  if (!("BarcodeDetector" in window)) { st.textContent = "Le scan n’est pas pris en charge par ce navigateur. Saisissez le numéro dans Envoyer."; return; }
+  if (!("BarcodeDetector" in window)) { st.textContent = "Le scan n’est pas pris en charge par ce navigateur. Ouvrez WôyôPay dans Chrome."; return; }
   try {
     S.cam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
     $("vid").srcObject = S.cam; await $("vid").play();
@@ -273,7 +338,7 @@ async function scan() {
 function onScan(v) {
   const p = v.split("|");
   if (p.length === 4 && p[0] === "BUSINESS") { S.qr = v; $("payto").textContent = "Paiement au commerçant " + p[1]; $("pa").value = ""; go("pay", "Payer"); }
-  else if (p.length === 4 && p[0] === "CLIENT") { $("sp").value = p[1]; go("send", "Envoyer à un compte WôyôPay"); }
+  else if (p.length === 4 && p[0] === "CLIENT") { $("sp").value = p[1]; go("send", "Envoyer"); }
   else { toast("QR code non reconnu."); go("home"); }
 }
 function pay() { act(async () => {
