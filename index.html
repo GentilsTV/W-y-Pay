@@ -7,60 +7,104 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{--ink:#10261e;--ink2:#1c4a37;--gold:#f5b700;--bg:#f2f4ef;--mut:#6b776f;--in:#0e7a4b;--out:#c0392b;--line:#e4e8e1}
-*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--ink);min-height:100vh}
 [hidden]{display:none!important}
 button{font:inherit;cursor:pointer;color:inherit}
+svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .scr{max-width:480px;margin:0 auto;min-height:100vh}
 .bar{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;background:var(--ink);color:#fff;position:sticky;top:0;z-index:5}
 .bar button{background:none;border:0;color:#fff;font-size:28px;line-height:1;padding:0 8px}.bar b{font-size:18px}
 .v{padding:16px}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
-input,select{width:100%;padding:15px;font-size:17px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
-input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+input{width:100%;padding:15px;font-size:17px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
 .b{width:100%;margin-top:16px;padding:16px;border:0;border-radius:16px;background:var(--ink);color:#fff;font-size:17px;font-weight:700}
 .l{width:100%;margin-top:8px;padding:12px;border:0;background:none;font-size:16px;text-decoration:underline}
 .pv{margin-top:12px;padding:10px 12px;background:#f1f4ee;border-radius:12px;font-size:14px;color:var(--mut)}
 .mut{color:var(--mut);font-size:14px}
+.lg{position:relative;display:grid;place-items:center;border-radius:12px;color:#fff;font-weight:800;overflow:hidden;flex:none}
+.lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:3px}
 /* Connexion */
 .hd{background:linear-gradient(160deg,var(--ink),var(--ink2));padding:calc(40px + env(safe-area-inset-top)) 20px 70px;border-radius:0 0 28px 28px}
 .logo{font-size:38px;font-weight:800;color:#fff;letter-spacing:-1px}.logo span{background:var(--gold);color:var(--ink);padding:0 8px;border-radius:9px;margin-left:3px}
 .hd p{color:#b9cbc2;margin-top:8px}
 .au{margin:-44px 16px 0}
+/* Verrouillage */
+#v-lock{background:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(36px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom))}
+#v-lock h2{margin-top:14px;font-size:20px}
+#v-lock p{text-align:center;color:var(--mut);margin-top:6px;max-width:260px}
+.dots{display:flex;gap:18px;margin:34px 0 10px;position:relative}
+.dots i{width:16px;height:16px;border-radius:50%;background:#d9e6df;transition:.15s}.dots i.on{background:var(--ink);transform:scale(1.15)}
+.dots.err{animation:sh .35s}@keyframes sh{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);width:100%;max-width:340px;margin-top:auto}
+.kp button{background:none;border:0;height:72px;font-size:30px;font-weight:600;border-radius:16px;display:grid;place-items:center}
+.kp button:active{background:#eef1ec}.kp .s{font-size:14px;font-weight:700}.kp svg.i{font-size:30px}
 /* Accueil */
 .top{background:linear-gradient(160deg,var(--ink),var(--ink2));color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 112px;text-align:center;border-radius:0 0 30px 30px}
 .tr{display:flex;justify-content:space-between;align-items:center}
-.circ{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);border:0;color:#fff;font-size:20px}
+.circ{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);border:0;color:#fff;font-size:20px;display:grid;place-items:center}
 .chip{background:#fff;color:var(--ink);border-radius:20px;padding:7px 13px;font-weight:700;font-size:14px}
 .bal{font-size:46px;font-weight:800;letter-spacing:-1px;margin-top:12px;display:flex;justify-content:center;align-items:center;gap:10px}
-.bal small{font-size:24px}.bal button{background:none;border:0;font-size:22px;opacity:.85}
+.bal small{font-size:24px}.bal button{background:none;border:0;font-size:24px;opacity:.85;display:grid;place-items:center}
 .qc{margin:-96px 18px 0;background:var(--gold);background-image:radial-gradient(circle at 12% 18%,rgba(255,255,255,.35) 0 22px,transparent 23px),radial-gradient(circle at 92% 80%,rgba(16,38,30,.12) 0 34px,transparent 35px);border-radius:28px;padding:14px;box-shadow:0 10px 26px rgba(16,38,30,.18)}
 .qp{background:#fff;border-radius:20px;padding:14px 12px 8px;text-align:center}
-#qrbox{min-height:216px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mut)}
+.qbox{min-height:216px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mut);cursor:pointer}
 .pg{height:4px;background:#e9ece6;border-radius:4px;margin:8px 14px 4px;overflow:hidden}.pg i{display:block;height:100%;width:100%;background:var(--gold);transition:width 1s linear}
-.sb{border:0;background:none;font-weight:700;padding:8px;font-size:16px}
+.sb{border:0;background:none;font-weight:700;padding:8px;font-size:16px;display:inline-flex;gap:8px;align-items:center}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 4px;padding:22px 12px 14px}
 .tile{background:none;border:0;font-size:13px;font-weight:600;text-align:center}
-.tile i{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;margin:0 auto 6px;font-style:normal;font-size:28px}
-.soon{opacity:.5}
+.tile i{display:grid;place-items:center;width:62px;height:62px;border-radius:20px;margin:0 auto 6px;font-size:28px;color:var(--ink)}
+.soon{opacity:.55}
 .hist{background:#fff;border-radius:24px 24px 0 0;padding:14px 18px 30px;min-height:280px;border-top:1px solid var(--line)}
 .hist h3{font-size:16px;color:var(--mut);margin-bottom:4px}
 .row{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
 .row b{font-size:16px}.row small{display:block;color:var(--mut);font-size:13px;margin-top:3px}
 .row .a{font-weight:800;white-space:nowrap}.pos{color:var(--in)}.neg{color:var(--ink)}
-/* Réglages */
+/* Listes */
 .sec{font-size:14px;font-weight:700;color:var(--mut);margin:18px 4px 8px}
 .set{background:#fff;border-radius:18px;overflow:hidden}
-.set button{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:17px}
-.set button:last-child{border:0}.set i{font-style:normal;font-size:22px;width:28px;text-align:center}
+.set button,.ct{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:17px}
+.set button:last-child,.ct:last-child{border:0}.set button>svg.i{font-size:22px;width:28px}
 .set em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut);background:#eef1ec;padding:3px 8px;border-radius:10px}
-video{width:100%;border-radius:20px;background:#000;aspect-ratio:1;object-fit:cover}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;padding:14px 16px;border-radius:14px;font-size:15px;z-index:9;text-align:center}
+.ct small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.av{width:44px;height:44px;border-radius:50%;background:#e4ece7;display:grid;place-items:center;font-weight:800;color:var(--ink2);flex:none}
+.ac{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--gold);display:grid;place-items:center;font-size:22px;flex:none}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:16px}.kv span{color:var(--mut)}.kv:last-of-type{border:0}
+.pick{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-size:17px;text-align:left}
+.pick b{flex:1}
+.who{display:flex;align-items:center;gap:12px;margin-bottom:6px}.who b{font-size:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;padding:14px 8px}
+.gi{background:none;border:0;text-align:center;font-size:13px;font-weight:600}.gi .lg{width:56px;height:56px;margin:0 auto 6px;border-radius:16px;font-size:22px}
+/* Scanner / Ma carte */
+.full{position:fixed;inset:0;max-width:none;z-index:8;background:#0b0f0d;color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
+.full.lt{background:#fff;color:var(--ink)}
+.x{align-self:flex-start;background:none;border:0;font-size:30px;padding:6px;display:grid;place-items:center}
+.sc{flex:1;width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;background:#111;border:3px solid var(--gold)}
+.hint{background:#1b221f;border-radius:10px;padding:12px 16px;font-size:15px;text-align:center}
+.seg{display:flex;width:100%;max-width:420px;background:rgba(127,127,127,.2);border-radius:30px;padding:5px}
+.seg button{flex:1;border:0;background:none;padding:15px;border-radius:26px;font-size:16px}
+.seg button.on{background:#fff;color:var(--ink);font-weight:700}
+.mc{width:min(86vw,340px);background:linear-gradient(160deg,var(--ink),var(--ink2));border-radius:30px;padding:22px;color:#fff;box-shadow:0 14px 34px rgba(16,38,30,.3)}
+.mc .h{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;margin-bottom:16px}
+.mc .qw{background:#fff;border-radius:20px;padding:12px;display:grid;place-items:center;min-height:240px}
+.mc .nm{margin-top:14px;text-align:center;font-weight:700;letter-spacing:1px}
+.mc .pg{background:rgba(255,255,255,.2);margin:12px 0 0}
+/* Notifications / feuilles */
+#toast{position:fixed;left:14px;right:14px;top:calc(12px + env(safe-area-inset-top));max-width:452px;margin:0 auto;background:#fff;color:var(--ink);padding:12px 14px;border-radius:18px;font-size:15px;line-height:1.35;z-index:30;display:flex;align-items:center;gap:12px;box-shadow:0 12px 32px rgba(16,38,30,.22);border:1px solid var(--line);animation:tin .25s ease}
+@keyframes tin{from{transform:translateY(-24px);opacity:0}}
+#toast i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:18px;flex:none}
+#toast.ok i{background:var(--in)}#toast.err i{background:var(--out)}#toast.info i{background:var(--ink2)}
+#ov{position:fixed;inset:0;background:rgba(10,20,15,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+#sh{background:#fff;width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease;max-height:85vh;overflow:auto}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+#sh h3{font-size:19px;margin-bottom:8px}
 </style>
 </head>
 <body>
-<header id="top" class="bar" hidden><button onclick="go('home')" aria-label="Retour">‹</button><b id="title"></b></header>
+<header id="top" class="bar" hidden><button onclick="back()" aria-label="Retour">‹</button><b id="title"></b></header>
 
 <!-- Connexion / inscription -->
 <section id="v-auth" class="scr" hidden>
@@ -87,34 +131,41 @@ video{width:100%;border-radius:20px;background:#000;aspect-ratio:1;object-fit:co
   </div>
 </section>
 
+<!-- Verrouillage -->
+<section id="v-lock" class="scr" hidden>
+  <div id="lgo"></div>
+  <h2>Bon retour</h2>
+  <p class="mut" id="lnum"></p>
+  <p>Votre code secret est requis pour déverrouiller</p>
+  <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+  <button class="l" style="width:auto;margin:0" onclick="key('x')" aria-label="Effacer"><span id="ibk"></span></button>
+  <div class="kp" id="kp"></div>
+</section>
+
 <!-- Accueil -->
 <section id="v-home" class="scr" hidden>
   <div class="top">
-    <div class="tr"><button class="circ" onclick="go('set','Réglages')" aria-label="Réglages">⚙️</button><span class="chip" id="chip"></span></div>
-    <div class="bal"><span id="bal">…</span><button onclick="toggle()" aria-label="Afficher ou masquer le solde" id="eye">👁</button></div>
+    <div class="tr"><button class="circ" onclick="go('set','Réglages')" aria-label="Réglages" id="igear"></button><span class="chip" id="chip"></span></div>
+    <div class="bal"><span id="bal">…</span><button onclick="toggle()" aria-label="Afficher ou masquer le solde" id="eye"></button></div>
   </div>
   <div class="qc"><div class="qp">
-    <div id="qrbox">Chargement…</div>
+    <div class="qbox" id="qrbox" onclick="openCard()">Chargement…</div>
     <div class="pg"><i id="pg"></i></div>
-    <button class="sb" onclick="go('scan','Scanner')">📷 Scanner</button>
+    <button class="sb" onclick="go('scan')"><span id="iscan"></span>Scanner · Ma carte</button>
   </div></div>
-  <div class="tiles">
-    <button class="tile" onclick="go('send','Envoyer')"><i style="background:#dff3e8">💸</i>Envoyer</button>
-    <button class="tile" onclick="go('mm','Mobile money')"><i style="background:#fff1c9">📲</i>Mobile money</button>
-    <button class="tile" onclick="go('scan','Payer un commerçant')"><i style="background:#fde1ea">🛍️</i>Payer</button>
-    <button class="tile" onclick="go('set','Réglages')"><i style="background:#e1e8fb">👤</i>Mon compte</button>
-    <button class="tile soon" onclick="toast('Bientôt disponible')"><i style="background:#e8f6fb">📞</i>Crédit</button>
-    <button class="tile soon" onclick="toast('Bientôt disponible')"><i style="background:#eee4fb">🌐</i>Internet</button>
-    <button class="tile soon" onclick="toast('Bientôt disponible')"><i style="background:#fff1c9">💡</i>CIE</button>
-    <button class="tile soon" onclick="toast('Bientôt disponible')"><i style="background:#fbe4df">📺</i>Canal+ / TV</button>
-  </div>
+  <div class="tiles" id="tiles"></div>
   <div class="hist"><h3>Historique</h3><div id="hl"></div></div>
 </section>
 
-<!-- Envoyer WôyôPay -> WôyôPay -->
-<section id="v-send" class="scr v" hidden><div class="card">
-  <label for="sp">Numéro du destinataire (compte WôyôPay)</label>
-  <input id="sp" type="tel" inputmode="numeric" placeholder="0700000000">
+<!-- Transfert : choix du destinataire -->
+<section id="v-send" class="scr v" hidden>
+  <input id="sq" placeholder="À : numéro ou nom" oninput="sendList()" autocomplete="off">
+  <div id="sl" style="margin-top:12px"></div>
+</section>
+
+<!-- Transfert : montant -->
+<section id="v-amt" class="scr v" hidden><div class="card">
+  <div class="who"><span class="av" id="ata"></span><div><b id="atn"></b><div class="mut" id="atp"></div></div></div>
   <label for="sa">Montant en FCFA</label>
   <input id="sa" type="number" inputmode="numeric" min="1" oninput="pv('sa','sf',0.0095)">
   <div class="pv" id="sf">Frais : 0,95 %</div>
@@ -123,8 +174,8 @@ video{width:100%;border-radius:20px;background:#000;aspect-ratio:1;object-fit:co
 
 <!-- Vers mobile money -->
 <section id="v-mm" class="scr v" hidden><div class="card">
-  <label for="mo">Réseau du bénéficiaire</label>
-  <select id="mo"><option value="wave">Wave</option><option value="orange">Orange Money</option><option value="mtn">MTN Money</option><option value="moov">Moov Money</option></select>
+  <label>Réseau du bénéficiaire</label>
+  <button class="pick" onclick="pickOp()"><span id="mol"></span><b id="mon"></b><span id="ich"></span></button>
   <label for="mn">Nom du bénéficiaire</label><input id="mn" autocomplete="off">
   <label for="mp">Numéro du bénéficiaire</label><input id="mp" type="tel" inputmode="numeric" placeholder="0700000000">
   <label for="ma">Montant reçu par le bénéficiaire (FCFA)</label>
@@ -133,10 +184,29 @@ video{width:100%;border-radius:20px;background:#000;aspect-ratio:1;object-fit:co
   <button class="b" onclick="mm()">Envoyer</button>
 </div></section>
 
-<!-- Scanner -->
-<section id="v-scan" class="scr v" hidden>
-  <video id="vid" playsinline muted></video>
-  <p class="mut" id="sst" style="margin-top:12px;text-align:center">Placez le QR code dans le cadre.</p>
+<!-- Scanner / Ma carte -->
+<section id="v-scan" class="scr full" hidden>
+  <button class="x" onclick="go('home')" aria-label="Fermer" id="ix"></button>
+  <div class="sc" id="sc-s">
+    <video id="vid" playsinline muted></video>
+    <div class="hint" id="sst">Scanner un code QR pour payer ou envoyer</div>
+  </div>
+  <div class="sc" id="sc-c" hidden>
+    <div class="mc">
+      <div class="h"><span id="mlg"></span>WôyôPay</div>
+      <div class="qw" id="cqr">Chargement…</div>
+      <div class="nm" id="cnm"></div>
+      <div class="pg"><i id="cpg"></i></div>
+    </div>
+  </div>
+  <div class="seg"><button id="t-s" onclick="scanTab('s')">Scanner un code</button><button id="t-c" onclick="scanTab('c')">Ma carte</button></div>
+</section>
+
+<!-- Paiements -->
+<section id="v-pays" class="scr v" hidden>
+  <button class="ct card" style="padding:14px" onclick="S.qrOnly=1;go('scan')"><span class="ac" id="ipsc"></span><span><b>Payer un commerçant</b><small>Scanner son QR code</small></span></button>
+  <input id="pq" placeholder="Chercher par nom" oninput="paysList()" autocomplete="off">
+  <div id="pl"></div>
 </section>
 
 <!-- Payer un commerçant -->
@@ -149,22 +219,26 @@ video{width:100%;border-radius:20px;background:#000;aspect-ratio:1;object-fit:co
 <!-- Réglages -->
 <section id="v-set" class="scr v" hidden>
   <div class="sec">Compte</div>
-  <div class="set">
-    <button onclick="toast('Numéro : '+S.phone)"><i>📱</i>Mon numéro <em id="sph"></em></button>
-    <button onclick="toast('Plafond mensuel : '+fmt(S.lim))"><i>📊</i>Plafond mensuel <em id="slim"></em></button>
-    <button onclick="toast('Bientôt disponible')"><i>🪪</i>Augmenter mon plafond <em>Bientôt</em></button>
-  </div>
+  <div class="set" id="s1"></div>
   <div class="sec">Partager</div>
-  <div class="set"><button onclick="invite()"><i>🔗</i>Inviter un ami à rejoindre WôyôPay</button></div>
+  <div class="set" id="s2"></div>
   <div class="sec">Support</div>
-  <div class="set">
-    <button onclick="toast('Bientôt disponible')"><i>📞</i>Contacter le service client <em>Bientôt</em></button>
-    <button onclick="toast('Bientôt disponible')"><i>📍</i>Trouver un point de vente <em>Bientôt</em></button>
-  </div>
+  <div class="set" id="s3"></div>
   <div class="sec">Sécurité</div>
-  <div class="set"><button onclick="go('pin','Code secret')"><i>🛡️</i>Modifier mon code secret</button></div>
-  <div class="set" style="margin-top:18px"><button onclick="logout()"><i>🚪</i>Se déconnecter <span class="mut" id="slo"></span></button></div>
-  <p class="mut" style="text-align:center;margin-top:18px">WôyôPay · version 0.3</p>
+  <div class="set" id="s4"></div>
+  <div class="set" style="margin-top:18px" id="s5"></div>
+  <p class="mut" style="text-align:center;margin-top:18px">WôyôPay · version 0.4</p>
+</section>
+
+<!-- Plafonds -->
+<section id="v-lim" class="scr v" hidden>
+  <div class="sec" style="margin-top:4px">Plafonds actuels</div>
+  <div class="card" style="padding:6px 16px">
+    <div class="kv"><span>Solde maximum de votre compte</span><b id="l1">…</b></div>
+    <div class="kv"><span>Cumul mensuel maximum</span><b id="l2">…</b></div>
+    <div class="kv"><span id="l3t">Cumul restant autorisé</span><b id="l3">…</b></div>
+  </div>
+  <p class="mut" id="l4" style="padding:0 6px"></p>
 </section>
 
 <section id="v-pin" class="scr v" hidden><div class="card">
@@ -175,30 +249,67 @@ video{width:100%;border-radius:20px;background:#000;aspect-ratio:1;object-fit:co
 </div></section>
 
 <div id="toast" hidden></div>
+<div id="ov" hidden onclick="if(event.target===this){shut();S.cancel&&S.cancel()}"><div id="sh"></div></div>
 
 <script>
 const API = "https://script.google.com/macros/s/AKfycbyW1HFXK7C_vLhvdNRbroR4-2MUxiAI9vPafCAvJzZ5GgO3PumWbmBMKIGbbqkXx4Y/exec";
 
-const S = { token: sessionStorage.getItem("wp_t") || "", phone: localStorage.getItem("wp_p") || "", bal: 0, lim: 0, hide: localStorage.getItem("wp_h") === "1", idem: {} };
+/* Logos : déposez les fichiers dans un dossier "logos" à côté de index.html
+   (wave.png, orange.png, mtn.png, moov.png, woyopay.png). Sans fichier, une pastille de couleur s'affiche. */
+const OPS = { wave: ["Wave", "#1dc8ff", "W"], orange: ["Orange Money", "#ff7900", "O"], mtn: ["MTN Money", "#ffcc00", "M"], moov: ["Moov Money", "#0a6ebd", "M"], woyopay: ["WôyôPay", "#10261e", "W"] };
+const logo = (k, s) => `<span class="lg" style="width:${s}px;height:${s}px;background:${OPS[k][1]};font-size:${s * .45}px;${k === "woyopay" ? "color:#f5b700" : ""}">${OPS[k][2]}<img src="logos/${k}.png" alt="" onerror="this.remove()"></span>`;
+
+const IC = {
+  transfer: "M7 17L17 7M9 7h8v8", mobile: "M7 2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2zM11 18h2",
+  bag: "M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0", user: "M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z",
+  phone: "M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z",
+  globe: "M12 22a10 10 0 100-20 10 10 0 000 20zM2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20", zap: "M13 2L3 14h9l-1 8 10-12h-9z", tv: "M2 7h20v13H2zM17 2l-5 5-5-5",
+  sliders: "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6", eye: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12zM12 15a3 3 0 100-6 3 3 0 000 6z",
+  eyeoff: "M17.9 17.9A10.1 10.1 0 0112 20C5 20 1 12 1 12a18.5 18.5 0 015.1-5.9M9.9 4.2A9.1 9.1 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.2 3.2M1 1l22 22",
+  scan: "M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10", x: "M18 6L6 18M6 6l12 12", chev: "M9 18l6-6-6-6",
+  lock: "M5 11h14v10H5zM8 11V7a4 4 0 018 0v4", share: "M4 12v8h16v-8M16 6l-4-4-4 4M12 2v13", out: "M9 21H5V3h4M16 17l5-5-5-5M21 12H9", chart: "M18 20V10M12 20V4M6 20v-6",
+  pin: "M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0zM12 13a3 3 0 100-6 3 3 0 000 6z", up: "M12 19V5M5 12l7-7 7 7", back: "M19 12H5M12 19l-7-7 7-7",
+  fp: "M12 11v4a8 8 0 01-1.5 4.5M7.5 7.5A6 6 0 0118 10v3M6 11v2a10 10 0 002 6M9 10a3 3 0 016 0v5a14 14 0 01-1 3M3 11a9 9 0 0114-7.5",
+  ok: "M20 6L9 17l-5-5", err: "M12 8v5M12 17h.01", info: "M12 8h.01M11 12h1v5h1", edit: "M3 21l3-1 12-12-2-2L4 18zM14 6l2 2",
+  user2: "M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM19 8v6M22 11h-6"
+};
+const ic = k => `<svg class="i" viewBox="0 0 24 24"><path d="${IC[k]}"/></svg>`;
+
+const S = { token: localStorage.getItem("wp_t") || sessionStorage.getItem("wp_t") || "", phone: localStorage.getItem("wp_p") || "", bal: 0, lim: 0, hide: localStorage.getItem("wp_h") === "1", idem: {}, op: "wave", cur: "" };
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ") + " FCFA";
 const F = n => Number(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "i" + Date.now() + Math.random().toString(36).slice(2));
 const norm = v => { let s = String(v || "").replace(/\D/g, ""); if (s.length === 13 && s.startsWith("225")) s = s.slice(3); return s.length === 10 ? s : ""; };
+const fp = p => p.replace(/(\d{2})(?=\d)/g, "$1 ");
 const idem = (k, v) => { const key = k + JSON.stringify(v); return S.idem[key] || (S.idem[key] = uuid()); };
 const done = (k, v) => delete S.idem[k + JSON.stringify(v)];
-function toast(m) { const t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(S.tt); S.tt = setTimeout(() => t.hidden = true, 3500); }
-async function act(fn) { try { await fn(); } catch (e) { toast(e.message); } }
+const jget = (k) => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch (e) { return []; } };
+
+/* ---------- Notifications et feuilles ---------- */
+function toast(m, t) { t = t || "info"; const e = $("toast"); e.className = t; e.innerHTML = `<i>${ic(t === "ok" ? "ok" : t === "err" ? "x" : "info")}</i><span>${esc(m)}</span>`; e.hidden = false; clearTimeout(S.tt); S.tt = setTimeout(() => e.hidden = true, 3800); }
+function sheet(h) { S.cancel = null; $("sh").innerHTML = h; $("ov").hidden = false; }
+function shut() { $("ov").hidden = true; }
+function ask(title, rows, ok) {
+  return new Promise(r => {
+    sheet(`<h3>${title}</h3>${rows.map(x => `<div class="kv"><span>${x[0]}</span><b>${x[1]}</b></div>`).join("")}<button class="b" id="ok">${ok || "Confirmer"}</button><button class="l" id="no">Annuler</button>`);
+    $("ok").onclick = () => { shut(); r(true); }; $("no").onclick = () => { shut(); r(false); }; S.cancel = () => r(false);
+  });
+}
+async function act(fn) { try { await fn(); } catch (e) { toast(e.message, "err"); } }
 async function api(p) {
   if (S.token) p.token = S.token;
   let r;
   try { r = await (await fetch(API, { method: "POST", body: JSON.stringify(p) })).json(); }
   catch (e) { throw new Error("Connexion impossible. Vérifiez votre réseau."); }
-  if (!r.ok) { if (/Session/.test(r.error || "")) logout(); throw new Error(r.error || "Erreur"); }
+  if (!r.ok) { if (/Session/.test(r.error || "")) { clearTok(); S.phone ? lockShow() : go("auth"); } throw new Error(r.error || "Erreur"); }
   return r;
 }
+function saveTok(t) { S.token = t; clearTok(true); (localStorage.getItem("wp_b") ? localStorage : sessionStorage).setItem("wp_t", t); }
+function clearTok(keep) { if (!keep) S.token = ""; localStorage.removeItem("wp_t"); sessionStorage.removeItem("wp_t"); }
 
-/* QR code stylé (points arrondis, repères arrondis, logo WôyôPay au centre). Niveau de correction H. */
+/* QR code stylé (points arrondis, logo WôyôPay au centre). Niveau de correction H. */
 function drawQR(text, size) {
   size = size || 216;
   if (!window.QRCode) { const s = document.createElement("span"); s.textContent = "QR indisponible : vérifiez votre connexion."; return s; }
@@ -226,26 +337,76 @@ function drawQR(text, size) {
   return cv;
 }
 
-
 /* ---------- Navigation ---------- */
 function stopCam() { clearInterval(S.sc); if (S.cam) { S.cam.getTracks().forEach(t => t.stop()); S.cam = null; } }
+function back() { S.cur === "amt" ? go("send", "Transfert d’argent") : S.cur === "lim" || S.cur === "pin" ? go("set", "Réglages") : go("home"); }
 function go(v, t) {
-  clearInterval(S.tm); stopCam();
+  clearInterval(S.tm); stopCam(); shut(); S.cur = v;
   document.querySelectorAll("section").forEach(e => e.hidden = true);
   $("v-" + v).hidden = false;
-  $("top").hidden = (v === "home" || v === "auth");
+  $("top").hidden = ["home", "auth", "lock", "scan"].includes(v);
   $("title").textContent = t || "";
   scrollTo(0, 0);
   if (v === "home") home();
-  if (v === "scan") scan();
-  if (v === "set") { $("sph").textContent = S.phone; $("slim").textContent = fmt(S.lim); $("slo").textContent = "(" + S.phone + ")"; }
+  if (v === "scan") scanTab(S.qrOnly ? "s" : "s");
+  if (v === "set") settings();
+  if (v === "lim") lim();
+  if (v === "send") { $("sq").value = ""; sendList(); }
+  if (v === "mm") setOp(S.op);
+  if (v === "pays") { $("pq").value = ""; paysList(); }
 }
+
+/* ---------- Verrouillage (PIN + empreinte) ---------- */
+const b64 = a => btoa(String.fromCharCode(...new Uint8Array(a)));
+const unb = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+let pinBuf = "";
+function dots() { [...$("dots").children].forEach((d, i) => d.classList.toggle("on", i < pinBuf.length)); }
+function lockShow() {
+  pinBuf = ""; clearInterval(S.tm); go("lock");
+  $("lgo").innerHTML = logo("woyopay", 64); $("lnum").textContent = "•••• " + S.phone.slice(-4); $("ibk").innerHTML = ic("back");
+  const bio = !!localStorage.getItem("wp_b");
+  $("kp").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button onclick="key('${n}')">${n}</button>`).join("") +
+    `<button class="s" onclick="forgot()">OUBLIÉ ?</button><button onclick="key('0')">0</button>` +
+    (bio ? `<button onclick="bio()" aria-label="Empreinte">${ic("fp")}</button>` : `<button disabled></button>`);
+  dots(); if (bio && S.token) bio();
+}
+function key(d) {
+  if (d === "x") pinBuf = pinBuf.slice(0, -1); else if (pinBuf.length < 4) pinBuf += d;
+  dots(); if (pinBuf.length === 4) unlock();
+}
+async function unlock() {
+  const pin = pinBuf;
+  try { sess(await api({ action: "login", phone: S.phone, pin }), S.phone); }
+  catch (e) { pinBuf = ""; dots(); $("dots").classList.add("err"); setTimeout(() => $("dots").classList.remove("err"), 400); toast(e.message, "err"); }
+}
+async function bio() {
+  try {
+    await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{ type: "public-key", id: unb(localStorage.getItem("wp_b")) }], userVerification: "required", timeout: 60000 } });
+    if (S.token) go("home"); else toast("Entrez votre code secret pour cette fois.", "info");
+  } catch (e) { toast("Empreinte non reconnue. Utilisez votre code secret.", "err"); }
+}
+async function bioEnable() {
+  try {
+    const c = await navigator.credentials.create({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: "WôyôPay" }, user: { id: new TextEncoder().encode(S.phone), name: S.phone, displayName: S.phone }, pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }], authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" }, timeout: 60000 } });
+    localStorage.setItem("wp_b", b64(c.rawId)); saveTok(S.token); toast("Empreinte activée.", "ok");
+  } catch (e) { toast("Activation de l’empreinte annulée.", "info"); }
+}
+function forgot() {
+  sheet(`<h3>Code secret oublié ?</h3><p class="mut">Contactez le service client pour réinitialiser votre code, ou connectez-vous avec un autre compte.</p><button class="b" onclick="other()">Utiliser un autre compte</button><button class="l" onclick="shut()">Fermer</button>`);
+}
+function other() { ["wp_p", "wp_b"].forEach(k => localStorage.removeItem(k)); clearTok(); S.phone = ""; $("lp").value = ""; go("auth"); swap(false); }
 
 /* ---------- Connexion ---------- */
 async function cfg() { if (S.otpReq === undefined) { try { S.otpReq = (await api({ action: "config" })).otpRequired; } catch (e) { S.otpReq = true; } } return S.otpReq; }
 function swap(reg) { $("loginBox").hidden = reg; $("regBox").hidden = !reg;
   if (reg) act(async () => { const o = await cfg(); $("reg2").hidden = o; $("rotpb").hidden = !o; $("rb").textContent = o ? "Recevoir le code par SMS" : "Créer mon compte"; }); }
-function sess(r, p) { S.token = r.token; S.phone = p; sessionStorage.setItem("wp_t", r.token); localStorage.setItem("wp_p", p); go("home"); }
+function sess(r, p) {
+  S.phone = p; localStorage.setItem("wp_p", p); saveTok(r.token); go("home");
+  if (window.PublicKeyCredential && !localStorage.getItem("wp_b") && !localStorage.getItem("wp_bn")) {
+    localStorage.setItem("wp_bn", "1");
+    ask("Activer l’empreinte ?", [["Déverrouillage", "Empreinte digitale"]], "Activer").then(ok => ok && bioEnable());
+  }
+}
 function login() { act(async () => {
   const p = norm($("lp").value), pin = $("lpin").value;
   if (!p || !/^\d{4}$/.test(pin)) throw new Error("Entrez votre numéro (10 chiffres) et votre PIN à 4 chiffres.");
@@ -258,25 +419,27 @@ function reg() { act(async () => {
   const o = await cfg();
   if (o && $("reg2").hidden) {
     await api({ action: "request_otp", phone: p });
-    $("reg2").hidden = false; $("rb").textContent = "Créer mon compte"; toast("Code envoyé par SMS.");
+    $("reg2").hidden = false; $("rb").textContent = "Créer mon compte"; toast("Code envoyé par SMS.", "ok");
   } else {
     const pin = $("rpin").value;
     if (!/^\d{4}$/.test(pin)) throw new Error("Le PIN doit avoir 4 chiffres.");
     sess(await api({ action: "register", phone: p, otp: o ? $("ro").value : "", pin, name }), p);
   }
 }); }
-function logout() { S.token = ""; sessionStorage.removeItem("wp_t"); $("lp").value = S.phone; go("auth"); swap(false); }
+function logout() { clearTok(); lockShow(); }
 function chPin() { act(async () => {
   const o = $("op").value, n = $("np").value;
   if (!/^\d{4}$/.test(o) || !/^\d{4}$/.test(n)) throw new Error("Les codes doivent avoir 4 chiffres.");
   if (n !== $("np2").value) throw new Error("Les deux nouveaux codes sont différents.");
   await api({ action: "change_pin", oldPin: o, newPin: n });
-  ["op", "np", "np2"].forEach(i => $(i).value = ""); toast("Code secret modifié."); go("set", "Réglages");
+  ["op", "np", "np2"].forEach(i => $(i).value = ""); toast("Code secret modifié.", "ok"); go("set", "Réglages");
 }); }
-function invite() { const d = { title: "WôyôPay", text: "Rejoins-moi sur WôyôPay pour envoyer et recevoir de l’argent.", url: location.origin }; if (navigator.share) navigator.share(d).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(d.url); toast("Lien copié."); } }
+function invite() { const d = { title: "WôyôPay", text: "Rejoins-moi sur WôyôPay pour envoyer et recevoir de l’argent.", url: location.origin }; if (navigator.share) navigator.share(d).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(d.url); toast("Lien copié.", "ok"); } }
 
-/* ---------- Accueil : solde, QR, historique ---------- */
+/* ---------- Accueil ---------- */
 const LB = { TRANSFER: "Transfert WôyôPay", DEPOSIT: "Dépôt chez un point de vente", WITHDRAW: "Retrait chez un point de vente", PAY: "Paiement commerçant", B2C: "Reçu du compte Business", PAYOUT_HOLD: "Transfert mobile money", PAYOUT_REFUND: "Remboursement" };
+const TILES = [["transfer", "Transfert", "#dff3e8", "go('send','Transfert d’argent')"], ["mobile", "Mobile money", "#fff1c9", "go('mm','Mobile money')"], ["bag", "Payer", "#fde1ea", "S.qrOnly=0;go('pays','Paiements')"], ["user", "Mon compte", "#e1e8fb", "go('set','Réglages')"],
+  ["phone", "Crédit", "#e8f6fb"], ["globe", "Internet", "#eee4fb"], ["zap", "CIE", "#fff1c9"], ["tv", "Canal+ / TV", "#fbe4df"]];
 function rows(a) {
   if (!a.length) return '<p class="mut" style="padding:16px 0">Aucune opération pour le moment. Faites un dépôt chez un point de vente WôyôPay.</p>';
   const me = "CLIENT_" + S.phone;
@@ -285,46 +448,105 @@ function rows(a) {
     return `<div class="row"><div><b>${LB[t.Type] || t.Type}</b><small>${new Date(t.Ts).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}${t.Status === "REFUNDED" ? " · remboursé" : ""}</small></div><span class="a ${out ? "neg" : "pos"}">${out ? "−" : "+"}${F(amt)} F</span></div>`;
   }).join("");
 }
-function paint() { $("bal").innerHTML = S.hide ? "••••" : F(S.bal) + "<small> F</small>"; $("eye").textContent = S.hide ? "🙈" : "👁"; }
+function paint() { $("bal").innerHTML = S.hide ? "••••" : F(S.bal) + "<small> F</small>"; $("eye").innerHTML = ic(S.hide ? "eyeoff" : "eye"); }
 function toggle() { S.hide = !S.hide; localStorage.setItem("wp_h", S.hide ? "1" : "0"); paint(); }
 function home() {
-  $("chip").textContent = "•••• " + S.phone.slice(-4); paint(); qr();
+  $("chip").textContent = "•••• " + S.phone.slice(-4); $("igear").innerHTML = ic("sliders"); $("iscan").innerHTML = ic("scan");
+  $("tiles").innerHTML = TILES.map(t => `<button class="tile ${t[3] ? "" : "soon"}" onclick="${t[3] || "toast('Bientôt disponible')"}"><i style="background:${t[2]}">${ic(t[0])}</i>${t[1]}</button>`).join("");
+  paint(); qrLoop("qrbox", "pg", 216);
   act(async () => {
     const b = await api({ action: "balance", type: "CLIENT" }); S.bal = b.balance; S.lim = b.limit; paint();
     $("hl").innerHTML = rows((await api({ action: "history", type: "CLIENT" })).items);
   });
 }
-async function qr() {
+function qrLoop(box, bar, size) {
+  let t = 60;
   const run = async () => {
-    try { const r = await api({ action: "qr_generate", type: "CLIENT" }); $("qrbox").replaceChildren(drawQR(r.qr)); S.t = 60; }
-    catch (e) { $("qrbox").textContent = "QR indisponible : " + e.message; S.t = 5; }
+    try { const r = await api({ action: "qr_generate", type: "CLIENT" }); $(box).replaceChildren(drawQR(r.qr, size)); t = 60; }
+    catch (e) { $(box).textContent = "QR indisponible : " + e.message; t = 5; }
   };
-  S.t = 60; await run();
-  S.tm = setInterval(() => { S.t--; $("pg").style.width = Math.max(S.t, 0) / 60 * 100 + "%"; if (S.t <= 0) { S.t = 60; run(); } }, 1000);
+  run();
+  S.tm = setInterval(() => { t--; $(bar).style.width = Math.max(t, 0) / 60 * 100 + "%"; if (t <= 0) { t = 60; run(); } }, 1000);
 }
+function openCard() { go("scan"); scanTab("c"); }
 function pv(i, o, rate) { const a = Math.round(+$(i).value) || 0, f = Math.round(a * rate); $(o).textContent = a ? "Frais : " + fmt(f) + " — total débité : " + fmt(a + f) : "Frais : " + (rate * 100).toString().replace(".", ",") + " %"; }
 
-/* ---------- Transferts ---------- */
-function send() { act(async () => {
-  const to = norm($("sp").value), a = Math.round(+$("sa").value);
-  if (!to || !(a > 0)) throw new Error("Vérifiez le numéro et le montant.");
-  if (to === S.phone) throw new Error("Choisissez un autre numéro que le vôtre.");
-  const f = Math.round(a * 0.0095);
-  if (!confirm("Envoyer " + fmt(a) + " au " + to + " ?\nFrais : " + fmt(f) + "\nTotal débité : " + fmt(a + f))) return;
-  await api({ action: "transfer", to, amount: a, idem: idem("t", [to, a]) });
-  done("t", [to, a]); $("sa").value = ""; toast("Transfert effectué."); go("home");
-}); }
-function mm() { act(async () => {
-  const op = $("mo").value, to = norm($("mp").value), n = $("mn").value.trim(), a = Math.round(+$("ma").value);
-  if (!to || !n || !(a > 0)) throw new Error("Renseignez le nom, le numéro et le montant.");
-  const f = Math.round(a * 0.03);
-  if (!confirm("Envoyer " + fmt(a) + " à " + n + " (" + op + ") ?\nFrais : " + fmt(f) + "\nTotal débité : " + fmt(a + f))) return;
-  const v = [op, to, n, a];
-  await api({ action: "transfer_mobile", to, name: n, operator: op, amount: a, idem: idem("m", v) });
-  done("m", v); $("ma").value = ""; toast("Transfert en cours. Vous serez remboursé automatiquement en cas d’échec."); go("home");
+/* ---------- Réglages & plafonds ---------- */
+function settings() {
+  const R = (i, t, a, e) => `<button onclick="${a}">${ic(i)}${t}${e ? `<em>${e}</em>` : ""}</button>`;
+  $("s1").innerHTML = R("phone", "Mon numéro", "", fp(S.phone)) + R("chart", "Plafonds du compte", "go('lim','Plafonds du compte')") + R("up", "Augmenter mon plafond", "toast('Bientôt disponible')", "Bientôt");
+  $("s2").innerHTML = R("share", "Inviter un ami à rejoindre WôyôPay", "invite()");
+  $("s3").innerHTML = R("phone", "Contacter le service client", "toast('Bientôt disponible')", "Bientôt") + R("pin", "Trouver un point de vente", "toast('Bientôt disponible')", "Bientôt");
+  $("s4").innerHTML = R("lock", "Modifier mon code secret", "go('pin','Code secret')") + (window.PublicKeyCredential && !localStorage.getItem("wp_b") ? R("fp", "Activer l’empreinte", "bioEnable()") : "");
+  $("s5").innerHTML = R("out", "Se déconnecter", "logout()", fp(S.phone));
+}
+function lim() { act(async () => {
+  const b = await api({ action: "balance", type: "CLIENT" }), f = v => v == null ? "—" : fmt(v), mois = new Date().toLocaleString("fr-FR", { month: "long" });
+  S.lim = b.limit;
+  $("l1").textContent = f(b.limit); $("l2").textContent = f(b.monthLimit); $("l3").textContent = f(b.monthRemaining); $("l3t").textContent = "Cumul " + mois + " restant autorisé";
+  $("l4").textContent = Number(b.limit) <= 500000 ? "Votre compte n’est pas encore déplafonné : il ne peut pas dépasser " + fmt(b.limit) + "." : "Votre compte dispose du plafond maximum alloué.";
 }); }
 
-/* ---------- Scanner ---------- */
+/* ---------- Transfert : destinataire puis montant ---------- */
+const names = () => { const m = {}; jget("wp_c").concat(jget("wp_f")).forEach(x => { if (x.n && !m[x.p]) m[x.p] = x.n; }); return m; };
+function addFav(p, n) { const f = jget("wp_f").filter(x => x.p !== p); f.unshift({ p, n: n || "" }); localStorage.setItem("wp_f", JSON.stringify(f.slice(0, 8))); }
+function ctItem(p, n) { return `<button class="ct" onclick="toAmt('${p}')"><span class="av">${esc((n || "#").trim()[0] || "#").toUpperCase()}</span><span><b>${esc(n || fp(p))}</b>${n ? `<small>${fp(p)}</small>` : ""}</span></button>`; }
+function sendList() {
+  const q = $("sq").value.trim(), d = q.replace(/\D/g, ""), ql = q.toLowerCase(), ok = x => !q || (x.n || "").toLowerCase().includes(ql) || (d && x.p.includes(d));
+  let h = "";
+  if (norm(q)) h += `<div class="set" style="margin-bottom:12px"><button onclick="toAmt('${norm(q)}')"><span class="ac">${ic("transfer")}</span>Envoyer au ${fp(norm(q))}</button></div>`;
+  h += `<div class="set"><button onclick="$('sq').focus()"><span class="ac" style="background:var(--gold);color:var(--ink)">${ic("user2")}</span>Saisir un nouveau numéro</button><button onclick="S.qrOnly=0;go('scan')"><span class="ac" style="background:#dff3e8;color:var(--ink)">${ic("scan")}</span>Scanner pour envoyer</button></div>`;
+  const fv = jget("wp_f").filter(ok), ct = jget("wp_c").filter(ok);
+  if (fv.length) h += `<div class="sec">Favoris</div><div class="set">${fv.map(x => ctItem(x.p, x.n)).join("")}</div>`;
+  if (navigator.contacts && navigator.contacts.select) h += `<button class="l" onclick="impContacts()">Importer mes contacts</button>`;
+  if (ct.length) h += `<div class="sec">Contacts</div><div class="set">${ct.slice(0, 80).map(x => ctItem(x.p, x.n)).join("")}</div>`;
+  $("sl").innerHTML = h;
+}
+async function impContacts() {
+  try {
+    const r = await navigator.contacts.select(["name", "tel"], { multiple: true }), m = new Map(jget("wp_c").map(x => [x.p, x]));
+    r.forEach(c => (c.tel || []).forEach(t => { const p = norm(t); if (p) m.set(p, { p, n: (c.name && c.name[0]) || "" }); }));
+    localStorage.setItem("wp_c", JSON.stringify([...m.values()].slice(0, 300))); sendList(); toast("Contacts importés.", "ok");
+  } catch (e) {}
+}
+function toAmt(p) {
+  S.to = p; const n = names()[p];
+  $("ata").textContent = (n || "#").trim()[0].toUpperCase(); $("atn").textContent = n || fp(p); $("atp").textContent = n ? fp(p) : "Compte WôyôPay";
+  $("sa").value = ""; $("sf").textContent = "Frais : 0,95 %"; go("amt", "Montant");
+}
+function send() { act(async () => {
+  const to = S.to, a = Math.round(+$("sa").value);
+  if (!to || !(a > 0)) throw new Error("Entrez le montant à envoyer.");
+  if (to === S.phone) throw new Error("Choisissez un autre numéro que le vôtre.");
+  const f = Math.round(a * 0.0095), n = names()[to];
+  if (!await ask("Confirmer le transfert", [["Destinataire", esc(n || fp(to))], ["Montant", fmt(a)], ["Frais", fmt(f)], ["Total débité", fmt(a + f)]], "Envoyer")) return;
+  await api({ action: "transfer", to, amount: a, idem: idem("t", [to, a]) });
+  done("t", [to, a]); addFav(to, n); $("sa").value = ""; toast("Transfert effectué.", "ok"); go("home");
+}); }
+
+/* ---------- Mobile money ---------- */
+function setOp(k) { S.op = k; $("mol").innerHTML = logo(k, 38); $("mon").textContent = OPS[k][0]; $("ich").innerHTML = ic("chev"); shut(); }
+function pickOp() {
+  sheet(`<h3>Réseau du bénéficiaire</h3><div class="set">${["wave", "orange", "mtn", "moov"].map(k => `<button onclick="setOp('${k}')">${logo(k, 40)}<b style="font-weight:600">${OPS[k][0]}</b>${S.op === k ? ic("ok") : ""}</button>`).join("")}</div>`);
+}
+function mm() { act(async () => {
+  const op = S.op, to = norm($("mp").value), n = $("mn").value.trim(), a = Math.round(+$("ma").value);
+  if (!to || !n || !(a > 0)) throw new Error("Renseignez le nom, le numéro et le montant.");
+  const f = Math.round(a * 0.03);
+  if (!await ask("Confirmer le transfert", [["Réseau", OPS[op][0]], ["Bénéficiaire", esc(n)], ["Numéro", fp(to)], ["Montant reçu", fmt(a)], ["Frais", fmt(f)], ["Total débité", fmt(a + f)]], "Envoyer")) return;
+  const v = [op, to, n, a];
+  await api({ action: "transfer_mobile", to, name: n, operator: op, amount: a, idem: idem("m", v) });
+  done("m", v); $("ma").value = ""; toast("Transfert en cours. Remboursement automatique en cas d’échec.", "ok"); go("home");
+}); }
+
+/* ---------- Scanner / Ma carte ---------- */
+function scanTab(t) {
+  clearInterval(S.tm); stopCam();
+  $("sc-s").hidden = t !== "s"; $("sc-c").hidden = t !== "c";
+  $("v-scan").classList.toggle("lt", t === "c"); $("t-s").classList.toggle("on", t === "s"); $("t-c").classList.toggle("on", t === "c");
+  $("ix").innerHTML = ic("x"); $("mlg").innerHTML = logo("woyopay", 40); $("cnm").textContent = "•••• " + S.phone.slice(-4);
+  if (t === "s") scan(); else qrLoop("cqr", "cpg", 230);
+}
 async function scan() {
   const st = $("sst");
   if (!("BarcodeDetector" in window)) { st.textContent = "Le scan n’est pas pris en charge par ce navigateur. Ouvrez WôyôPay dans Chrome."; return; }
@@ -338,20 +560,33 @@ async function scan() {
 function onScan(v) {
   const p = v.split("|");
   if (p.length === 4 && p[0] === "BUSINESS") { S.qr = v; $("payto").textContent = "Paiement au commerçant " + p[1]; $("pa").value = ""; go("pay", "Payer"); }
-  else if (p.length === 4 && p[0] === "CLIENT") { $("sp").value = p[1]; go("send", "Envoyer"); }
-  else { toast("QR code non reconnu."); go("home"); }
+  else if (p.length === 4 && p[0] === "CLIENT") { const to = norm(p[1]); if (to) toAmt(to); else { toast("QR code non reconnu.", "err"); go("home"); } }
+  else { toast("QR code non reconnu.", "err"); go("home"); }
 }
 function pay() { act(async () => {
   const a = Math.round(+$("pa").value);
   if (!(a > 0)) throw new Error("Entrez un montant.");
-  if (!confirm("Payer " + fmt(a) + " ?")) return;
+  if (!await ask("Confirmer le paiement", [["Commerçant", esc($("payto").textContent.replace("Paiement au commerçant ", ""))], ["Montant", fmt(a)]], "Payer")) return;
   await api({ action: "pay_business", qr: S.qr, amount: a, idem: idem("p", [S.qr, a]) });
-  done("p", [S.qr, a]); toast("Paiement effectué."); go("home");
+  done("p", [S.qr, a]); toast("Paiement effectué.", "ok"); go("home");
 }); }
 
+/* ---------- Paiements (services à venir) ---------- */
+const SERV = [["Factures", [["Canal+", "#111"], ["SODECI", "#2f9e6e"], ["Factures CIE", "#f08a24"], ["CANALBOX", "#e8559b"], ["StarTimes", "#2a6fdb"], ["MySol", "#0b3d2e"], ["Lumos", "#3b3f9e"]]],
+  ["Recharges", [["Crédit", "#0e7a4b"], ["Internet", "#7b4fd0"], ["SOTRA Liberté", "#2f9e6e"], ["SOTRA Abonnement", "#2f9e6e"], ["Pont HKB", "#d9534f"]]],
+  ["Éducation", [["MENAET Inscription", "#3a8f4a"], ["SEDEC Daloa", "#d4a017"], ["Université Polytechnique", "#2a4fa0"], ["L’Ardoise", "#c0392b"]]]];
+function paysList() {
+  const q = $("pq").value.trim().toLowerCase();
+  $("pl").innerHTML = SERV.map(([c, a]) => { a = a.filter(x => x[0].toLowerCase().includes(q)); return a.length ? `<div class="sec">${c}</div><div class="set"><div class="grid4">${a.map(x => `<button class="gi" onclick="toast('Bientôt disponible')"><span class="lg" style="background:${x[1]}">${esc(x[0][0])}</span>${esc(x[0])}</button>`).join("")}</div></div>` : ""; }).join("") || '<p class="mut" style="padding:16px">Aucun service trouvé.</p>';
+}
+
 /* ---------- Démarrage ---------- */
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) S.hid = Date.now();
+  else if (S.phone && S.hid && Date.now() - S.hid > 60000 && !["auth", "lock"].includes(S.cur)) lockShow();
+});
 $("lp").value = S.phone;
-go(S.token ? "home" : "auth");
+S.phone ? lockShow() : go("auth");
 </script>
 </body>
 </html>
