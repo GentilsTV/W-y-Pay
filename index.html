@@ -20,20 +20,22 @@ button{font:inherit;cursor:pointer;color:inherit}
 svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .scr{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh}
 .bar{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;background:var(--ink);color:#fff;position:sticky;top:0;z-index:5}
-.bar button{background:none;border:0;color:#fff;font-size:28px;line-height:1;padding:0 8px}.bar b{font-size:18px}
+.bar button{background:none;border:0;color:#fff;font-size:28px;line-height:1;padding:0 8px}.bar b{font-size:18px;flex:1}
+.bar .add-btn{background:rgba(255,255,255,.16);border:0;color:#fff;font-size:14px;font-weight:700;padding:8px 13px;border-radius:20px;display:inline-flex;align-items:center;gap:6px}
 .v{padding:16px}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
 input{width:100%;padding:15px;font-size:17px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
 input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
-.b{width:100%;margin-top:16px;padding:16px;border:0;border-radius:16px;background:var(--ink);color:#fff;font-size:17px;font-weight:700}
+.b{width:100%;margin-top:16px;padding:16px;border:0;border-radius:16px;background:var(--ink);color:#fff;font-size:17px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.b.sec-b{background:#eef2ee;color:var(--ink)}
 .l{width:100%;margin-top:8px;padding:12px;border:0;background:none;font-size:16px;text-decoration:underline}
 .pv{margin-top:12px;padding:10px 12px;background:#f1f4ee;border-radius:12px;font-size:14px;color:var(--mut)}
 .mut{color:var(--mut);font-size:14px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
 .up{margin:0!important;aspect-ratio:1.4;border:2px dashed #b9c7bf;border-radius:16px;background:#fff;display:grid!important;place-items:center;text-align:center;color:var(--ink)!important;font-weight:700;overflow:hidden;cursor:pointer;font-size:15px!important;line-height:1.6}
 .up img{width:100%;height:100%;object-fit:cover}.up svg{font-size:26px}
-.chp{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.chp button{border:1.5px solid var(--line);background:#fff;padding:10px 14px;border-radius:20px;font-size:15px}.chp button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chp{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.chp button{border:1.5px solid var(--line);background:#fff;padding:9px 14px;border-radius:20px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}.chp button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .st{display:flex;gap:12px;align-items:flex-start}.st i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:20px;flex:none}
 .lg{position:relative;display:grid;place-items:center;border-radius:12px;color:#fff;font-weight:800;overflow:hidden;flex:none}
 .lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:3px}
@@ -45,17 +47,20 @@ input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1p
 /* Verrouillage */
 #v-lock{background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom))}
 #v-lock h2{margin-top:14px;font-size:20px}
-#v-lock p{text-align:center;color:var(--mut);margin-top:6px;max-width:260px}
-.dots{display:flex;gap:18px;margin:28px 0 6px;position:relative}
+#v-lock p{text-align:center;color:var(--mut);margin-top:6px;max-width:280px}
+.dots{display:flex;gap:18px;margin:22px 0 6px;position:relative}
 .dots i{width:16px;height:16px;border-radius:50%;background:#d9e6df;transition:.15s}.dots i.on{background:var(--ink);transform:scale(1.15)}
 .dots.err{animation:sh .35s}@keyframes sh{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
-.kp{display:grid;grid-template-columns:repeat(3,1fr);width:100%;max-width:340px;margin-top:18px}
-.kp button{background:none;border:0;height:clamp(52px,8dvh,68px);font-size:28px;font-weight:600;border-radius:16px;display:grid;place-items:center}
-.kp button:active{background:#eef1ec}.kp .s{font-size:14px;font-weight:700}.kp svg.i{font-size:30px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);width:100%;max-width:340px;margin-top:12px}
+.kp button{background:none;border:0;height:clamp(50px,7.5dvh,64px);font-size:28px;font-weight:600;border-radius:16px;display:grid;place-items:center}
+.kp button:active{background:#eef1ec}.kp .s{font-size:13px;font-weight:700}.kp svg.i{font-size:30px}
+.switch-acc{margin-top:10px;background:#f2f4ef;border:1px solid var(--line);color:var(--ink);padding:10px 18px;border-radius:20px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
 /* Accueil */
 .top{background:linear-gradient(160deg,var(--ink),var(--ink2));color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 112px;text-align:center;border-radius:0 0 30px 30px}
 .tr{display:flex;justify-content:space-between;align-items:center}
-.circ{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);border:0;color:#fff;font-size:20px;display:grid;place-items:center}
+.tr-r{display:flex;align-items:center;gap:8px;position:relative}
+.circ{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);border:0;color:#fff;font-size:20px;display:grid;place-items:center;position:relative}
+.badge-dot{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--ink2)}
 .chip{background:#fff;color:var(--ink);border-radius:20px;padding:7px 13px;font-weight:700;font-size:14px}
 .bal{font-size:46px;font-weight:800;letter-spacing:-1px;margin-top:12px;display:flex;justify-content:center;align-items:center;gap:10px}
 .bal small{font-size:24px}.bal button{background:none;border:0;font-size:24px;opacity:.85;display:grid;place-items:center}
@@ -68,11 +73,46 @@ input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1p
 .tile{background:none;border:0;font-size:13px;font-weight:600;text-align:center}
 .tile i{display:grid;place-items:center;width:62px;height:62px;border-radius:20px;margin:0 auto 6px;font-size:28px;color:var(--ink)}
 .soon{opacity:.55}
+/* Bande défilante d'informations WôyôPay */
+.ann-wrap{padding:4px 14px 14px}
+.ann-rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none;padding:2px 2px 6px}
+.ann-rail::-webkit-scrollbar{display:none}
+.ann-card{flex:0 0 88%;scroll-snap-align:start;border-radius:22px;padding:16px;position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid rgba(16,38,30,.06);box-shadow:0 6px 18px rgba(16,38,30,.06);text-align:left;cursor:pointer}
+.ann-txt{flex:1;min-width:0;padding-right:18px}
+.ann-badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:3px 9px;border-radius:10px;background:rgba(255,255,255,.72);color:var(--ink);margin-bottom:6px}
+.ann-card h4{font-size:17px;font-weight:800;line-height:1.25;color:var(--ink)}
+.ann-card p{font-size:13px;line-height:1.38;color:#2c3d35;margin-top:5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ann-ico{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;font-size:26px;background:rgba(255,255,255,.78);flex:none}
+.ann-close{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.65);color:var(--ink);font-size:16px;font-weight:700;display:grid;place-items:center;z-index:2}
+.ann-dots{display:flex;justify-content:center;gap:6px;margin-top:4px}
+.ann-dots i{width:6px;height:6px;border-radius:50%;background:#c9d3cd;display:block;transition:.2s}
+.ann-dots i.on{width:18px;border-radius:6px;background:var(--ink2)}
 .hist{background:#fff;border-radius:24px 24px 0 0;padding:14px 18px 30px;min-height:280px;border-top:1px solid var(--line)}
-.hist h3{font-size:16px;color:var(--mut);margin-bottom:4px}
-.row{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
-.row b{font-size:16px}.row small{display:block;color:var(--mut);font-size:13px;margin-top:3px}
-.row .a{font-weight:800;white-space:nowrap}.pos{color:var(--in)}.neg{color:var(--ink)}
+.hist-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.hist-hd h3{font-size:16px;color:var(--mut)}
+.hist-hd button{background:none;border:0;color:var(--ink2);font-size:14px;font-weight:700;padding:4px 8px;border-radius:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 4px;border-bottom:1px solid var(--line);width:100%;background:none;border-top:0;border-left:0;border-right:0;text-align:left}
+.row:active{background:#f7f9f6}
+.row b{font-size:15px;display:block;line-height:1.3}.row small{display:block;color:var(--mut);font-size:13px;margin-top:3px}
+.row .a{font-weight:800;white-space:nowrap;font-size:15px}.pos{color:var(--in)}.neg{color:var(--ink)}
+/* Coffres */
+.v-tot{text-align:center;padding:18px 12px 14px}
+.v-tot span{font-size:12px;font-weight:700;letter-spacing:.8px;color:var(--mut);text-transform:uppercase}
+.v-tot .v-bal{font-size:38px;font-weight:800;margin-top:6px;display:flex;justify-content:center;align-items:center;gap:10px}
+.v-tot .v-bal button{background:none;border:0;font-size:22px;color:var(--mut);display:grid;place-items:center}
+.prot{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:14px}
+.prot-l{display:flex;align-items:center;gap:12px;font-weight:600;font-size:16px}
+.sw{width:50px;height:28px;border-radius:20px;background:#d6ddd8;border:0;position:relative;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw.on{background:var(--ink)}.sw.on::after{left:25px}
+.vcard{display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px;width:100%;padding:0;text-align:left}
+.vcard:active{transform:scale(.99)}
+.vico{width:84px;height:84px;display:grid;place-items:center;font-size:32px;flex:none}
+.vinfo{flex:1;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.vinfo b{font-size:17px;line-height:1.25}.vinfo span{font-weight:800;font-size:17px;white-space:nowrap}
+.v-hero{border-radius:22px;padding:22px 18px;text-align:center;margin-bottom:14px}
+.v-hero .vi{width:64px;height:64px;border-radius:20px;margin:0 auto 10px;display:grid;place-items:center;font-size:30px;background:rgba(255,255,255,.75)}
+.v-hero b{font-size:20px;display:block}.v-hero .vb{font-size:34px;font-weight:800;margin-top:6px}
 /* Listes */
 .sec{font-size:14px;font-weight:700;color:var(--mut);margin:18px 4px 8px}
 .set{background:#fff;border-radius:18px;overflow:hidden}
@@ -82,7 +122,7 @@ input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1p
 .ct small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
 .av{width:44px;height:44px;border-radius:50%;background:#e4ece7;display:grid;place-items:center;font-weight:800;color:var(--ink2);flex:none}
 .ac{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--gold);display:grid;place-items:center;font-size:22px;flex:none}
-.kv{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:16px}.kv span{color:var(--mut)}.kv:last-of-type{border:0}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}.kv span{color:var(--mut)}.kv b{text-align:right;word-break:break-word}.kv:last-of-type{border:0}
 .pick{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-size:17px;text-align:left}
 .pick b{flex:1}
 .who{display:flex;align-items:center;gap:12px;margin-bottom:6px}.who b{font-size:18px}
@@ -103,11 +143,16 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
 .mc .qw{background:#fff;border-radius:20px;padding:12px;display:grid;place-items:center;min-height:240px}
 .mc .nm{margin-top:14px;text-align:center;font-weight:700;letter-spacing:1px}
 .mc .pg{background:rgba(255,255,255,.2);margin:12px 0 0}
-/* Notifications / feuilles */
-#toast{position:fixed;left:14px;right:14px;top:calc(12px + env(safe-area-inset-top));max-width:452px;margin:0 auto;background:#fff;color:var(--ink);padding:12px 14px;border-radius:18px;font-size:15px;line-height:1.35;z-index:30;display:flex;align-items:center;gap:12px;box-shadow:0 12px 32px rgba(16,38,30,.22);border:1px solid var(--line);animation:tin .25s ease}
+/* Notifications professionnelles / feuilles */
+#toast{position:fixed;left:14px;right:14px;top:calc(12px + env(safe-area-inset-top));max-width:452px;margin:0 auto;background:#fff;color:var(--ink);padding:13px 15px;border-radius:18px;font-size:14px;line-height:1.38;z-index:30;display:flex;align-items:flex-start;gap:12px;box-shadow:0 14px 36px rgba(16,38,30,.24);border:1px solid var(--line);border-left:5px solid var(--ink2);animation:tin .25s ease}
 @keyframes tin{from{transform:translateY(-24px);opacity:0}}
-#toast i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:18px;flex:none}
-#toast.ok i{background:var(--in)}#toast.err i{background:var(--out)}#toast.info i{background:var(--ink2)}
+#toast i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:18px;flex:none;margin-top:1px}
+#toast.ok{border-left-color:var(--in)}#toast.ok i{background:var(--in)}
+#toast.err{border-left-color:var(--out)}#toast.err i{background:var(--out)}
+#toast.info{border-left-color:var(--ink2)}#toast.info i{background:var(--ink2)}
+.t-body{flex:1;min-width:0}.t-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.t-title{font-weight:800;font-size:15px;color:var(--ink)}.t-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:#eef2ee;color:var(--ink2);white-space:nowrap}.t-msg{color:var(--mut);margin-top:3px;font-size:13px}
+.notif-item{padding:13px 4px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}.notif-item:last-child{border:0}
+.notif-ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:17px;flex:none}
 #ov{position:fixed;inset:0;background:rgba(10,20,15,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 #sh{background:#fff;width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease;max-height:85vh;overflow:auto}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
@@ -115,7 +160,7 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
 </style>
 </head>
 <body>
-<header id="top" class="bar" hidden><button onclick="back()" aria-label="Retour">‹</button><b id="title"></b></header>
+<header id="top" class="bar" hidden><button onclick="back()" aria-label="Retour">‹</button><b id="title"></b><button id="topAct" class="add-btn" hidden></button></header>
 
 <!-- Connexion / inscription -->
 <section id="v-auth" class="scr" hidden>
@@ -150,12 +195,19 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
   <p>Votre code secret est requis pour déverrouiller</p>
   <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
   <div class="kp" id="kp"></div>
+  <button class="switch-acc" onclick="switchAccount()"><span id="iswitch"></span>Changer de compte</button>
 </section>
 
 <!-- Accueil -->
 <section id="v-home" class="scr" hidden>
   <div class="top">
-    <div class="tr"><button class="circ" onclick="go('set','Réglages')" aria-label="Réglages" id="igear"></button><span class="chip" id="chip"></span></div>
+    <div class="tr">
+      <button class="circ" onclick="go('set','Réglages')" aria-label="Réglages" id="igear"></button>
+      <span class="chip" id="chip"></span>
+      <div class="tr-r">
+        <button class="circ" onclick="openNotifsSheet()" aria-label="Notifications" id="ibell"></button>
+      </div>
+    </div>
     <div class="bal"><span id="bal">…</span><button onclick="toggle()" aria-label="Afficher ou masquer le solde" id="eye"></button></div>
   </div>
   <div class="qc"><div class="qp">
@@ -164,7 +216,46 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
     <button class="sb" onclick="go('scan')"><span id="iscan"></span>Scanner · Ma carte</button>
   </div></div>
   <div class="tiles" id="tiles"></div>
-  <div class="hist"><h3>Historique</h3><div id="hl"></div></div>
+  <div class="ann-wrap" id="annWrap" hidden>
+    <div class="ann-rail" id="annRail"></div>
+    <div class="ann-dots" id="annDots"></div>
+  </div>
+  <div class="hist">
+    <div class="hist-hd"><h3>Historique</h3><button onclick="go('txs','Transactions')">Tout voir ›</button></div>
+    <div id="hl"></div>
+  </div>
+</section>
+
+<!-- Transactions (recherche + filtres) -->
+<section id="v-txs" class="scr v" hidden>
+  <input id="txq" type="search" placeholder="Rechercher par nom, numéro ou montant" oninput="renderTxs()" autocomplete="off">
+  <div class="chp" id="txf" style="margin:12px 0"></div>
+  <div class="card" style="padding:4px 14px" id="txl"></div>
+</section>
+
+<!-- Coffres -->
+<section id="v-vaults" class="scr v" hidden>
+  <div class="v-tot">
+    <span>Solde total des coffres</span>
+    <div class="v-bal"><span id="vtot">0 F</span><button onclick="toggleV()" aria-label="Afficher ou masquer le solde des coffres" id="veye"></button></div>
+  </div>
+  <div class="prot">
+    <div class="prot-l"><span id="ishield" style="font-size:22px;color:var(--ink);display:grid"></span><span>Protéger vos Coffres</span></div>
+    <button class="sw" id="vsw" onclick="toggleVaultLock()" aria-label="Protéger vos Coffres"></button>
+  </div>
+  <div id="vlist"></div>
+</section>
+
+<!-- Détail d'un coffre -->
+<section id="v-vault" class="scr v" hidden>
+  <div class="v-hero" id="vhero"></div>
+  <div class="two">
+    <button class="b" style="margin-top:0" onclick="vaultMove('in')">+ Déposer</button>
+    <button class="b sec-b" style="margin-top:0" onclick="vaultMove('out')">− Retirer</button>
+  </div>
+  <div class="sec">Opérations du coffre</div>
+  <div class="card" style="padding:4px 14px" id="vhl"></div>
+  <button class="l" id="vdel" style="color:var(--out)" onclick="delVault()">Supprimer ce coffre</button>
 </section>
 
 <!-- Transfert : choix du destinataire -->
@@ -237,7 +328,7 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
   <div class="sec">Sécurité</div>
   <div class="set" id="s4"></div>
   <div class="set" style="margin-top:18px" id="s5"></div>
-  <p class="mut" style="text-align:center;margin-top:18px">WôyôPay · version 0.5</p>
+  <p class="mut" style="text-align:center;margin-top:18px">WôyôPay · version 0.8</p>
 </section>
 
 <!-- Plafonds -->
@@ -281,8 +372,6 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
 <script>
 const API = "https://script.google.com/macros/s/AKfycbyW1HFXK7C_vLhvdNRbroR4-2MUxiAI9vPafCAvJzZ5GgO3PumWbmBMKIGbbqkXx4Y/exec";
 
-/* Logos : déposez les fichiers dans un dossier "logos" à côté de index.html
-   (wave.png, orange.png, mtn.png, moov.png, woyopay.png). Sans fichier, une pastille de couleur s'affiche. */
 const OPS = { wave: ["Wave", "#1dc8ff", "W"], orange: ["Orange Money", "#ff7900", "O"], mtn: ["MTN Money", "#ffcc00", "M"], moov: ["Moov Money", "#0a6ebd", "M"], woyopay: ["WôyôPay", "#10261e", "W"] };
 const logo = (k, s) => `<span class="lg" style="width:${s}px;height:${s}px;background:${OPS[k][1]};font-size:${s * .45}px;${k === "woyopay" ? "color:#f5b700" : ""}">${OPS[k][2]}<img src="logos/${k}.png" alt="" onerror="this.remove()"></span>`;
 
@@ -298,24 +387,210 @@ const IC = {
   pin: "M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0zM12 13a3 3 0 100-6 3 3 0 000 6z", up: "M12 19V5M5 12l7-7 7 7", back: "M19 12H5M12 19l-7-7 7-7",
   fp: "M12 11v4a8 8 0 01-1.5 4.5M7.5 7.5A6 6 0 0118 10v3M6 11v2a10 10 0 002 6M9 10a3 3 0 016 0v5a14 14 0 01-1 3M3 11a9 9 0 0114-7.5",
   ok: "M20 6L9 17l-5-5", err: "M12 8v5M12 17h.01", info: "M12 8h.01M11 12h1v5h1", edit: "M3 21l3-1 12-12-2-2L4 18zM14 6l2 2",
-  user2: "M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM19 8v6M22 11h-6"
+  user2: "M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM19 8v6M22 11h-6",
+  vault: "M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2zM7 20v2M17 20v2M9 12a2 2 0 104 0 2 2 0 10-4 0M16 9h2M16 12h2M16 15h2",
+  shield: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4",
+  dl: "M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3",
+  plus: "M12 5v14M5 12h14",
+  home: "M3 10l9-7 9 7v10a2 2 0 01-2 2H5a2 2 0 01-2-2zM9 22V12h6v10",
+  sack: "M9 3h6l-1.5 3h-3zM6 14c0-4 2.5-7 6-7s6 3 6 7a5 5 0 01-5 5h-2a5 5 0 01-5-5zM12 11v6M10 13h4",
+  gift: "M20 12v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 110-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 100-5C13 2 12 7 12 7z",
+  bell: "M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0",
+  swacc: "M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16",
+  mega: "M3 11l18-5v12L3 13v-2zM11.6 16.8a3 3 0 11-5.8-1.6"
 };
 const ic = k => `<svg class="i" viewBox="0 0 24 24"><path d="${IC[k]}"/></svg>`;
 
-const S = { token: localStorage.getItem("wp_t") || sessionStorage.getItem("wp_t") || "", phone: localStorage.getItem("wp_p") || "", bal: 0, lim: 0, hide: localStorage.getItem("wp_h") === "1", idem: {}, op: "wave", cur: "" };
+const S = {
+  token: localStorage.getItem("wp_t") || sessionStorage.getItem("wp_t") || "",
+  phone: localStorage.getItem("wp_p") || "",
+  userName: localStorage.getItem("wp_un") || "",
+  bal: 0, lim: 0,
+  hide: localStorage.getItem("wp_h") === "1",
+  hideV: localStorage.getItem("wp_hv") === "1",
+  idem: {}, op: "wave", cur: "",
+  txs: [], txCat: "all",
+  vaults: [], curVault: "",
+  anns: []
+};
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ") + " FCFA";
 const F = n => Number(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "i" + Date.now() + Math.random().toString(36).slice(2));
 const norm = v => { let s = String(v || "").replace(/\D/g, ""); if (s.length === 13 && s.startsWith("225")) s = s.slice(3); return s.length === 10 ? s : ""; };
-const fp = p => p.replace(/(\d{2})(?=\d)/g, "$1 ");
+const fp = p => p ? p.replace(/(\d{2})(?=\d)/g, "$1 ") : "";
 const idem = (k, v) => { const key = k + JSON.stringify(v); return S.idem[key] || (S.idem[key] = uuid()); };
 const done = (k, v) => delete S.idem[k + JSON.stringify(v)];
-const jget = (k) => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch (e) { return []; } };
+const jget = (k, def) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : (def || []); } catch (e) { return def || []; } };
+const jset = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
-/* ---------- Notifications et feuilles ---------- */
-function toast(m, t) { t = t || "info"; const e = $("toast"); e.className = t; e.innerHTML = `<i>${ic(t === "ok" ? "ok" : t === "err" ? "x" : "info")}</i><span>${esc(m)}</span>`; e.hidden = false; clearTimeout(S.tt); S.tt = setTimeout(() => e.hidden = true, 3800); }
+/* ---------- Bande défilante d'informations WôyôPay (Google Sheet / Tableau de bord) ---------- */
+const ANN_THEMES = {
+  rose: { bg: "#fce7f3", fg: "#9d174d", icon: "vault" },
+  violet: { bg: "#ede9fe", fg: "#5b21b6", icon: "chart" },
+  vert: { bg: "#dcfce7", fg: "#166534", icon: "shield" },
+  or: { bg: "#fef3c7", fg: "#92400e", icon: "mega" }
+};
+const DEFAULT_ANNS = [
+  { id: "def_1", title: "Coffre business & épargne", message: "Gardez de l'argent de côté pour vos projets, factures ou dépenses prévues avec vos coffres WôyôPay.", badge: "WôyôPay", color: "rose", target: "vaults" },
+  { id: "def_2", title: "Reçus & suivi des mouvements", message: "Appuyez sur n'importe quelle opération de l'historique pour consulter ses détails et télécharger votre reçu.", badge: "Service", color: "violet", target: "txs" },
+  { id: "def_3", title: "Déplafonnez votre compte", message: "Vérifiez votre pièce d'identité dans Réglages pour augmenter vos limites de détention et de cumul.", badge: "Sécurité", color: "vert", target: "kyc" }
+];
+const annClosedKey = () => "wp_ann_closed_" + (S.phone || "guest");
+
+function renderAnns(list) {
+  const closed = new Set(jget(annClosedKey()));
+  const items = (list || []).filter(a => !closed.has(String(a.id || a.title)));
+  S.anns = items;
+  const wrap = $("annWrap"), rail = $("annRail"), dots = $("annDots");
+  clearInterval(S.annTm);
+  if (!items.length) { wrap.hidden = true; return; }
+  wrap.hidden = false;
+
+  rail.innerHTML = items.map((a, idx) => {
+    const th = ANN_THEMES[String(a.color || "").toLowerCase()] || ANN_THEMES.or;
+    const icoKey = a.icon && IC[a.icon] ? a.icon : th.icon;
+    return `<div class="ann-card" style="background:${th.bg}" onclick="openAnn(${idx})">
+      <button type="button" class="ann-close" aria-label="Masquer cette annonce" onclick="event.stopPropagation();dismissAnn('${esc(String(a.id || a.title))}')">×</button>
+      <div class="ann-txt">
+        <span class="ann-badge">${esc(a.badge || "WôyôPay")}</span>
+        <h4>${esc(a.title)}</h4>
+        <p>${esc(a.message || "")}</p>
+      </div>
+      <span class="ann-ico" style="color:${th.fg}">${ic(icoKey)}</span>
+    </div>`;
+  }).join("");
+
+  dots.innerHTML = items.length > 1
+    ? items.map((_, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("")
+    : "";
+
+  let curIdx = 0;
+  const syncDot = () => {
+    const cardW = rail.firstElementChild ? rail.firstElementChild.offsetWidth + 12 : 1;
+    curIdx = Math.min(items.length - 1, Math.max(0, Math.round(rail.scrollLeft / cardW)));
+    [...dots.children].forEach((d, i) => d.classList.toggle("on", i === curIdx));
+  };
+  rail.onscroll = syncDot;
+
+  if (items.length > 1) {
+    S.annTm = setInterval(() => {
+      if (S.cur !== "home") return;
+      curIdx = (curIdx + 1) % items.length;
+      const cardW = rail.firstElementChild ? rail.firstElementChild.offsetWidth + 12 : 0;
+      rail.scrollTo({ left: curIdx * cardW, behavior: "smooth" });
+      syncDot();
+    }, 4500);
+  }
+}
+function dismissAnn(id) {
+  const closed = new Set(jget(annClosedKey()));
+  closed.add(String(id));
+  jset(annClosedKey(), [...closed]);
+  renderAnns(S.anns);
+}
+function openAnn(idx) {
+  const a = S.anns[idx];
+  if (!a) return;
+  const mapTarget = { vaults: ["vaults", "Coffres"], txs: ["txs", "Transactions"], kyc: ["kyc", "Déplafonner mon compte"], send: ["send", "Transfert d’argent"], mm: ["mm", "Mobile money"] };
+  const actBtn = a.target && mapTarget[a.target]
+    ? `<button class="b" onclick="shut();go('${mapTarget[a.target][0]}','${mapTarget[a.target][1]}')">Découvrir</button>`
+    : "";
+  sheet(`<h3>${esc(a.title)}</h3><p class="mut" style="margin-top:6px;font-size:15px;line-height:1.5;color:var(--ink)">${esc(a.message || "")}</p>${actBtn}<button class="l" onclick="shut()">Fermer</button>`);
+}
+async function loadAnnouncements() {
+  const cached = jget("wp_ann_cache", null);
+  renderAnns(Array.isArray(cached) && cached.length ? cached : DEFAULT_ANNS);
+  try {
+    const r = await api({ action: "announcements" });
+    if (Array.isArray(r.items) && r.items.length) {
+      jset("wp_ann_cache", r.items);
+      renderAnns(r.items);
+    }
+  } catch (e) {}
+}
+
+/* ---------- Notifications professionnelles & Centre de notifications ---------- */
+const nKey = () => "wp_notifs_" + (S.phone || "guest");
+function pushNotif(title, msg, kind, tag, silent) {
+  kind = kind || "info";
+  tag = tag || "Mouvement";
+  const item = { id: "N-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), title, msg, kind, tag, ts: new Date().toISOString() };
+  if (S.phone) {
+    const list = jget(nKey());
+    list.unshift(item);
+    jset(nKey(), list.slice(0, 60));
+  }
+  paintBell();
+  if (!silent) {
+    const e = $("toast");
+    e.className = kind;
+    e.innerHTML = `<i>${ic(kind === "ok" ? "ok" : kind === "err" ? "x" : "bell")}</i><div class="t-body"><div class="t-top"><span class="t-title">${esc(title)}</span><span class="t-tag">${esc(tag)}</span></div><div class="t-msg">${esc(msg)}</div></div>`;
+    e.hidden = false;
+    clearTimeout(S.tt);
+    S.tt = setTimeout(() => e.hidden = true, 4600);
+  }
+}
+function toast(m, t) {
+  const kind = t || "info";
+  const title = kind === "ok" ? "Opération confirmée" : (kind === "err" ? "Alerte WôyôPay" : "Information");
+  pushNotif(title, m, kind, kind === "ok" ? "Succès" : (kind === "err" ? "Erreur" : "Info"));
+}
+function paintBell() {
+  const b = $("ibell");
+  if (!b) return;
+  const unread = localStorage.getItem("wp_nread_" + S.phone) === "1" ? 0 : jget(nKey()).length;
+  b.innerHTML = ic("bell") + (unread > 0 ? '<span class="badge-dot"></span>' : "");
+}
+function openNotifsSheet() {
+  localStorage.setItem("wp_nread_" + S.phone, "1");
+  paintBell();
+  const list = jget(nKey());
+  const html = list.length
+    ? list.map(n => {
+      const bg = n.kind === "ok" ? "var(--in)" : (n.kind === "err" ? "var(--out)" : "var(--ink2)");
+      const dt = new Date(n.ts).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      return `<div class="notif-item"><span class="notif-ic" style="background:${bg}">${ic(n.kind === "ok" ? "ok" : (n.kind === "err" ? "x" : "bell"))}</span><div style="flex:1"><b>${esc(n.title)}</b><p class="mut" style="margin-top:2px">${esc(n.msg)}</p><small class="mut" style="font-size:12px">${dt}</small></div></div>`;
+    }).join("")
+    : '<p class="mut" style="padding:14px 0;text-align:center">Aucune notification enregistrée pour ce compte.</p>';
+  sheet(`<h3>Notifications</h3><div style="max-height:55vh;overflow:auto">${html}</div><button class="l" onclick="clearNotifs()">Effacer les notifications</button><button class="b" style="margin-top:8px" onclick="shut()">Fermer</button>`);
+}
+function clearNotifs() {
+  jset(nKey(), []);
+  paintBell();
+  openNotifsSheet();
+}
+function checkIncomingMoves(items) {
+  if (!S.phone || !Array.isArray(items) || !items.length) return;
+  const seenKey = "wp_seen_tx_" + S.phone;
+  const seen = new Set(jget(seenKey));
+  const firstRun = seen.size === 0;
+  const me = "CLIENT_" + S.phone;
+  const incoming = [];
+
+  items.forEach(t => {
+    const id = String(t.Id || t.Ref || t.Ts);
+    if (!seen.has(id)) {
+      seen.add(id);
+      if (!firstRun && t.FromAcc !== me && t.dir !== "out") {
+        incoming.push(t);
+      }
+    }
+  });
+  jset(seenKey, [...seen].slice(-200));
+
+  incoming.slice(0, 3).forEach(t => {
+    const inf = txInfo(t);
+    pushNotif(
+      "Fonds crédités sur votre compte",
+      "Vous avez reçu " + fmt(t.Amount) + (inf.peerName ? " de " + inf.peerName : "") + ". Votre solde WôyôPay a été mis à jour.",
+      "ok",
+      "Crédit reçu"
+    );
+  });
+}
+
 function sheet(h) { S.cancel = null; $("sh").innerHTML = h; $("ov").hidden = false; }
 function shut() { $("ov").hidden = true; }
 function ask(title, rows, ok) {
@@ -336,7 +611,7 @@ async function api(p) {
 function saveTok(t) { S.token = t; clearTok(true); (localStorage.getItem("wp_b") ? localStorage : sessionStorage).setItem("wp_t", t); }
 function clearTok(keep) { if (!keep) S.token = ""; localStorage.removeItem("wp_t"); sessionStorage.removeItem("wp_t"); }
 
-/* QR code stylé (points arrondis, logo WôyôPay au centre). Niveau de correction H. */
+/* QR code stylé */
 function drawQR(text, size) {
   size = size || 216;
   if (!window.QRCode) { const s = document.createElement("span"); s.textContent = "QR indisponible : vérifiez votre connexion."; return s; }
@@ -366,15 +641,24 @@ function drawQR(text, size) {
 
 /* ---------- Navigation ---------- */
 function stopCam() { clearInterval(S.sc); if (S.cam) { S.cam.getTracks().forEach(t => t.stop()); S.cam = null; } }
-function back() { S.cur === "amt" ? go("send", "Transfert d’argent") : ["lim", "pin", "kyc"].includes(S.cur) ? go("set", "Réglages") : go("home"); }
+function back() {
+  if (S.cur === "amt") go("send", "Transfert d’argent");
+  else if (S.cur === "vault") go("vaults", "Coffres");
+  else if (["lim", "pin", "kyc"].includes(S.cur)) go("set", "Réglages");
+  else go("home");
+}
 function go(v, t) {
-  clearInterval(S.tm); stopCam(); shut(); S.cur = v;
+  clearInterval(S.tm); clearInterval(S.annTm); stopCam(); shut(); S.cur = v;
   document.querySelectorAll("section").forEach(e => e.hidden = true);
   $("v-" + v).hidden = false;
   $("top").hidden = ["home", "auth", "lock", "scan"].includes(v);
   $("title").textContent = t || "";
+  const ta = $("topAct"); ta.hidden = true; ta.onclick = null;
   scrollTo(0, 0);
   if (v === "home") home();
+  if (v === "txs") initTxs();
+  if (v === "vaults") vaultsShow();
+  if (v === "vault") vaultDetail();
   if (v === "scan") scanTab(S.qrOnly ? "s" : "s");
   if (v === "set") settings();
   if (v === "lim") lim();
@@ -397,6 +681,7 @@ function kr() { if (hasBio() && !pinBuf.length) bio(); else key("x"); }
 function lockShow() {
   pinBuf = ""; clearInterval(S.tm); go("lock");
   $("lgo").innerHTML = logo("woyopay", 64); $("lnum").textContent = "•••• " + S.phone.slice(-4);
+  $("iswitch").innerHTML = ic("swacc");
   $("kp").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button onclick="key('${n}')">${n}</button>`).join("") +
     `<button class="s" onclick="forgot()">OUBLIÉ ?</button><button onclick="key('0')">0</button>` +
     `<button id="kr" onclick="kr()"></button>`;
@@ -424,16 +709,28 @@ async function bioEnable() {
   } catch (e) { toast("Activation de l’empreinte annulée.", "info"); }
 }
 function forgot() {
-  sheet(`<h3>Code secret oublié ?</h3><p class="mut">Contactez le service client pour réinitialiser votre code, ou connectez-vous avec un autre compte.</p><button class="b" onclick="other()">Utiliser un autre compte</button><button class="l" onclick="shut()">Fermer</button>`);
+  sheet(`<h3>Code secret oublié ?</h3><p class="mut">Contactez le service client pour réinitialiser votre code, ou connectez-vous avec un autre compte.</p><button class="b" onclick="switchAccount()">Se connecter avec un autre compte</button><button class="l" onclick="shut()">Fermer</button>`);
 }
-function other() { ["wp_p", "wp_b"].forEach(k => localStorage.removeItem(k)); clearTok(); S.phone = ""; $("lp").value = ""; go("auth"); swap(false); }
+function switchAccount() {
+  ["wp_p", "wp_b", "wp_un", "wp_bn"].forEach(k => localStorage.removeItem(k));
+  clearTok();
+  S.phone = ""; S.userName = ""; S.bal = 0; S.txs = []; S.vaults = [];
+  $("lp").value = ""; $("lpin").value = "";
+  go("auth");
+  swap(false);
+  pushNotif("Session fermée", "Entrez le numéro et le code PIN du compte avec lequel vous souhaitez vous connecter.", "info", "Compte");
+}
 
 /* ---------- Connexion ---------- */
 async function cfg() { if (S.otpReq === undefined) { try { S.otpReq = (await api({ action: "config" })).otpRequired; } catch (e) { S.otpReq = true; } } return S.otpReq; }
 function swap(reg) { $("loginBox").hidden = reg; $("regBox").hidden = !reg;
   if (reg) act(async () => { const o = await cfg(); $("reg2").hidden = o; $("rotpb").hidden = !o; $("rb").textContent = o ? "Recevoir le code par SMS" : "Créer mon compte"; }); }
-function sess(r, p) {
-  S.phone = p; localStorage.setItem("wp_p", p); saveTok(r.token); go("home");
+function sess(r, p, explicitName) {
+  S.phone = p; localStorage.setItem("wp_p", p);
+  const nm = explicitName || r.name || (r.user && r.user.name) || "";
+  if (nm) { S.userName = nm; localStorage.setItem("wp_un", nm); }
+  saveTok(r.token); go("home");
+  pushNotif("Connexion réussie", "Bienvenue sur votre espace WôyôPay (" + fp(p) + ").", "ok", "Sécurité");
   if (window.PublicKeyCredential && !localStorage.getItem("wp_b") && !localStorage.getItem("wp_bn")) {
     localStorage.setItem("wp_bn", "1");
     ask("Activer l’empreinte ?", [["Déverrouillage", "Empreinte digitale"]], "Activer").then(ok => ok && bioEnable());
@@ -455,40 +752,498 @@ function reg() { act(async () => {
   } else {
     const pin = $("rpin").value;
     if (!/^\d{4}$/.test(pin)) throw new Error("Le PIN doit avoir 4 chiffres.");
-    sess(await api({ action: "register", phone: p, otp: o ? $("ro").value : "", pin, name }), p);
+    sess(await api({ action: "register", phone: p, otp: o ? $("ro").value : "", pin, name }), p, name);
   }
 }); }
-function logout() { clearTok(); lockShow(); }
+function logout() {
+  clearTok();
+  lockShow();
+  pushNotif("Compte déconnecté", "Votre session a été verrouillée. Vous pouvez déverrouiller ou changer de compte.", "info", "Session");
+}
 function chPin() { act(async () => {
   const o = $("op").value, n = $("np").value;
   if (!/^\d{4}$/.test(o) || !/^\d{4}$/.test(n)) throw new Error("Les codes doivent avoir 4 chiffres.");
   if (n !== $("np2").value) throw new Error("Les deux nouveaux codes sont différents.");
   await api({ action: "change_pin", oldPin: o, newPin: n });
-  ["op", "np", "np2"].forEach(i => $(i).value = ""); toast("Code secret modifié.", "ok"); go("set", "Réglages");
+  ["op", "np", "np2"].forEach(i => $(i).value = "");
+  pushNotif("Code secret mis à jour", "Votre code PIN à 4 chiffres a bien été modifié.", "ok", "Sécurité");
+  go("set", "Réglages");
 }); }
 function invite() { const d = { title: "WôyôPay", text: "Rejoins-moi sur WôyôPay pour envoyer et recevoir de l’argent.", url: location.origin }; if (navigator.share) navigator.share(d).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(d.url); toast("Lien copié.", "ok"); } }
 
-/* ---------- Accueil ---------- */
-const LB = { TRANSFER: "Transfert WôyôPay", DEPOSIT: "Dépôt chez un point de vente", WITHDRAW: "Retrait chez un point de vente", PAY: "Paiement commerçant", B2C: "Reçu du compte Business", PAYOUT_HOLD: "Transfert mobile money", PAYOUT_REFUND: "Remboursement" };
-const TILES = [["transfer", "Transfert", "#dff3e8", "go('send','Transfert d’argent')"], ["mobile", "Mobile money", "#fff1c9", "go('mm','Mobile money')"], ["bag", "Payer", "#fde1ea", "S.qrOnly=0;go('pays','Paiements')"], ["user", "Mon compte", "#e1e8fb", "go('set','Réglages')"],
-  ["phone", "Crédit", "#e8f6fb"], ["globe", "Internet", "#eee4fb"], ["zap", "CIE", "#fff1c9"], ["tv", "Canal+ / TV", "#fbe4df"]];
+/* ---------- Résolution des noms & Historique enrichi ---------- */
+const names = () => {
+  const m = {};
+  jget("wp_c").concat(jget("wp_f")).forEach(x => { if (x.n && !m[x.p]) m[x.p] = x.n; });
+  return m;
+};
+function rememberName(p, n) {
+  p = norm(p); n = String(n || "").trim();
+  if (!p || !n) return;
+  const f = jget("wp_f");
+  const idx = f.findIndex(x => x.p === p);
+  if (idx >= 0) { f[idx].n = n; jset("wp_f", f); }
+  else {
+    const c = jget("wp_c");
+    const ci = c.findIndex(x => x.p === p);
+    if (ci >= 0) { c[ci].n = n; jset("wp_c", c); }
+    else { c.unshift({ p, n }); jset("wp_c", c.slice(0, 300)); }
+  }
+}
+const accPhone = acc => {
+  const m = String(acc || "").match(/(\d{10})$/);
+  return m ? m[1] : "";
+};
+const LB = {
+  TRANSFER: "Transfert WôyôPay",
+  DEPOSIT: "Dépôt chez un point de vente",
+  WITHDRAW: "Retrait chez un point de vente",
+  PAY: "Paiement commerçant",
+  B2C: "Reçu du compte Business",
+  PAYOUT_HOLD: "Transfert mobile money",
+  PAYOUT_REFUND: "Remboursement",
+  VAULT_IN: "Dépôt dans le coffre",
+  VAULT_OUT: "Retrait du coffre"
+};
+function txInfo(t) {
+  const me = "CLIENT_" + S.phone;
+  const out = t.FromAcc === me || t.dir === "out";
+  const amt = Number(t.Amount) + (out && ["TRANSFER", "PAYOUT_HOLD"].includes(t.Type) ? Number(t.Fee || 0) : 0);
+  const nmap = names();
+  const peerAcc = out ? t.ToAcc : t.FromAcc;
+  const peerPhone = norm(t.PeerPhone || t.Phone || accPhone(peerAcc));
+  const rawName = (out ? (t.ToName || t.RecipientName) : (t.FromName || t.SenderName)) || t.PeerName || t.Name || t.MerchantName || "";
+  if (peerPhone && rawName) rememberName(peerPhone, rawName);
+  const peerName = rawName || (peerPhone ? nmap[peerPhone] : "") || "";
+
+  let title = t.Label || LB[t.Type] || t.Type;
+  let party = peerName || (peerPhone ? fp(peerPhone) : "");
+
+  if (t.Type === "TRANSFER") {
+    if (out) title = "À " + (peerName ? peerName + (peerPhone ? " " + fp(peerPhone) : "") : (peerPhone ? fp(peerPhone) : "un contact"));
+    else title = "De " + (peerName ? peerName + (peerPhone ? " " + fp(peerPhone) : "") : (peerPhone ? fp(peerPhone) : "un contact"));
+  } else if (t.Type === "PAY") {
+    title = "Paiement " + (peerName || t.BusinessName || "commerçant");
+  } else if (t.Type === "PAYOUT_HOLD") {
+    const opLabel = t.Operator && OPS[t.Operator] ? OPS[t.Operator][0] : "Mobile Money";
+    title = "Vers " + (peerName || opLabel) + (peerPhone ? " " + fp(peerPhone) : "");
+  } else if (t.Type === "B2C") {
+    title = "Fonds reçus de " + (peerName || "Business");
+  } else if (t.Type === "DEPOSIT") {
+    title = "Dépôt" + (peerName ? " · " + peerName : " chez un point de vente");
+  } else if (t.Type === "WITHDRAW") {
+    title = "Retrait" + (peerName ? " · " + peerName : "");
+  } else if (t.Type === "VAULT_IN") {
+    title = "Vers coffre " + (t.VaultName || "");
+  } else if (t.Type === "VAULT_OUT") {
+    title = "Du coffre " + (t.VaultName || "");
+  }
+
+  return { out, amt, title, party, peerPhone, peerName };
+}
 function rows(a) {
   if (!a.length) return '<p class="mut" style="padding:16px 0">Aucune opération pour le moment. Faites un dépôt chez un point de vente WôyôPay.</p>';
-  const me = "CLIENT_" + S.phone;
   return a.map(t => {
-    const out = t.FromAcc === me, amt = Number(t.Amount) + (out && t.Type === "TRANSFER" ? Number(t.Fee) : 0);
-    return `<div class="row"><div><b>${LB[t.Type] || t.Type}</b><small>${new Date(t.Ts).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}${t.Status === "REFUNDED" ? " · remboursé" : ""}</small></div><span class="a ${out ? "neg" : "pos"}">${out ? "−" : "+"}${F(amt)} F</span></div>`;
+    const inf = txInfo(t);
+    const dt = new Date(t.Ts).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    const ref = t.Id || t.Ref || t.Ts;
+    return `<button class="row" onclick="openTx('${esc(String(ref))}')"><div><b>${esc(inf.title)}</b><small>${dt}${t.Status === "REFUNDED" ? " · remboursé" : ""}</small></div><span class="a ${inf.out ? "neg" : "pos"}">${inf.out ? "−" : "+"}${F(inf.amt)} F</span></button>`;
   }).join("");
 }
-function paint() { $("bal").innerHTML = S.hide ? "••••" : F(S.bal) + "<small> F</small>"; $("eye").innerHTML = ic(S.hide ? "eyeoff" : "eye"); }
+function mergedHistory(serverItems) {
+  const vtx = jget(vTxKey());
+  const all = (serverItems || []).concat(vtx);
+  all.sort((a, b) => new Date(b.Ts) - new Date(a.Ts));
+  return all;
+}
+function openTx(ref) {
+  const t = S.txs.find(x => String(x.Id || x.Ref || x.Ts) === String(ref));
+  if (!t) return;
+  S.selTx = t;
+  const inf = txInfo(t);
+  const dt = new Date(t.Ts).toLocaleString("fr-FR", { day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const fee = Number(t.Fee || 0);
+  const statusTxt = t.Status === "REFUNDED" ? "Remboursé" : (t.Status === "PENDING" ? "En cours" : "Effectué");
+  const details = [
+    ["Opération", esc(LB[t.Type] || t.Type)],
+    ["Statut", statusTxt],
+    ["Date et heure", dt],
+    [inf.out ? "Bénéficiaire" : "Expéditeur", esc(inf.party || "—")],
+    ["Montant", fmt(t.Amount)],
+    ...(fee > 0 ? [["Frais", fmt(fee)], ["Total", fmt(Number(t.Amount) + fee)]] : []),
+    ["Référence", esc(String(t.Id || t.Ref || ("WP-" + new Date(t.Ts).getTime())))]
+  ];
+  sheet(`<h3>Reçu de transaction</h3>
+    <div style="text-align:center;padding:10px 0 14px">
+      <div style="font-size:30px;font-weight:800;color:${inf.out ? "var(--ink)" : "var(--in)"}">${inf.out ? "−" : "+"}${fmt(inf.amt)}</div>
+      <div class="mut" style="margin-top:4px">${esc(inf.title)}</div>
+    </div>
+    ${details.map(x => `<div class="kv"><span>${x[0]}</span><b>${x[1]}</b></div>`).join("")}
+    <button class="b" onclick="downloadReceipt()">${ic("dl")}Télécharger le reçu</button>
+    <button class="l" onclick="shut()">Fermer</button>`);
+}
+function downloadReceipt() {
+  const t = S.selTx;
+  if (!t) return;
+  const inf = txInfo(t);
+  const W = 760, H = 1040;
+  const cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const g = cv.getContext("2d");
+
+  g.fillStyle = "#f2f4ef";
+  g.fillRect(0, 0, W, H);
+
+  g.fillStyle = "#10261e";
+  g.fillRect(0, 0, W, 240);
+
+  g.fillStyle = "#ffffff";
+  g.font = "800 44px system-ui, -apple-system, sans-serif";
+  g.fillText("Wôyô", 56, 95);
+  const wW = g.measureText("Wôyô").width;
+  g.fillStyle = "#f5b700";
+  g.beginPath();
+  if (g.roundRect) g.roundRect(56 + wW + 8, 54, 102, 52, 12);
+  else g.rect(56 + wW + 8, 54, 102, 52);
+  g.fill();
+  g.fillStyle = "#10261e";
+  g.fillText("Pay", 56 + wW + 18, 95);
+
+  g.fillStyle = "#b9cbc2";
+  g.font = "500 22px system-ui, -apple-system, sans-serif";
+  g.fillText("Reçu officiel de transaction", 56, 145);
+
+  const statusTxt = t.Status === "REFUNDED" ? "REMBOURSÉ" : (t.Status === "PENDING" ? "EN COURS" : "EFFECTUÉ");
+  g.fillStyle = t.Status === "REFUNDED" ? "#c0392b" : "#0e7a4b";
+  g.beginPath();
+  if (g.roundRect) g.roundRect(56, 170, 175, 40, 20);
+  else g.rect(56, 170, 175, 40);
+  g.fill();
+  g.fillStyle = "#ffffff";
+  g.font = "700 18px system-ui, -apple-system, sans-serif";
+  g.fillText(statusTxt, 82, 196);
+
+  g.fillStyle = "#ffffff";
+  g.beginPath();
+  if (g.roundRect) g.roundRect(40, 265, W - 80, 660, 28);
+  else g.rect(40, 265, W - 80, 660);
+  g.fill();
+
+  g.fillStyle = "#6b776f";
+  g.font = "600 20px system-ui, -apple-system, sans-serif";
+  g.fillText("MONTANT DE L'OPÉRATION", 80, 325);
+
+  g.fillStyle = inf.out ? "#10261e" : "#0e7a4b";
+  g.font = "800 54px system-ui, -apple-system, sans-serif";
+  g.fillText((inf.out ? "−" : "+") + fmt(inf.amt), 80, 390);
+
+  g.strokeStyle = "#e4e8e1";
+  g.lineWidth = 2;
+  g.beginPath(); g.moveTo(80, 425); g.lineTo(W - 80, 425); g.stroke();
+
+  const dt = new Date(t.Ts).toLocaleString("fr-FR", { day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const ref = String(t.Id || t.Ref || ("WP-" + new Date(t.Ts).getTime()));
+  const fee = Number(t.Fee || 0);
+  const rowsData = [
+    ["Type d'opération", LB[t.Type] || t.Type],
+    [inf.out ? "Bénéficiaire" : "Expéditeur", inf.party || "—"],
+    ["Compte client", (S.userName ? S.userName + " · " : "") + fp(S.phone)],
+    ["Date et heure", dt],
+    ["Montant net", fmt(t.Amount)],
+    ...(fee > 0 ? [["Frais appliqués", fmt(fee)]] : []),
+    ["Référence", ref]
+  ];
+
+  let y = 480;
+  rowsData.forEach(([k, v]) => {
+    g.fillStyle = "#6b776f";
+    g.font = "500 22px system-ui, -apple-system, sans-serif";
+    g.fillText(k, 80, y);
+
+    g.fillStyle = "#10261e";
+    g.font = "700 22px system-ui, -apple-system, sans-serif";
+    const maxW = 360;
+    let val = String(v);
+    while (g.measureText(val).width > maxW && val.length > 6) val = val.slice(0, -2) + "…";
+    const vw = g.measureText(val).width;
+    g.fillText(val, W - 80 - vw, y);
+    y += 58;
+  });
+
+  g.fillStyle = "#6b776f";
+  g.font = "500 18px system-ui, -apple-system, sans-serif";
+  g.fillText("Document généré électroniquement par WôyôPay.", 80, 975);
+
+  const link = document.createElement("a");
+  link.download = "Recu_WoyoPay_" + ref.replace(/[^a-zA-Z0-9_-]/g, "") + ".png";
+  link.href = cv.toDataURL("image/png");
+  link.click();
+  pushNotif("Reçu téléchargé", "Le reçu de référence " + ref + " a été enregistré sur votre appareil.", "ok", "Reçu");
+}
+
+/* ---------- Écran Transactions complet (recherche & filtres) ---------- */
+function initTxs() {
+  $("txq").value = "";
+  S.txCat = "all";
+  renderTxs();
+}
+function renderTxs() {
+  const cats = [
+    ["all", "Tout"],
+    ["transfer", "Transferts"],
+    ["pay", "Paiements"],
+    ["vault", "Coffre"]
+  ];
+  $("txf").innerHTML = cats.map(([k, l]) => `<button class="${S.txCat === k ? "on" : ""}" onclick="S.txCat='${k}';renderTxs()">${l}</button>`).join("");
+  const q = $("txq").value.trim().toLowerCase();
+  const filtered = S.txs.filter(t => {
+    if (S.txCat === "transfer" && !["TRANSFER", "PAYOUT_HOLD", "PAYOUT_REFUND", "B2C"].includes(t.Type)) return false;
+    if (S.txCat === "pay" && !["PAY", "DEPOSIT", "WITHDRAW"].includes(t.Type)) return false;
+    if (S.txCat === "vault" && !["VAULT_IN", "VAULT_OUT"].includes(t.Type)) return false;
+    if (!q) return true;
+    const inf = txInfo(t);
+    return inf.title.toLowerCase().includes(q) || String(t.Amount).includes(q) || (inf.peerPhone && inf.peerPhone.includes(q.replace(/\s/g, "")));
+  });
+  $("txl").innerHTML = filtered.length ? rows(filtered) : '<p class="mut" style="padding:18px 4px;text-align:center">Aucune transaction trouvée.</p>';
+}
+
+/* ---------- Coffres (Multi-coffres) ---------- */
+const VAULT_STYLES = [
+  { id: "safe", label: "Coffre", icon: "vault", bg: "#f9dff0", fg: "#b81d8a" },
+  { id: "home", label: "Maison / Projet", icon: "home", bg: "#e2def9", fg: "#4c3fb5" },
+  { id: "sack", label: "Épargne", icon: "sack", bg: "#d9effa", fg: "#0e6ba8" },
+  { id: "gold", label: "Réserve", icon: "sack", bg: "#fbf0cc", fg: "#b37b00" },
+  { id: "gift", label: "Cadeau / Fête", icon: "gift", bg: "#dcf4e4", fg: "#0e7a4b" }
+];
+const vStyle = id => VAULT_STYLES.find(x => x.id === id) || VAULT_STYLES[0];
+const vKey = () => "wp_v_" + S.phone;
+const vLockKey = () => "wp_vl_" + S.phone;
+const vTxKey = () => "wp_vtx_" + S.phone;
+
+function loadVaultsLocal() {
+  let list = jget(vKey(), null);
+  if (!list) {
+    list = [{ id: "v_main", name: "Coffre Principal", balance: 0, style: "safe", locked: true }];
+    jset(vKey(), list);
+  }
+  return list;
+}
+function saveVaultsLocal(list) {
+  S.vaults = list;
+  jset(vKey(), list);
+}
+function vaultTotal() {
+  return S.vaults.reduce((s, v) => s + Number(v.balance || 0), 0);
+}
+function spendableBal() {
+  return Math.max(0, Number(S.bal || 0) - vaultTotal());
+}
+function toggleV() {
+  S.hideV = !S.hideV;
+  localStorage.setItem("wp_hv", S.hideV ? "1" : "0");
+  paintVaults();
+}
+function paintVaults() {
+  const tot = vaultTotal();
+  $("vtot").textContent = S.hideV ? "••••" : F(tot) + " F";
+  $("veye").innerHTML = ic(S.hideV ? "eyeoff" : "eye");
+  const locked = localStorage.getItem(vLockKey()) === "1";
+  $("vsw").classList.toggle("on", locked);
+}
+function toggleVaultLock() {
+  const cur = localStorage.getItem(vLockKey()) === "1";
+  localStorage.setItem(vLockKey(), cur ? "0" : "1");
+  paintVaults();
+  pushNotif(
+    cur ? "Protection des coffres désactivée" : "Protection des coffres activée",
+    cur ? "Les retraits depuis vos coffres ne demanderont plus votre code PIN." : "Votre code PIN sera demandé à chaque retrait depuis un coffre.",
+    "ok",
+    "Coffre"
+  );
+}
+function vaultsShow() {
+  const ta = $("topAct");
+  ta.hidden = false;
+  ta.innerHTML = ic("plus") + "Ajouter Coffre";
+  ta.onclick = newVaultSheet;
+  $("ishield").innerHTML = ic("shield");
+
+  S.vaults = loadVaultsLocal();
+  paintVaults();
+  renderVaultList();
+
+  api({ action: "vault_list" }).then(r => {
+    if (Array.isArray(r.vaults) && r.vaults.length) {
+      saveVaultsLocal(r.vaults);
+      paintVaults();
+      renderVaultList();
+    }
+  }).catch(() => {});
+}
+function renderVaultList() {
+  $("vlist").innerHTML = S.vaults.map(v => {
+    const st = vStyle(v.style);
+    const balTxt = S.hideV ? "••••" : F(v.balance || 0) + " F";
+    return `<button class="vcard" onclick="openVault('${esc(v.id)}')">
+      <span class="vico" style="background:${st.bg};color:${st.fg}">${ic(st.icon)}</span>
+      <span class="vinfo"><b>${esc(v.name)}</b><span>${balTxt}</span></span>
+    </button>`;
+  }).join("");
+}
+function newVaultSheet() {
+  let selStyle = "sack";
+  const render = () => {
+    sheet(`<h3>Nouveau coffre</h3>
+      <label for="vname">Nom du coffre (ex : Loyer, Projet, Église TP...)</label>
+      <input id="vname" placeholder="Nom du coffre" autocomplete="off">
+      <label>Icône et couleur</label>
+      <div class="chp" id="vstyles">${VAULT_STYLES.map(s => `<button type="button" class="${selStyle === s.id ? "on" : ""}" data-st="${s.id}" style="${selStyle === s.id ? "" : `background:${s.bg};color:${s.fg};border-color:transparent`}">${ic(s.icon)} ${s.label}</button>`).join("")}</div>
+      <button class="b" id="vcreate">Créer le coffre</button>
+      <button class="l" onclick="shut()">Annuler</button>`);
+    document.querySelectorAll("#vstyles button").forEach(btn => {
+      btn.onclick = () => { const curName = $("vname").value; selStyle = btn.dataset.st; render(); $("vname").value = curName; };
+    });
+    $("vcreate").onclick = () => act(async () => {
+      const name = $("vname").value.trim();
+      if (!name) throw new Error("Entrez un nom pour ce coffre.");
+      const nv = { id: "v_" + Date.now(), name, balance: 0, style: selStyle };
+      try {
+        const r = await api({ action: "vault_create", name, style: selStyle });
+        if (r.vault) nv.id = r.vault.id || nv.id;
+      } catch (e) {}
+      const list = loadVaultsLocal();
+      list.push(nv);
+      saveVaultsLocal(list);
+      shut();
+      pushNotif("Nouveau coffre créé", "Votre coffre « " + name + " » est prêt pour votre épargne.", "ok", "Coffre");
+      vaultsShow();
+    });
+  };
+  render();
+}
+function openVault(id) {
+  S.curVault = id;
+  const v = loadVaultsLocal().find(x => x.id === id);
+  if (!v) return;
+  go("vault", v.name);
+}
+function vaultDetail() {
+  const v = loadVaultsLocal().find(x => x.id === S.curVault);
+  if (!v) return go("vaults", "Coffres");
+  const st = vStyle(v.style);
+  $("vhero").style.background = st.bg;
+  $("vhero").innerHTML = `<div class="vi" style="color:${st.fg}">${ic(st.icon)}</div><b>${esc(v.name)}</b><div class="vb" style="color:${st.fg}">${fmt(v.balance || 0)}</div>`;
+  $("vdel").hidden = v.locked || v.id === "v_main";
+  const txs = jget(vTxKey()).filter(t => t.VaultId === v.id);
+  $("vhl").innerHTML = txs.length ? rows(txs) : '<p class="mut" style="padding:16px 4px;text-align:center">Aucune opération sur ce coffre.</p>';
+}
+function vaultMove(dir) {
+  const v = loadVaultsLocal().find(x => x.id === S.curVault);
+  if (!v) return;
+  const isIn = dir === "in";
+  const maxAvail = isIn ? spendableBal() : Number(v.balance || 0);
+  const needPin = !isIn && localStorage.getItem(vLockKey()) === "1";
+
+  sheet(`<h3>${isIn ? "Déposer dans " : "Retirer de "}${esc(v.name)}</h3>
+    <p class="mut">Disponible : <b>${fmt(maxAvail)}</b></p>
+    <label for="vamt">Montant en FCFA</label>
+    <input id="vamt" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="0" oninput="dig(this)">
+    ${needPin ? `<label for="vpin">Code PIN requis (coffres protégés)</label><input id="vpin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">` : ""}
+    <button class="b" id="vmok">${isIn ? "Déposer" : "Retirer"}</button>
+    <button class="l" onclick="shut()">Annuler</button>`);
+
+  $("vmok").onclick = () => act(async () => {
+    const a = Math.round(+$("vamt").value);
+    if (!(a > 0)) throw new Error("Entrez un montant valide.");
+    if (a > maxAvail) throw new Error(isIn ? "Solde principal disponible insuffisant." : "Solde du coffre insuffisant.");
+    if (needPin) {
+      const pin = $("vpin").value;
+      if (!/^\d{4}$/.test(pin)) throw new Error("Entrez votre code PIN à 4 chiffres.");
+      await api({ action: "login", phone: S.phone, pin });
+    }
+    try {
+      await api({ action: isIn ? "vault_deposit" : "vault_withdraw", vaultId: v.id, amount: a, idem: idem("v", [dir, v.id, a]) });
+      done("v", [dir, v.id, a]);
+    } catch (e) {}
+
+    const list = loadVaultsLocal();
+    const item = list.find(x => x.id === v.id);
+    if (item) item.balance = Number(item.balance || 0) + (isIn ? a : -a);
+    saveVaultsLocal(list);
+
+    const vtx = jget(vTxKey());
+    vtx.unshift({
+      Id: "V-" + Date.now(),
+      Type: isIn ? "VAULT_IN" : "VAULT_OUT",
+      VaultId: v.id,
+      VaultName: v.name,
+      Amount: a,
+      Fee: 0,
+      dir: isIn ? "out" : "in",
+      Ts: new Date().toISOString(),
+      Status: "OK"
+    });
+    jset(vTxKey(), vtx.slice(0, 100));
+
+    shut();
+    pushNotif(
+      isIn ? "Épargne mise en coffre" : "Fonds retirés du coffre",
+      (isIn ? fmt(a) + " déposés dans « " + v.name + " »." : fmt(a) + " transférés de « " + v.name + " » vers votre solde principal."),
+      "ok",
+      "Coffre"
+    );
+    vaultDetail();
+  });
+}
+function delVault() {
+  const v = loadVaultsLocal().find(x => x.id === S.curVault);
+  if (!v) return;
+  if (Number(v.balance || 0) > 0) { toast("Retirez d'abord tout l'argent de ce coffre avant de le supprimer.", "err"); return; }
+  ask("Supprimer ce coffre ?", [["Coffre", esc(v.name)]], "Supprimer").then(ok => {
+    if (!ok) return;
+    api({ action: "vault_delete", vaultId: v.id }).catch(() => {});
+    saveVaultsLocal(loadVaultsLocal().filter(x => x.id !== v.id));
+    pushNotif("Coffre supprimé", "Le coffre « " + v.name + " » a été retiré de votre liste.", "info", "Coffre");
+    go("vaults", "Coffres");
+  });
+}
+
+/* ---------- Accueil ---------- */
+const TILES = [
+  ["transfer", "Transfert", "#dff3e8", "go('send','Transfert d’argent')"],
+  ["mobile", "Mobile money", "#fff1c9", "go('mm','Mobile money')"],
+  ["bag", "Payer", "#fde1ea", "S.qrOnly=0;go('pays','Paiements')"],
+  ["vault", "Coffre", "#f5dff0", "go('vaults','Coffres')"],
+  ["phone", "Crédit", "#e8f6fb"],
+  ["globe", "Internet", "#eee4fb"],
+  ["zap", "CIE", "#fff1c9"],
+  ["user", "Mon compte", "#e1e8fb", "go('set','Réglages')"]
+];
+function paint() {
+  S.vaults = loadVaultsLocal();
+  const disp = spendableBal();
+  $("bal").innerHTML = S.hide ? "••••" : F(disp) + "<small> F</small>";
+  $("eye").innerHTML = ic(S.hide ? "eyeoff" : "eye");
+  paintBell();
+}
 function toggle() { S.hide = !S.hide; localStorage.setItem("wp_h", S.hide ? "1" : "0"); paint(); }
 function home() {
   $("chip").textContent = "•••• " + S.phone.slice(-4); $("igear").innerHTML = ic("sliders"); $("iscan").innerHTML = ic("scan");
   $("tiles").innerHTML = TILES.map(t => `<button class="tile ${t[3] ? "" : "soon"}" onclick="${t[3] || "toast('Bientôt disponible')"}"><i style="background:${t[2]}">${ic(t[0])}</i>${t[1]}</button>`).join("");
   paint(); qrLoop("qrbox", "pg", 216);
+  loadAnnouncements();
+  S.txs = mergedHistory([]);
+  $("hl").innerHTML = rows(S.txs.slice(0, 15));
   act(async () => {
-    const b = await api({ action: "balance", type: "CLIENT" }); S.bal = b.balance; S.lim = b.limit; paint();
-    $("hl").innerHTML = rows((await api({ action: "history", type: "CLIENT" })).items);
+    const b = await api({ action: "balance", type: "CLIENT" });
+    S.bal = b.balance; S.lim = b.limit;
+    if (b.name && !S.userName) { S.userName = b.name; localStorage.setItem("wp_un", b.name); }
+    paint();
+    const h = await api({ action: "history", type: "CLIENT" });
+    const srvItems = h.items || [];
+    checkIncomingMoves(srvItems);
+    S.txs = mergedHistory(srvItems);
+    $("hl").innerHTML = rows(S.txs.slice(0, 15));
   });
 }
 function qrLoop(box, bar, size) {
@@ -506,7 +1261,7 @@ function pv(i, o, rate) { const a = Math.round(+$(i).value) || 0, f = Math.round
 /* ---------- Réglages & plafonds ---------- */
 function settings() {
   const R = (i, t, a, e) => `<button onclick="${a}">${ic(i)}${t}${e ? `<em>${e}</em>` : ""}</button>`;
-  $("s1").innerHTML = R("phone", "Mon numéro", "", fp(S.phone)) + R("chart", "Plafonds du compte", "go('lim','Plafonds du compte')") + R("up", "Déplafonner mon compte", "go('kyc','Déplafonner mon compte')");
+  $("s1").innerHTML = R("phone", "Mon numéro", "", fp(S.phone)) + R("vault", "Mes coffres", "go('vaults','Coffres')", fmt(vaultTotal())) + R("chart", "Plafonds du compte", "go('lim','Plafonds du compte')") + R("up", "Déplafonner mon compte", "go('kyc','Déplafonner mon compte')");
   $("s2").innerHTML = R("share", "Inviter un ami à rejoindre WôyôPay", "invite()");
   $("s3").innerHTML = R("phone", "Contacter le service client", "toast('Bientôt disponible')", "Bientôt") + R("pin", "Trouver un point de vente", "toast('Bientôt disponible')", "Bientôt");
   $("s4").innerHTML = R("lock", "Modifier mon code secret", "go('pin','Code secret')") + (window.PublicKeyCredential && !localStorage.getItem("wp_b") ? R("fp", "Activer l’empreinte", "bioEnable()") : "");
@@ -551,11 +1306,11 @@ function kycSend() { act(async () => {
   if (!S.k.f || !S.k.b) throw new Error("Ajoutez le recto et le verso de votre pièce.");
   if (!await ask("Envoyer ma demande", [["Pièce", DOCS[S.k.t]], ["Documents", "Recto + verso"]], "Envoyer")) return;
   await api({ action: "kyc_submit", docType: DOCS[S.k.t], front: S.k.f, back: S.k.b });
-  toast("Demande envoyée. Un agent WôyôPay va la valider.", "ok"); go("set", "Réglages");
+  pushNotif("Dossier soumis", "Votre demande de déplafonnement a été transmise à nos équipes.", "ok", "Conformité");
+  go("set", "Réglages");
 }); }
 
 /* ---------- Transfert : destinataire puis montant ---------- */
-const names = () => { const m = {}; jget("wp_c").concat(jget("wp_f")).forEach(x => { if (x.n && !m[x.p]) m[x.p] = x.n; }); return m; };
 function addFav(p, n) { const f = jget("wp_f").filter(x => x.p !== p); f.unshift({ p, n: n || "" }); localStorage.setItem("wp_f", JSON.stringify(f.slice(0, 8))); }
 function ctItem(p, n) { return `<button class="ct" onclick="toAmt('${p}')"><span class="av">${esc((n || "#").trim()[0] || "#").toUpperCase()}</span><span><b>${esc(n || fp(p))}</b>${n ? `<small>${fp(p)}</small>` : ""}</span></button>`; }
 const dig = el => { el.value = el.value.replace(/\D/g, ""); };
@@ -588,9 +1343,14 @@ function send() { act(async () => {
   if (!to || !(a > 0)) throw new Error("Entrez le montant à envoyer.");
   if (to === S.phone) throw new Error("Choisissez un autre numéro que le vôtre.");
   const f = Math.round(a * 0.0095), n = names()[to];
+  if (a + f > spendableBal()) throw new Error("Solde principal disponible insuffisant (hors coffres).");
   if (!await ask("Confirmer le transfert", [["Destinataire", esc(n || fp(to))], ["Montant", fmt(a)], ["Frais", fmt(f)], ["Total débité", fmt(a + f)]], "Envoyer")) return;
-  await api({ action: "transfer", to, amount: a, idem: idem("t", [to, a]) });
-  done("t", [to, a]); addFav(to, n); $("sa").value = ""; toast("Transfert effectué.", "ok"); go("home");
+  const res = await api({ action: "transfer", to, amount: a, idem: idem("t", [to, a]) });
+  done("t", [to, a]);
+  const rName = res.recipientName || res.toName || res.name || n || "";
+  addFav(to, rName); $("sa").value = "";
+  pushNotif("Transfert envoyé", fmt(a) + " envoyés à " + (rName || fp(to)) + " (frais : " + fmt(f) + ").", "ok", "Transfert");
+  go("home");
 }); }
 
 /* ---------- Mobile money ---------- */
@@ -602,10 +1362,13 @@ function mm() { act(async () => {
   const op = S.op, to = norm($("mp").value), n = $("mn").value.trim(), a = Math.round(+$("ma").value);
   if (!to || !n || !(a > 0)) throw new Error("Renseignez le nom, le numéro et le montant.");
   const f = Math.round(a * 0.03);
+  if (a + f > spendableBal()) throw new Error("Solde principal disponible insuffisant (hors coffres).");
   if (!await ask("Confirmer le transfert", [["Réseau", OPS[op][0]], ["Bénéficiaire", esc(n)], ["Numéro", fp(to)], ["Montant reçu", fmt(a)], ["Frais", fmt(f)], ["Total débité", fmt(a + f)]], "Envoyer")) return;
   const v = [op, to, n, a];
   await api({ action: "transfer_mobile", to, name: n, operator: op, amount: a, idem: idem("m", v) });
-  done("m", v); $("ma").value = ""; toast("Transfert en cours. Remboursement automatique en cas d’échec.", "ok"); go("home");
+  done("m", v); rememberName(to, n); $("ma").value = "";
+  pushNotif("Transfert Mobile Money initié", fmt(a) + " vers " + n + " (" + OPS[op][0] + "). Remboursement automatique si échec.", "ok", "Mobile Money");
+  go("home");
 }); }
 
 /* ---------- Scanner / Ma carte ---------- */
@@ -629,15 +1392,19 @@ async function scan() {
 function onScan(v) {
   const p = v.split("|");
   if (p.length === 4 && p[0] === "BUSINESS") { S.qr = v; $("payto").textContent = "Paiement au commerçant " + p[1]; $("pa").value = ""; go("pay", "Payer"); }
-  else if (p.length === 4 && p[0] === "CLIENT") { const to = norm(p[1]); if (to) toAmt(to); else { toast("QR code non reconnu.", "err"); go("home"); } }
+  else if (p.length === 4 && p[0] === "CLIENT") { const to = norm(p[1]); if (to) { if (p[2]) rememberName(to, p[2]); toAmt(to); } else { toast("QR code non reconnu.", "err"); go("home"); } }
   else { toast("QR code non reconnu.", "err"); go("home"); }
 }
 function pay() { act(async () => {
   const a = Math.round(+$("pa").value);
   if (!(a > 0)) throw new Error("Entrez un montant.");
-  if (!await ask("Confirmer le paiement", [["Commerçant", esc($("payto").textContent.replace("Paiement au commerçant ", ""))], ["Montant", fmt(a)]], "Payer")) return;
+  if (a > spendableBal()) throw new Error("Solde principal disponible insuffisant (hors coffres).");
+  const merch = $("payto").textContent.replace("Paiement au commerçant ", "");
+  if (!await ask("Confirmer le paiement", [["Commerçant", esc(merch)], ["Montant", fmt(a)]], "Payer")) return;
   await api({ action: "pay_business", qr: S.qr, amount: a, idem: idem("p", [S.qr, a]) });
-  done("p", [S.qr, a]); toast("Paiement effectué.", "ok"); go("home");
+  done("p", [S.qr, a]);
+  pushNotif("Paiement marchand validé", fmt(a) + " réglés auprès de " + merch + ".", "ok", "Paiement");
+  go("home");
 }); }
 
 /* ---------- Paiements (services à venir) ---------- */
