@@ -12,7 +12,7 @@ body{background:var(--bg);color:var(--ink);min-height:100vh}
 [hidden]{display:none!important}
 button{font:inherit;cursor:pointer;color:inherit}
 svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.scr{max-width:480px;margin:0 auto;min-height:100vh}
+.scr{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh}
 .bar{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;background:var(--ink);color:#fff;position:sticky;top:0;z-index:5}
 .bar button{background:none;border:0;color:#fff;font-size:28px;line-height:1;padding:0 8px}.bar b{font-size:18px}
 .v{padding:16px}
@@ -24,6 +24,11 @@ input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1p
 .l{width:100%;margin-top:8px;padding:12px;border:0;background:none;font-size:16px;text-decoration:underline}
 .pv{margin-top:12px;padding:10px 12px;background:#f1f4ee;border-radius:12px;font-size:14px;color:var(--mut)}
 .mut{color:var(--mut);font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+.up{margin:0!important;aspect-ratio:1.4;border:2px dashed #b9c7bf;border-radius:16px;background:#fff;display:grid!important;place-items:center;text-align:center;color:var(--ink)!important;font-weight:700;overflow:hidden;cursor:pointer;font-size:15px!important;line-height:1.6}
+.up img{width:100%;height:100%;object-fit:cover}.up svg{font-size:26px}
+.chp{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.chp button{border:1.5px solid var(--line);background:#fff;padding:10px 14px;border-radius:20px;font-size:15px}.chp button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.st{display:flex;gap:12px;align-items:flex-start}.st i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:20px;flex:none}
 .lg{position:relative;display:grid;place-items:center;border-radius:12px;color:#fff;font-weight:800;overflow:hidden;flex:none}
 .lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:3px}
 /* Connexion */
@@ -32,14 +37,14 @@ input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1p
 .hd p{color:#b9cbc2;margin-top:8px}
 .au{margin:-44px 16px 0}
 /* Verrouillage */
-#v-lock{background:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(36px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom))}
+#v-lock{background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom))}
 #v-lock h2{margin-top:14px;font-size:20px}
 #v-lock p{text-align:center;color:var(--mut);margin-top:6px;max-width:260px}
-.dots{display:flex;gap:18px;margin:34px 0 10px;position:relative}
+.dots{display:flex;gap:18px;margin:28px 0 6px;position:relative}
 .dots i{width:16px;height:16px;border-radius:50%;background:#d9e6df;transition:.15s}.dots i.on{background:var(--ink);transform:scale(1.15)}
 .dots.err{animation:sh .35s}@keyframes sh{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
-.kp{display:grid;grid-template-columns:repeat(3,1fr);width:100%;max-width:340px;margin-top:auto}
-.kp button{background:none;border:0;height:72px;font-size:30px;font-weight:600;border-radius:16px;display:grid;place-items:center}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);width:100%;max-width:340px;margin-top:18px}
+.kp button{background:none;border:0;height:clamp(52px,8dvh,68px);font-size:28px;font-weight:600;border-radius:16px;display:grid;place-items:center}
 .kp button:active{background:#eef1ec}.kp .s{font-size:14px;font-weight:700}.kp svg.i{font-size:30px}
 /* Accueil */
 .top{background:linear-gradient(160deg,var(--ink),var(--ink2));color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 112px;text-align:center;border-radius:0 0 30px 30px}
@@ -138,7 +143,6 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
   <p class="mut" id="lnum"></p>
   <p>Votre code secret est requis pour déverrouiller</p>
   <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
-  <button class="l" style="width:auto;margin:0" onclick="key('x')" aria-label="Effacer"><span id="ibk"></span></button>
   <div class="kp" id="kp"></div>
 </section>
 
@@ -159,7 +163,7 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
 
 <!-- Transfert : choix du destinataire -->
 <section id="v-send" class="scr v" hidden>
-  <input id="sq" placeholder="À : numéro ou nom" oninput="sendList()" autocomplete="off">
+  <input id="sq" type="text" inputmode="text" enterkeyhint="search" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="À : numéro ou nom" oninput="sendSoon()">
   <div id="sl" style="margin-top:12px"></div>
 </section>
 
@@ -167,7 +171,7 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
 <section id="v-amt" class="scr v" hidden><div class="card">
   <div class="who"><span class="av" id="ata"></span><div><b id="atn"></b><div class="mut" id="atp"></div></div></div>
   <label for="sa">Montant en FCFA</label>
-  <input id="sa" type="number" inputmode="numeric" min="1" oninput="pv('sa','sf',0.0095)">
+  <input id="sa" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" oninput="dig(this);pv('sa','sf',0.0095)">
   <div class="pv" id="sf">Frais : 0,95 %</div>
   <button class="b" onclick="send()">Envoyer</button>
 </div></section>
@@ -179,7 +183,7 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
   <label for="mn">Nom du bénéficiaire</label><input id="mn" autocomplete="off">
   <label for="mp">Numéro du bénéficiaire</label><input id="mp" type="tel" inputmode="numeric" placeholder="0700000000">
   <label for="ma">Montant reçu par le bénéficiaire (FCFA)</label>
-  <input id="ma" type="number" inputmode="numeric" min="1" oninput="pv('ma','mf',0.03)">
+  <input id="ma" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" oninput="dig(this);pv('ma','mf',0.03)">
   <div class="pv" id="mf">Frais : 3 %</div>
   <button class="b" onclick="mm()">Envoyer</button>
 </div></section>
@@ -212,7 +216,7 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
 <!-- Payer un commerçant -->
 <section id="v-pay" class="scr v" hidden><div class="card">
   <p id="payto" style="font-weight:700"></p>
-  <label for="pa">Montant en FCFA</label><input id="pa" type="number" inputmode="numeric" min="1">
+  <label for="pa">Montant en FCFA</label><input id="pa" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" oninput="dig(this)">
   <button class="b" onclick="pay()">Payer</button>
 </div></section>
 
@@ -227,7 +231,7 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
   <div class="sec">Sécurité</div>
   <div class="set" id="s4"></div>
   <div class="set" style="margin-top:18px" id="s5"></div>
-  <p class="mut" style="text-align:center;margin-top:18px">WôyôPay · version 0.4</p>
+  <p class="mut" style="text-align:center;margin-top:18px">WôyôPay · version 0.5</p>
 </section>
 
 <!-- Plafonds -->
@@ -239,6 +243,23 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
     <div class="kv"><span id="l3t">Cumul restant autorisé</span><b id="l3">…</b></div>
   </div>
   <p class="mut" id="l4" style="padding:0 6px"></p>
+  <button class="b" id="l5" onclick="go('kyc','Déplafonner mon compte')">Déplafonner mon compte</button>
+</section>
+
+<!-- Déplafonnement -->
+<section id="v-kyc" class="scr v" hidden>
+  <div class="card" id="kst" hidden></div>
+  <div id="kform">
+    <div class="card"><label style="margin-top:0">Type de pièce</label><div id="kdt"></div>
+      <p class="mut" style="margin-top:12px">Photo nette, sans reflet, avec les quatre coins visibles. Votre demande sera vérifiée par un agent WôyôPay.</p></div>
+    <div class="two">
+      <label class="up" for="kfile-f"><span id="kp-f"></span></label>
+      <label class="up" for="kfile-b"><span id="kp-b"></span></label>
+    </div>
+    <input id="kfile-f" type="file" accept="image/*" hidden onchange="pickImg('f',this)">
+    <input id="kfile-b" type="file" accept="image/*" hidden onchange="pickImg('b',this)">
+    <button class="b" onclick="kycSend()">Envoyer ma demande</button>
+  </div>
 </section>
 
 <section id="v-pin" class="scr v" hidden><div class="card">
@@ -339,7 +360,7 @@ function drawQR(text, size) {
 
 /* ---------- Navigation ---------- */
 function stopCam() { clearInterval(S.sc); if (S.cam) { S.cam.getTracks().forEach(t => t.stop()); S.cam = null; } }
-function back() { S.cur === "amt" ? go("send", "Transfert d’argent") : S.cur === "lim" || S.cur === "pin" ? go("set", "Réglages") : go("home"); }
+function back() { S.cur === "amt" ? go("send", "Transfert d’argent") : ["lim", "pin", "kyc"].includes(S.cur) ? go("set", "Réglages") : go("home"); }
 function go(v, t) {
   clearInterval(S.tm); stopCam(); shut(); S.cur = v;
   document.querySelectorAll("section").forEach(e => e.hidden = true);
@@ -351,7 +372,8 @@ function go(v, t) {
   if (v === "scan") scanTab(S.qrOnly ? "s" : "s");
   if (v === "set") settings();
   if (v === "lim") lim();
-  if (v === "send") { $("sq").value = ""; sendList(); }
+  if (v === "kyc") kyc();
+  if (v === "send") { $("sq").value = ""; $("sq").inputMode = "text"; sendList(); }
   if (v === "mm") setOp(S.op);
   if (v === "pays") { $("pq").value = ""; paysList(); }
 }
@@ -360,15 +382,19 @@ function go(v, t) {
 const b64 = a => btoa(String.fromCharCode(...new Uint8Array(a)));
 const unb = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 let pinBuf = "";
-function dots() { [...$("dots").children].forEach((d, i) => d.classList.toggle("on", i < pinBuf.length)); }
+const hasBio = () => !!localStorage.getItem("wp_b");
+function dots() {
+  [...$("dots").children].forEach((d, i) => d.classList.toggle("on", i < pinBuf.length));
+  const k = $("kr"); if (k) { const f = hasBio() && !pinBuf.length; k.innerHTML = ic(f ? "fp" : "back"); k.setAttribute("aria-label", f ? "Empreinte" : "Effacer"); }
+}
+function kr() { if (hasBio() && !pinBuf.length) bio(); else key("x"); }
 function lockShow() {
   pinBuf = ""; clearInterval(S.tm); go("lock");
-  $("lgo").innerHTML = logo("woyopay", 64); $("lnum").textContent = "•••• " + S.phone.slice(-4); $("ibk").innerHTML = ic("back");
-  const bio = !!localStorage.getItem("wp_b");
+  $("lgo").innerHTML = logo("woyopay", 64); $("lnum").textContent = "•••• " + S.phone.slice(-4);
   $("kp").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button onclick="key('${n}')">${n}</button>`).join("") +
     `<button class="s" onclick="forgot()">OUBLIÉ ?</button><button onclick="key('0')">0</button>` +
-    (bio ? `<button onclick="bio()" aria-label="Empreinte">${ic("fp")}</button>` : `<button disabled></button>`);
-  dots(); if (bio && S.token) bio();
+    `<button id="kr" onclick="kr()"></button>`;
+  dots(); if (hasBio() && S.token) bio();
 }
 function key(d) {
   if (d === "x") pinBuf = pinBuf.slice(0, -1); else if (pinBuf.length < 4) pinBuf += d;
@@ -474,7 +500,7 @@ function pv(i, o, rate) { const a = Math.round(+$(i).value) || 0, f = Math.round
 /* ---------- Réglages & plafonds ---------- */
 function settings() {
   const R = (i, t, a, e) => `<button onclick="${a}">${ic(i)}${t}${e ? `<em>${e}</em>` : ""}</button>`;
-  $("s1").innerHTML = R("phone", "Mon numéro", "", fp(S.phone)) + R("chart", "Plafonds du compte", "go('lim','Plafonds du compte')") + R("up", "Augmenter mon plafond", "toast('Bientôt disponible')", "Bientôt");
+  $("s1").innerHTML = R("phone", "Mon numéro", "", fp(S.phone)) + R("chart", "Plafonds du compte", "go('lim','Plafonds du compte')") + R("up", "Déplafonner mon compte", "go('kyc','Déplafonner mon compte')");
   $("s2").innerHTML = R("share", "Inviter un ami à rejoindre WôyôPay", "invite()");
   $("s3").innerHTML = R("phone", "Contacter le service client", "toast('Bientôt disponible')", "Bientôt") + R("pin", "Trouver un point de vente", "toast('Bientôt disponible')", "Bientôt");
   $("s4").innerHTML = R("lock", "Modifier mon code secret", "go('pin','Code secret')") + (window.PublicKeyCredential && !localStorage.getItem("wp_b") ? R("fp", "Activer l’empreinte", "bioEnable()") : "");
@@ -485,17 +511,54 @@ function lim() { act(async () => {
   S.lim = b.limit;
   $("l1").textContent = f(b.limit); $("l2").textContent = f(b.monthLimit); $("l3").textContent = f(b.monthRemaining); $("l3t").textContent = "Cumul " + mois + " restant autorisé";
   $("l4").textContent = Number(b.limit) <= 500000 ? "Votre compte n’est pas encore déplafonné : il ne peut pas dépasser " + fmt(b.limit) + "." : "Votre compte dispose du plafond maximum alloué.";
+  $("l5").hidden = Number(b.limit) > 500000;
+}); }
+
+/* ---------- Déplafonnement (pièce d'identité) ---------- */
+const DOCS = ["Carte nationale d’identité", "Passeport", "Carte consulaire"];
+function kdt() { $("kdt").innerHTML = '<div class="chp">' + DOCS.map((d, i) => `<button class="${S.k.t === i ? "on" : ""}" onclick="S.k.t=${i};kdt()">${d}</button>`).join("") + "</div>"; }
+function kyc() {
+  S.k = { t: 0, f: "", b: "" };
+  ["f", "b"].forEach(x => { $("kp-" + x).innerHTML = ic("up") + "<br>" + (x === "f" ? "Recto" : "Verso"); $("kfile-" + x).value = ""; });
+  kdt(); $("kform").hidden = false; $("kst").hidden = true;
+  api({ action: "kyc_status" }).then(kst).catch(() => {});
+}
+function kst(r) {
+  const m = { PENDING: ["info", "Demande en cours d’examen", "Un agent WôyôPay vérifie vos documents. Votre compte sera déplafonné après validation."], APPROVED: ["ok", "Compte déplafonné", "Votre pièce a été validée."], REJECTED: ["x", "Demande refusée", r.reason || "Vos documents n’ont pas pu être validés. Vous pouvez envoyer une nouvelle demande."] }[r.status];
+  if (!m) return;
+  $("kst").innerHTML = `<div class="st"><i style="background:${{ info: "var(--ink2)", ok: "var(--in)", x: "var(--out)" }[m[0]]}">${ic(m[0])}</i><div><b>${m[1]}</b><p class="mut" style="margin-top:4px">${esc(m[2])}</p></div></div>`;
+  $("kst").hidden = false; $("kform").hidden = r.status === "PENDING" || r.status === "APPROVED";
+}
+function shrink(file, max) {
+  max = max || 1400;
+  return new Promise((res, rej) => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg", 0.75)); };
+    img.onerror = () => rej(new Error("Image illisible. Essayez une autre photo.")); img.src = u;
+  });
+}
+function pickImg(x, el) { act(async () => {
+  const f = el.files[0]; if (!f) return;
+  S.k[x] = await shrink(f); $("kp-" + x).innerHTML = `<img src="${S.k[x]}" alt="">`;
+}); }
+function kycSend() { act(async () => {
+  if (!S.k.f || !S.k.b) throw new Error("Ajoutez le recto et le verso de votre pièce.");
+  if (!await ask("Envoyer ma demande", [["Pièce", DOCS[S.k.t]], ["Documents", "Recto + verso"]], "Envoyer")) return;
+  await api({ action: "kyc_submit", docType: DOCS[S.k.t], front: S.k.f, back: S.k.b });
+  toast("Demande envoyée. Un agent WôyôPay va la valider.", "ok"); go("set", "Réglages");
 }); }
 
 /* ---------- Transfert : destinataire puis montant ---------- */
 const names = () => { const m = {}; jget("wp_c").concat(jget("wp_f")).forEach(x => { if (x.n && !m[x.p]) m[x.p] = x.n; }); return m; };
 function addFav(p, n) { const f = jget("wp_f").filter(x => x.p !== p); f.unshift({ p, n: n || "" }); localStorage.setItem("wp_f", JSON.stringify(f.slice(0, 8))); }
 function ctItem(p, n) { return `<button class="ct" onclick="toAmt('${p}')"><span class="av">${esc((n || "#").trim()[0] || "#").toUpperCase()}</span><span><b>${esc(n || fp(p))}</b>${n ? `<small>${fp(p)}</small>` : ""}</span></button>`; }
+const dig = el => { el.value = el.value.replace(/\D/g, ""); };
+let sT; const sendSoon = () => { clearTimeout(sT); sT = setTimeout(sendList, 150); };
 function sendList() {
   const q = $("sq").value.trim(), d = q.replace(/\D/g, ""), ql = q.toLowerCase(), ok = x => !q || (x.n || "").toLowerCase().includes(ql) || (d && x.p.includes(d));
   let h = "";
   if (norm(q)) h += `<div class="set" style="margin-bottom:12px"><button onclick="toAmt('${norm(q)}')"><span class="ac">${ic("transfer")}</span>Envoyer au ${fp(norm(q))}</button></div>`;
-  h += `<div class="set"><button onclick="$('sq').focus()"><span class="ac" style="background:var(--gold);color:var(--ink)">${ic("user2")}</span>Saisir un nouveau numéro</button><button onclick="S.qrOnly=0;go('scan')"><span class="ac" style="background:#dff3e8;color:var(--ink)">${ic("scan")}</span>Scanner pour envoyer</button></div>`;
+  h += `<div class="set"><button onclick="const q=$('sq');q.inputMode='tel';q.blur();q.focus()"><span class="ac" style="background:var(--gold);color:var(--ink)">${ic("user2")}</span>Saisir un nouveau numéro</button><button onclick="S.qrOnly=0;go('scan')"><span class="ac" style="background:#dff3e8;color:var(--ink)">${ic("scan")}</span>Scanner pour envoyer</button></div>`;
   const fv = jget("wp_f").filter(ok), ct = jget("wp_c").filter(ok);
   if (fv.length) h += `<div class="sec">Favoris</div><div class="set">${fv.map(x => ctItem(x.p, x.n)).join("")}</div>`;
   if (navigator.contacts && navigator.contacts.select) h += `<button class="l" onclick="impContacts()">Importer mes contacts</button>`;
