@@ -69,7 +69,7 @@ input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1p
 .qbox{min-height:216px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mut);cursor:pointer}
 .pg{height:4px;background:#e9ece6;border-radius:4px;margin:8px 14px 4px;overflow:hidden}.pg i{display:block;height:100%;width:100%;background:var(--gold);transition:width 1s linear}
 .sb{border:0;background:none;font-weight:700;padding:8px;font-size:16px;display:inline-flex;gap:8px;align-items:center}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 4px;padding:22px 12px 14px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px;padding:22px 16px 14px}
 .tile{background:none;border:0;font-size:13px;font-weight:600;text-align:center}
 .tile i{display:grid;place-items:center;width:62px;height:62px;border-radius:20px;margin:0 auto 6px;font-size:28px;color:var(--ink)}
 .soon{opacity:.55}
@@ -285,6 +285,26 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
   <button class="b" onclick="mm()">Envoyer</button>
 </div></section>
 
+<!-- Recharger mon compte WôyôPay par mobile money -->
+<section id="v-topup" class="scr v" hidden><div class="card">
+  <p class="mut" style="margin-bottom:4px">Alimentez votre solde WôyôPay depuis votre Mobile Money (1,5 % Jèko + 0,5 % marge WôyôPay).</p>
+  <label>Opérateur Mobile Money</label>
+  <button class="pick" onclick="pickOp()"><span id="tol"></span><b id="ton"></b><span id="tich"></span></button>
+  <label for="tp">Numéro Mobile Money à débiter</label>
+  <input id="tp" type="tel" inputmode="numeric" placeholder="0700000000">
+  <label for="ta">Montant à créditer sur WôyôPay (FCFA)</label>
+  <input id="ta" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" oninput="dig(this);updateTopupPv()">
+  <div class="chp" style="margin-top:10px">
+    <button type="button" onclick="$('ta').value='1000';updateTopupPv()">1 000 F</button>
+    <button type="button" onclick="$('ta').value='5000';updateTopupPv()">5 000 F</button>
+    <button type="button" onclick="$('ta').value='10000';updateTopupPv()">10 000 F</button>
+    <button type="button" onclick="$('ta').value='25000';updateTopupPv()">25 000 F</button>
+    <button type="button" onclick="$('ta').value='50000';updateTopupPv()">50 000 F</button>
+  </div>
+  <div class="pv" id="tf">Frais : 2,0 % (1,5 % Jèko + 0,5 % marge WôyôPay)</div>
+  <button class="b" onclick="topup()">Recharger mon compte</button>
+</div></section>
+
 <!-- Scanner / Ma carte -->
 <section id="v-scan" class="scr full" hidden>
   <button class="x" onclick="go('home')" aria-label="Fermer" id="ix"></button>
@@ -313,7 +333,8 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
 <!-- Payer un commerçant -->
 <section id="v-pay" class="scr v" hidden><div class="card">
   <p id="payto" style="font-weight:700"></p>
-  <label for="pa">Montant en FCFA</label><input id="pa" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" oninput="dig(this)">
+  <label for="pa">Montant en FCFA</label><input id="pa" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" oninput="dig(this);updatePayPv()">
+  <div class="pv" id="pf">Commission marchand : entre 0,20 % et 0,35 %</div>
   <button class="b" onclick="pay()">Payer</button>
 </div></section>
 
@@ -372,14 +393,37 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
 <script>
 const API = "https://script.google.com/macros/s/AKfycbyW1HFXK7C_vLhvdNRbroR4-2MUxiAI9vPafCAvJzZ5GgO3PumWbmBMKIGbbqkXx4Y/exec";
 
+/* Grille de frais WôyôPay */
+const FEES = {
+  jekoCollect: 0.015,     // 1,5 % pris par Jèko à l'encaissement
+  woyoTopupMargin: 0.005, // 0,5 % de marge WôyôPay ajoutée
+  topupTotal: 0.02,       // 2,0 % total facturé sur la recharge
+  merchantMin: 0.002,     // 0,20 % minimum commission marchand
+  merchantMax: 0.0035     // 0,35 % maximum commission marchand
+};
+function merchantFeeRate(amount) {
+  const a = Math.max(0, Number(amount) || 0);
+  if (a <= 10000) return FEES.merchantMin;
+  if (a >= 250000) return FEES.merchantMax;
+  const ratio = (a - 10000) / (250000 - 10000);
+  return FEES.merchantMin + ratio * (FEES.merchantMax - FEES.merchantMin);
+}
+function calcMerchantFee(amount) {
+  const a = Math.max(0, Math.round(Number(amount) || 0));
+  if (!a) return { rate: FEES.merchantMin, fee: 0 };
+  const rate = merchantFeeRate(a);
+  return { rate, fee: Math.round(a * rate) };
+}
+
 const OPS = { wave: ["Wave", "#1dc8ff", "W"], orange: ["Orange Money", "#ff7900", "O"], mtn: ["MTN Money", "#ffcc00", "M"], moov: ["Moov Money", "#0a6ebd", "M"], woyopay: ["WôyôPay", "#10261e", "W"] };
 const logo = (k, s) => `<span class="lg" style="width:${s}px;height:${s}px;background:${OPS[k][1]};font-size:${s * .45}px;${k === "woyopay" ? "color:#f5b700" : ""}">${OPS[k][2]}<img src="logos/${k}.png" alt="" onerror="this.remove()"></span>`;
 
 const IC = {
-  transfer: "M7 17L17 7M9 7h8v8", mobile: "M7 2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2zM11 18h2",
+  transfer: "M7 17L17 7M9 7h8v8",
   bag: "M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0", user: "M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z",
+  topup: "M12 22a10 10 0 100-20 10 10 0 000 20zM12 8v8M8 12h8",
   phone: "M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z",
-  globe: "M12 22a10 10 0 100-20 10 10 0 000 20zM2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20", zap: "M13 2L3 14h9l-1 8 10-12h-9z", tv: "M2 7h20v13H2zM17 2l-5 5-5-5",
+  globe: "M12 22a10 10 0 100-20 10 10 0 000 20zM2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20",
   sliders: "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6", eye: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12zM12 15a3 3 0 100-6 3 3 0 000 6z",
   eyeoff: "M17.9 17.9A10.1 10.1 0 0112 20C5 20 1 12 1 12a18.5 18.5 0 015.1-5.9M9.9 4.2A9.1 9.1 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.2 3.2M1 1l22 22",
   scan: "M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10", x: "M18 6L6 18M6 6l12 12", chev: "M9 18l6-6-6-6",
@@ -411,7 +455,7 @@ const S = {
   idem: {}, op: "wave", cur: "",
   txs: [], txCat: "all",
   vaults: [], curVault: "",
-  anns: []
+  anns: [], pollTimer: null
 };
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ") + " FCFA";
@@ -493,7 +537,7 @@ function dismissAnn(id) {
 function openAnn(idx) {
   const a = S.anns[idx];
   if (!a) return;
-  const mapTarget = { vaults: ["vaults", "Coffres"], txs: ["txs", "Transactions"], kyc: ["kyc", "Déplafonner mon compte"], send: ["send", "Transfert d’argent"], mm: ["mm", "Mobile money"] };
+  const mapTarget = { vaults: ["vaults", "Coffres"], txs: ["txs", "Transactions"], kyc: ["kyc", "Déplafonner mon compte"], send: ["send", "Transfert d’argent"], mm: ["mm", "Mobile money"], topup: ["topup", "Recharger mon compte WôyôPay"] };
   const actBtn = a.target && mapTarget[a.target]
     ? `<button class="b" onclick="shut();go('${mapTarget[a.target][0]}','${mapTarget[a.target][1]}')">Découvrir</button>`
     : "";
@@ -570,6 +614,7 @@ function checkIncomingMoves(items) {
   const incoming = [];
 
   items.forEach(t => {
+    if (String(t.Status || "").toUpperCase() === "PENDING") return;
     const id = String(t.Id || t.Ref || t.Ts);
     if (!seen.has(id)) {
       seen.add(id);
@@ -648,7 +693,7 @@ function back() {
   else go("home");
 }
 function go(v, t) {
-  clearInterval(S.tm); clearInterval(S.annTm); stopCam(); shut(); S.cur = v;
+  clearInterval(S.tm); clearInterval(S.annTm); clearInterval(S.pollTimer); stopCam(); shut(); S.cur = v;
   document.querySelectorAll("section").forEach(e => e.hidden = true);
   $("v-" + v).hidden = false;
   $("top").hidden = ["home", "auth", "lock", "scan"].includes(v);
@@ -665,6 +710,7 @@ function go(v, t) {
   if (v === "kyc") kyc();
   if (v === "send") { $("sq").value = ""; $("sq").inputMode = "text"; sendList(); }
   if (v === "mm") setOp(S.op);
+  if (v === "topup") initTopup();
   if (v === "pays") { $("pq").value = ""; paysList(); }
 }
 
@@ -802,13 +848,15 @@ const LB = {
   B2C: "Reçu du compte Business",
   PAYOUT_HOLD: "Transfert mobile money",
   PAYOUT_REFUND: "Remboursement",
+  TOPUP_MOBILE: "Recharge Mobile Money",
+  FLOAT_IN: "Recharge Mobile Money",
   VAULT_IN: "Dépôt dans le coffre",
   VAULT_OUT: "Retrait du coffre"
 };
 function txInfo(t) {
   const me = "CLIENT_" + S.phone;
   const out = t.FromAcc === me || t.dir === "out";
-  const amt = Number(t.Amount) + (out && ["TRANSFER", "PAYOUT_HOLD"].includes(t.Type) ? Number(t.Fee || 0) : 0);
+  const amt = Number(t.Amount) + (out && ["TRANSFER", "PAYOUT_HOLD", "PAY"].includes(t.Type) ? Number(t.Fee || 0) : 0);
   const nmap = names();
   const peerAcc = out ? t.ToAcc : t.FromAcc;
   const peerPhone = norm(t.PeerPhone || t.Phone || accPhone(peerAcc));
@@ -827,6 +875,9 @@ function txInfo(t) {
   } else if (t.Type === "PAYOUT_HOLD") {
     const opLabel = t.Operator && OPS[t.Operator] ? OPS[t.Operator][0] : "Mobile Money";
     title = "Vers " + (peerName || opLabel) + (peerPhone ? " " + fp(peerPhone) : "");
+  } else if (t.Type === "TOPUP_MOBILE" || t.Type === "FLOAT_IN") {
+    const opLabel = t.Operator && OPS[t.Operator] ? OPS[t.Operator][0] : "Mobile Money";
+    title = "Recharge via " + opLabel;
   } else if (t.Type === "B2C") {
     title = "Fonds reçus de " + (peerName || "Business");
   } else if (t.Type === "DEPOSIT") {
@@ -842,12 +893,13 @@ function txInfo(t) {
   return { out, amt, title, party, peerPhone, peerName };
 }
 function rows(a) {
-  if (!a.length) return '<p class="mut" style="padding:16px 0">Aucune opération pour le moment. Faites un dépôt chez un point de vente WôyôPay.</p>';
+  if (!a.length) return '<p class="mut" style="padding:16px 0">Aucune opération pour le moment. Rechargez votre compte ou faites un dépôt chez un point de vente WôyôPay.</p>';
   return a.map(t => {
     const inf = txInfo(t);
     const dt = new Date(t.Ts).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
     const ref = t.Id || t.Ref || t.Ts;
-    return `<button class="row" onclick="openTx('${esc(String(ref))}')"><div><b>${esc(inf.title)}</b><small>${dt}${t.Status === "REFUNDED" ? " · remboursé" : ""}</small></div><span class="a ${inf.out ? "neg" : "pos"}">${inf.out ? "−" : "+"}${F(inf.amt)} F</span></button>`;
+    const stBadge = t.Status === "REFUNDED" ? " · remboursé" : (t.Status === "PENDING" ? " · en attente" : (t.Status === "FAILED" ? " · échoué" : ""));
+    return `<button class="row" onclick="openTx('${esc(String(ref))}')"><div><b>${esc(inf.title)}</b><small>${dt}${stBadge}</small></div><span class="a ${inf.out ? "neg" : "pos"}">${inf.out ? "−" : "+"}${F(inf.amt)} F</span></button>`;
   }).join("");
 }
 function mergedHistory(serverItems) {
@@ -863,7 +915,7 @@ function openTx(ref) {
   const inf = txInfo(t);
   const dt = new Date(t.Ts).toLocaleString("fr-FR", { day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const fee = Number(t.Fee || 0);
-  const statusTxt = t.Status === "REFUNDED" ? "Remboursé" : (t.Status === "PENDING" ? "En cours" : "Effectué");
+  const statusTxt = t.Status === "REFUNDED" ? "Remboursé" : (t.Status === "PENDING" ? "En cours" : (t.Status === "FAILED" ? "Échoué" : "Effectué"));
   const details = [
     ["Opération", esc(LB[t.Type] || t.Type)],
     ["Statut", statusTxt],
@@ -913,8 +965,8 @@ function downloadReceipt() {
   g.font = "500 22px system-ui, -apple-system, sans-serif";
   g.fillText("Reçu officiel de transaction", 56, 145);
 
-  const statusTxt = t.Status === "REFUNDED" ? "REMBOURSÉ" : (t.Status === "PENDING" ? "EN COURS" : "EFFECTUÉ");
-  g.fillStyle = t.Status === "REFUNDED" ? "#c0392b" : "#0e7a4b";
+  const statusTxt = t.Status === "REFUNDED" ? "REMBOURSÉ" : (t.Status === "PENDING" ? "EN COURS" : (t.Status === "FAILED" ? "ÉCHOUÉ" : "EFFECTUÉ"));
+  g.fillStyle = (t.Status === "REFUNDED" || t.Status === "FAILED") ? "#c0392b" : (t.Status === "PENDING" ? "#b37b00" : "#0e7a4b");
   g.beginPath();
   if (g.roundRect) g.roundRect(56, 170, 175, 40, 20);
   else g.rect(56, 170, 175, 40);
@@ -998,7 +1050,7 @@ function renderTxs() {
   const q = $("txq").value.trim().toLowerCase();
   const filtered = S.txs.filter(t => {
     if (S.txCat === "transfer" && !["TRANSFER", "PAYOUT_HOLD", "PAYOUT_REFUND", "B2C"].includes(t.Type)) return false;
-    if (S.txCat === "pay" && !["PAY", "DEPOSIT", "WITHDRAW"].includes(t.Type)) return false;
+    if (S.txCat === "pay" && !["PAY", "DEPOSIT", "WITHDRAW", "TOPUP_MOBILE", "FLOAT_IN"].includes(t.Type)) return false;
     if (S.txCat === "vault" && !["VAULT_IN", "VAULT_OUT"].includes(t.Type)) return false;
     if (!q) return true;
     const inf = txInfo(t);
@@ -1208,16 +1260,14 @@ function delVault() {
   });
 }
 
-/* ---------- Accueil ---------- */
+/* ---------- Accueil & Synchronisation automatique ---------- */
 const TILES = [
   ["transfer", "Transfert", "#dff3e8", "go('send','Transfert d’argent')"],
-  ["mobile", "Mobile money", "#fff1c9", "go('mm','Mobile money')"],
   ["bag", "Payer", "#fde1ea", "S.qrOnly=0;go('pays','Paiements')"],
   ["vault", "Coffre", "#f5dff0", "go('vaults','Coffres')"],
   ["phone", "Crédit", "#e8f6fb"],
   ["globe", "Internet", "#eee4fb"],
-  ["zap", "CIE", "#fff1c9"],
-  ["user", "Mon compte", "#e1e8fb", "go('set','Réglages')"]
+  ["topup", "Recharger", "#dff3e8", "go('topup','Recharger mon compte WôyôPay')"]
 ];
 function paint() {
   S.vaults = loadVaultsLocal();
@@ -1227,6 +1277,53 @@ function paint() {
   paintBell();
 }
 function toggle() { S.hide = !S.hide; localStorage.setItem("wp_h", S.hide ? "1" : "0"); paint(); }
+
+async function refreshBalanceAndHistory(watchPending) {
+  if (!S.token || !S.phone) return;
+  const b = await api({ action: "balance", type: "CLIENT" });
+  const prevBal = Number(S.bal || 0);
+  S.bal = Number(b.balance || 0);
+  S.lim = b.limit;
+  if (b.name && !S.userName) { S.userName = b.name; localStorage.setItem("wp_un", b.name); }
+  paint();
+
+  const h = await api({ action: "history", type: "CLIENT" });
+  const srvItems = h.items || [];
+  checkIncomingMoves(srvItems);
+  S.txs = mergedHistory(srvItems);
+  if (S.cur === "home" && $("hl")) $("hl").innerHTML = rows(S.txs.slice(0, 15));
+
+  const pendingRef = sessionStorage.getItem("wp_pending_topup");
+  if (pendingRef) {
+    try {
+      const st = await api({ action: "mobile_status", ref: pendingRef });
+      const statusUp = String(st.status || "").toUpperCase();
+      if (statusUp === "OK") {
+        sessionStorage.removeItem("wp_pending_topup");
+        clearInterval(S.pollTimer);
+        pushNotif("Recharge confirmée", "Votre paiement Mobile Money a été validé et votre solde WôyôPay est à jour.", "ok", "Recharge");
+      } else if (statusUp === "FAILED" || statusUp === "CANCELLED" || statusUp === "EXPIRED") {
+        sessionStorage.removeItem("wp_pending_topup");
+        clearInterval(S.pollTimer);
+        pushNotif("Recharge non aboutie", "La demande de recharge a échoué ou a été annulée.", "err", "Recharge");
+      }
+    } catch (e) {}
+  } else if (watchPending && S.bal > prevBal) {
+    clearInterval(S.pollTimer);
+  }
+}
+
+function startPendingPoll() {
+  clearInterval(S.pollTimer);
+  let ticks = 0;
+  S.pollTimer = setInterval(async () => {
+    ticks++;
+    if (ticks > 36) { clearInterval(S.pollTimer); return; }
+    if (S.cur !== "home") return;
+    try { await refreshBalanceAndHistory(true); } catch (e) {}
+  }, 5000);
+}
+
 function home() {
   $("chip").textContent = "•••• " + S.phone.slice(-4); $("igear").innerHTML = ic("sliders"); $("iscan").innerHTML = ic("scan");
   $("tiles").innerHTML = TILES.map(t => `<button class="tile ${t[3] ? "" : "soon"}" onclick="${t[3] || "toast('Bientôt disponible')"}"><i style="background:${t[2]}">${ic(t[0])}</i>${t[1]}</button>`).join("");
@@ -1235,15 +1332,8 @@ function home() {
   S.txs = mergedHistory([]);
   $("hl").innerHTML = rows(S.txs.slice(0, 15));
   act(async () => {
-    const b = await api({ action: "balance", type: "CLIENT" });
-    S.bal = b.balance; S.lim = b.limit;
-    if (b.name && !S.userName) { S.userName = b.name; localStorage.setItem("wp_un", b.name); }
-    paint();
-    const h = await api({ action: "history", type: "CLIENT" });
-    const srvItems = h.items || [];
-    checkIncomingMoves(srvItems);
-    S.txs = mergedHistory(srvItems);
-    $("hl").innerHTML = rows(S.txs.slice(0, 15));
+    await refreshBalanceAndHistory(false);
+    if (sessionStorage.getItem("wp_pending_topup")) startPendingPoll();
   });
 }
 function qrLoop(box, bar, size) {
@@ -1261,7 +1351,7 @@ function pv(i, o, rate) { const a = Math.round(+$(i).value) || 0, f = Math.round
 /* ---------- Réglages & plafonds ---------- */
 function settings() {
   const R = (i, t, a, e) => `<button onclick="${a}">${ic(i)}${t}${e ? `<em>${e}</em>` : ""}</button>`;
-  $("s1").innerHTML = R("phone", "Mon numéro", "", fp(S.phone)) + R("vault", "Mes coffres", "go('vaults','Coffres')", fmt(vaultTotal())) + R("chart", "Plafonds du compte", "go('lim','Plafonds du compte')") + R("up", "Déplafonner mon compte", "go('kyc','Déplafonner mon compte')");
+  $("s1").innerHTML = R("phone", "Mon numéro", "", fp(S.phone)) + R("topup", "Recharger mon compte WôyôPay", "go('topup','Recharger mon compte WôyôPay')") + R("vault", "Mes coffres", "go('vaults','Coffres')", fmt(vaultTotal())) + R("chart", "Plafonds du compte", "go('lim','Plafonds du compte')") + R("up", "Déplafonner mon compte", "go('kyc','Déplafonner mon compte')");
   $("s2").innerHTML = R("share", "Inviter un ami à rejoindre WôyôPay", "invite()");
   $("s3").innerHTML = R("phone", "Contacter le service client", "toast('Bientôt disponible')", "Bientôt") + R("pin", "Trouver un point de vente", "toast('Bientôt disponible')", "Bientôt");
   $("s4").innerHTML = R("lock", "Modifier mon code secret", "go('pin','Code secret')") + (window.PublicKeyCredential && !localStorage.getItem("wp_b") ? R("fp", "Activer l’empreinte", "bioEnable()") : "");
@@ -1353,11 +1443,86 @@ function send() { act(async () => {
   go("home");
 }); }
 
-/* ---------- Mobile money ---------- */
-function setOp(k) { S.op = k; $("mol").innerHTML = logo(k, 38); $("mon").textContent = OPS[k][0]; $("ich").innerHTML = ic("chev"); shut(); }
-function pickOp() {
-  sheet(`<h3>Réseau du bénéficiaire</h3><div class="set">${["wave", "orange", "mtn", "moov"].map(k => `<button onclick="setOp('${k}')">${logo(k, 40)}<b style="font-weight:600">${OPS[k][0]}</b>${S.op === k ? ic("ok") : ""}</button>`).join("")}</div>`);
+/* ---------- Mobile money & Recharge compte WôyôPay ---------- */
+function setOp(k) {
+  S.op = k;
+  if ($("mol")) { $("mol").innerHTML = logo(k, 38); $("mon").textContent = OPS[k][0]; $("ich").innerHTML = ic("chev"); }
+  if ($("tol")) { $("tol").innerHTML = logo(k, 38); $("ton").textContent = OPS[k][0]; $("tich").innerHTML = ic("chev"); }
+  shut();
 }
+function pickOp() {
+  sheet(`<h3>Choisir un opérateur</h3><div class="set">${["wave", "orange", "mtn", "moov"].map(k => `<button onclick="setOp('${k}')">${logo(k, 40)}<b style="font-weight:600">${OPS[k][0]}</b>${S.op === k ? ic("ok") : ""}</button>`).join("")}</div>`);
+}
+function initTopup() {
+  setOp(S.op);
+  if (!$("tp").value) $("tp").value = S.phone;
+  $("ta").value = "";
+  updateTopupPv();
+}
+function updateTopupPv() {
+  const a = Math.round(+$("ta").value) || 0;
+  const jekoFee = Math.round(a * FEES.jekoCollect);
+  const woyoFee = Math.round(a * FEES.woyoTopupMargin);
+  const totalFee = jekoFee + woyoFee;
+  $("tf").textContent = a
+    ? "Frais (2,0 % : " + fmt(jekoFee) + " Jèko + " + fmt(woyoFee) + " WôyôPay) = " + fmt(totalFee) + " — total débité : " + fmt(a + totalFee) + " (crédité : " + fmt(a) + ")"
+    : "Frais : 2,0 % (1,5 % Jèko + 0,5 % marge WôyôPay)";
+}
+function topup() { act(async () => {
+  const op = S.op, payerPhone = norm($("tp").value), a = Math.round(+$("ta").value);
+  if (!payerPhone) throw new Error("Entrez un numéro Mobile Money valide (10 chiffres).");
+  if (!(a >= 100)) throw new Error("Le montant minimum de recharge est de 100 FCFA.");
+  const jekoFee = Math.round(a * FEES.jekoCollect);
+  const woyoFee = Math.round(a * FEES.woyoTopupMargin);
+  const totalFee = jekoFee + woyoFee;
+  const totalDebit = a + totalFee;
+
+  if (!await ask(
+    "Confirmer la recharge",
+    [
+      ["Opérateur", OPS[op][0]],
+      ["Numéro débité", fp(payerPhone)],
+      ["Montant crédité", fmt(a)],
+      ["Frais (1,5 % + 0,5 %)", fmt(totalFee)],
+      ["Total débité", fmt(totalDebit)]
+    ],
+    "Valider la recharge"
+  )) return;
+
+  const v = ["topup", op, payerPhone, a, totalFee];
+  const key = idem("tu", v);
+  const res = await api({
+    action: "float_collect",
+    accountType: "CLIENT",
+    operator: op,
+    payerPhone: payerPhone,
+    phone: payerPhone,
+    amount: a,
+    fee: totalFee,
+    jekoFee: jekoFee,
+    woyoMarginFee: woyoFee,
+    totalAmount: totalDebit,
+    idem: key
+  });
+  done("tu", v);
+  $("ta").value = "";
+
+  const payUrl = res.paymentUrl || res.url || res.redirectUrl || "";
+  if (payUrl) {
+    window.open(payUrl, "_blank", "noopener");
+  }
+  if (res.ref || res.txId) {
+    sessionStorage.setItem("wp_pending_topup", String(res.ref || res.txId));
+  }
+  pushNotif(
+    "Recharge Mobile Money initiée",
+    "Validez le débit de " + fmt(totalDebit) + " sur " + OPS[op][0] + " (" + fp(payerPhone) + ") pour créditer " + fmt(a) + ".",
+    "ok",
+    "Recharge"
+  );
+  go("home");
+  startPendingPoll();
+}); }
 function mm() { act(async () => {
   const op = S.op, to = norm($("mp").value), n = $("mn").value.trim(), a = Math.round(+$("ma").value);
   if (!to || !n || !(a > 0)) throw new Error("Renseignez le nom, le numéro et le montant.");
@@ -1391,19 +1556,28 @@ async function scan() {
 }
 function onScan(v) {
   const p = v.split("|");
-  if (p.length === 4 && p[0] === "BUSINESS") { S.qr = v; $("payto").textContent = "Paiement au commerçant " + p[1]; $("pa").value = ""; go("pay", "Payer"); }
+  if (p.length === 4 && p[0] === "BUSINESS") { S.qr = v; $("payto").textContent = "Paiement au commerçant " + p[1]; $("pa").value = ""; updatePayPv(); go("pay", "Payer"); }
   else if (p.length === 4 && p[0] === "CLIENT") { const to = norm(p[1]); if (to) { if (p[2]) rememberName(to, p[2]); toAmt(to); } else { toast("QR code non reconnu.", "err"); go("home"); } }
   else { toast("QR code non reconnu.", "err"); go("home"); }
+}
+function updatePayPv() {
+  const a = Math.round(+$("pa").value) || 0;
+  if (!a) { $("pf").textContent = "Commission marchand : entre 0,20 % et 0,35 %"; return; }
+  const { rate, fee } = calcMerchantFee(a);
+  const pct = (rate * 100).toFixed(2).replace(".", ",");
+  $("pf").textContent = "Commission (" + pct + " %) : " + fmt(fee) + " — total débité : " + fmt(a + fee);
 }
 function pay() { act(async () => {
   const a = Math.round(+$("pa").value);
   if (!(a > 0)) throw new Error("Entrez un montant.");
-  if (a > spendableBal()) throw new Error("Solde principal disponible insuffisant (hors coffres).");
+  const { rate, fee } = calcMerchantFee(a);
+  if (a + fee > spendableBal()) throw new Error("Solde principal disponible insuffisant (hors coffres).");
   const merch = $("payto").textContent.replace("Paiement au commerçant ", "");
-  if (!await ask("Confirmer le paiement", [["Commerçant", esc(merch)], ["Montant", fmt(a)]], "Payer")) return;
-  await api({ action: "pay_business", qr: S.qr, amount: a, idem: idem("p", [S.qr, a]) });
-  done("p", [S.qr, a]);
-  pushNotif("Paiement marchand validé", fmt(a) + " réglés auprès de " + merch + ".", "ok", "Paiement");
+  const pct = (rate * 100).toFixed(2).replace(".", ",");
+  if (!await ask("Confirmer le paiement", [["Commerçant", esc(merch)], ["Montant", fmt(a)], ["Commission (" + pct + " %)", fmt(fee)], ["Total débité", fmt(a + fee)]], "Payer")) return;
+  await api({ action: "pay_business", qr: S.qr, amount: a, fee: fee, merchantFeeRate: rate, idem: idem("p", [S.qr, a, fee]) });
+  done("p", [S.qr, a, fee]);
+  pushNotif("Paiement marchand validé", fmt(a) + " réglés auprès de " + merch + " (commission : " + fmt(fee) + ").", "ok", "Paiement");
   go("home");
 }); }
 
@@ -1416,10 +1590,11 @@ function paysList() {
   $("pl").innerHTML = SERV.map(([c, a]) => { a = a.filter(x => x[0].toLowerCase().includes(q)); return a.length ? `<div class="sec">${c}</div><div class="set"><div class="grid4">${a.map(x => `<button class="gi" onclick="toast('Bientôt disponible')"><span class="lg" style="background:${x[1]}">${esc(x[0][0])}</span>${esc(x[0])}</button>`).join("")}</div></div>` : ""; }).join("") || '<p class="mut" style="padding:16px">Aucun service trouvé.</p>';
 }
 
-/* ---------- Démarrage ---------- */
+/* ---------- Démarrage & Retour d'onglet ---------- */
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) S.hid = Date.now();
   else if (S.phone && S.hid && Date.now() - S.hid > 60000 && !["auth", "lock"].includes(S.cur)) lockShow();
+  else if (S.phone && S.token && S.cur === "home") refreshBalanceAndHistory(true).catch(() => {});
 });
 $("lp").value = S.phone;
 S.phone ? lockShow() : go("auth");
