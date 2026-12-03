@@ -7,22 +7,22 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --primary: #132a20;
-      --primary-light: #1e3f31;
-      --accent: #1dc8f2;
-      --bg: #f5f7f6;
+      --primary: #132c1e;
+      --primary-hover: #1c3d2a;
+      --bg: #eef2ef;
       --card: #ffffff;
-      --text: #11221b;
-      --muted: #5c6b64;
-      --border: #e2e8e5;
-      --pill-bg: #f3f5f4;
+      --text: #111f17;
+      --muted: #68736c;
+      --border: #dfe5e1;
+      --soft: #f4f6f5;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
+
     header {
       background: var(--primary);
       color: #ffffff;
-      padding: 16px;
+      padding: 16px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -30,89 +30,182 @@
       top: 0;
       z-index: 20;
     }
-    .brand-box { display: flex; align-items: center; gap: 12px; }
-    .app-logo { width: 42px; height: 42px; border-radius: 11px; object-fit: cover; flex-shrink: 0; }
-    .container { max-width: 480px; margin: 0 auto; padding: 18px 16px 90px; }
+    .brand-box { display: flex; align-items: center; gap: 14px; }
+    .app-logo { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
+    .brand-title { font-size: 1.15rem; font-weight: 700; line-height: 1.2; }
+    .brand-sub { font-size: 0.85rem; color: #d5dfd9; line-height: 1.3; margin-top: 2px; }
+
+    .container { max-width: 480px; margin: 0 auto; padding: 16px 16px 88px; }
     .card {
       background: var(--card);
-      border-radius: 20px;
-      padding: 22px 18px;
-      margin-bottom: 18px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      border-radius: 18px;
+      padding: 20px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
-    h2, h3 { margin: 0; font-size: 1.08rem; color: var(--text); }
-    .subtitle { margin: 0; font-size: 0.9rem; color: var(--muted); line-height: 1.45; }
-    .field-group { display: flex; flex-direction: column; gap: 7px; }
-    label { font-size: 0.85rem; font-weight: 600; color: #46544e; }
+    h2, h3 { margin: 0; font-size: 1.12rem; font-weight: 700; color: var(--text); }
+    .subtitle { margin: 0; font-size: 0.92rem; color: var(--muted); line-height: 1.45; }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.9rem; font-weight: 500; color: #2b3830; }
     input, select {
       width: 100%;
-      padding: 14px 15px;
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
+      padding: 13px 14px;
+      border: 1px solid #cfd6d2;
+      border-radius: 12px;
       font-size: 1rem;
-      font-weight: 500;
       background: #ffffff;
       color: var(--text);
       outline: none;
     }
     input:focus, select:focus { border-color: var(--primary); }
+
     button {
       width: 100%;
-      padding: 15px;
+      padding: 14px 16px;
       border: none;
-      border-radius: 14px;
+      border-radius: 12px;
       background: var(--primary);
       color: #ffffff;
-      font-weight: 700;
-      font-size: 0.98rem;
+      font-weight: 600;
+      font-size: 0.96rem;
       cursor: pointer;
     }
-    button.secondary { background: var(--pill-bg); color: var(--text); font-weight: 600; }
-    button.small { width: auto; padding: 8px 14px; font-size: 0.82rem; border-radius: 10px; }
-    .balance { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.5px; color: var(--primary); }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .grid-4 button { padding: 12px 4px; font-size: 0.8rem; border-radius: 12px; }
-    .progress-bar { height: 9px; background: #e6ece9; border-radius: 999px; overflow: hidden; }
-    .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
-    .operator-box {
-      display: flex; align-items: center; gap: 12px;
-      padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 14px; background: #ffffff;
+    button:hover { background: var(--primary-hover); }
+    button.secondary { background: var(--soft); color: var(--text); border: 1px solid var(--border); }
+    button.btn-logout {
+      width: auto;
+      background: #ffffff;
+      color: var(--primary);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
     }
-    .operator-logo { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; background: #1dc8f2; flex-shrink: 0; }
-    .operator-box select { border: none; padding: 4px 0; font-weight: 700; font-size: 1rem; }
-    .quick-amounts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    button.small { width: auto; padding: 9px 14px; font-size: 0.85rem; border-radius: 10px; }
+
+    .balance-top { display: flex; justify-content: space-between; align-items: center; }
+    .balance-label { font-size: 0.92rem; color: var(--muted); }
+    .balance { font-size: 2rem; font-weight: 800; color: var(--text); line-height: 1.1; }
+    .plafond-text { font-size: 0.9rem; color: var(--muted); }
+    .progress-bar { height: 8px; background: #e5eae7; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 2px; }
+    .grid-4 button {
+      padding: 13px 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border-radius: 12px;
+      line-height: 1.25;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .operator-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      border: 1px solid #cfd6d2;
+      border-radius: 12px;
+      background: #ffffff;
+    }
+    .operator-logo { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+    .operator-box select { border: none; padding: 6px 4px; font-weight: 600; font-size: 1rem; }
+
+    .quick-amounts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .chip-amount {
-      padding: 10px 6px; border: 1.5px solid var(--border); border-radius: 999px;
-      background: #ffffff; font-size: 0.86rem; font-weight: 600; color: var(--text);
+      padding: 10px 6px;
+      border: 1px solid #cfd6d2;
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
     }
     .chip-amount.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
     .summary-pill {
-      background: var(--pill-bg); border-radius: 12px; padding: 13px 16px;
-      display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; color: #46544e;
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.92rem;
+      color: var(--muted);
     }
+
     .tx-item {
-      border-bottom: 1px solid var(--border); padding: 12px 0;
-      display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;
+      border-bottom: 1px solid var(--border);
+      padding: 11px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
     }
     .tx-item:last-child { border-bottom: none; padding-bottom: 0; }
-    video, canvas { width: 100%; border-radius: 14px; background: #000; }
-    .qr-box { display: flex; flex-direction: column; align-items: center; padding: 18px; background: var(--pill-bg); border-radius: 16px; }
+
+    video, canvas { width: 100%; border-radius: 12px; background: #000; }
+    .qr-box { display: flex; flex-direction: column; align-items: center; padding: 16px; background: var(--soft); border-radius: 14px; }
+
     .toast {
-      position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
-      background: var(--primary); color: #fff; padding: 11px 18px; border-radius: 999px;
-      font-size: 0.88rem; z-index: 99; display: none; max-width: 90%; text-align: center;
+      position: fixed;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      z-index: 99;
+      display: none;
+      max-width: 90%;
+      text-align: center;
     }
+
     nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff;
-      border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 4px; z-index: 20;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 8px;
+      z-index: 20;
     }
-    nav button { background: none; color: var(--muted); padding: 6px 14px; font-size: 0.85rem; width: auto; }
-    nav button.active { color: var(--primary); font-weight: 800; }
+    nav button {
+      background: none;
+      color: var(--muted);
+      padding: 4px 16px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      width: auto;
+    }
+    nav button:hover { background: none; }
+    nav button.active { color: var(--text); font-weight: 700; }
+
     .hidden { display: none !important; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; background: #e6f4ee; color: var(--primary); font-weight: 700; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      background: #e4eee8;
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 2px 0; }
   </style>
 </head>
 <body>
@@ -120,16 +213,17 @@
     <div class="brand-box">
       <img id="woyoLogo" class="app-logo" alt="Logo WôyôPay" />
       <div>
-        <strong style="font-size:1.1rem;">WôyôPay</strong>
-        <div id="headerUser" style="font-size:0.8rem; opacity:0.85; margin-top:2px;">Portefeuille Client</div>
+        <div class="brand-title">WôyôPay</div>
+        <div id="headerUser" class="brand-sub">Portefeuille Client</div>
       </div>
     </div>
-    <button id="btnLogout" class="small secondary hidden" onclick="logout()">Déconnexion</button>
+    <button id="btnLogout" class="btn-logout hidden" onclick="logout()">Déconnexion</button>
   </header>
 
   <div id="toast" class="toast"></div>
 
   <div class="container">
+    <!-- AUTH : CONNEXION / INSCRIPTION -->
     <div id="authView" class="card">
       <div style="display:flex; gap:10px;">
         <button id="tabLogin" class="small" onclick="switchAuthTab('login')">Connexion</button>
@@ -185,27 +279,27 @@
       </div>
     </div>
 
+    <!-- ACCUEIL -->
     <div id="homeView" class="hidden">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:0.86rem; color:var(--muted); font-weight:600;">Solde disponible</span>
+        <div class="balance-top">
+          <span class="balance-label">Solde disponible</span>
           <span id="kycBadge" class="badge">NONE</span>
         </div>
         <div id="balanceDisplay" class="balance">0 FCFA</div>
-        <div style="display:flex; flex-direction:column; gap:6px;">
-          <div style="font-size:0.82rem; color:var(--muted);">
-            Plafond mensuel : <strong id="plafondText" style="color:var(--text);">0 / 500 000 FCFA</strong>
-          </div>
-          <div class="progress-bar"><div id="plafondBar" class="progress-fill"></div></div>
+        <div class="plafond-text">
+          Plafond mensuel : <strong id="plafondText">0 / 500 000 FCFA</strong>
         </div>
+        <div class="progress-bar"><div id="plafondBar" class="progress-fill"></div></div>
         <div class="grid-4">
           <button onclick="openSection('recharge')">Recharger</button>
           <button onclick="openSection('transfer')">Transférer</button>
-          <button onclick="openSection('qr')">Mon QR 60s</button>
+          <button onclick="openSection('qr')">Mon QR<br>60s</button>
           <button onclick="openSection('paybiz')">Payer Pro</button>
         </div>
       </div>
 
+      <!-- RECHARGER -->
       <div id="sec-recharge" class="card hidden">
         <h3>Recharger mon compte WôyôPay</h3>
         <p class="subtitle">Alimentez votre solde WôyôPay via Jèko Business.</p>
@@ -261,6 +355,7 @@
         <button onclick="doRecharge()">Recharger mon compte</button>
       </div>
 
+      <!-- TRANSFÉRER -->
       <div id="sec-transfer" class="card hidden">
         <h3>Envoyer de l'argent</h3>
         <div class="field-group">
@@ -291,6 +386,7 @@
         <button onclick="doTransfer()">Envoyer maintenant</button>
       </div>
 
+      <!-- QR CODE 60s -->
       <div id="sec-qr" class="card hidden">
         <h3>Mon QR Code (renouvelé toutes les 60s)</h3>
         <div class="qr-box">
@@ -300,6 +396,7 @@
         <button onclick="refreshQr60s()">Régénérer maintenant</button>
       </div>
 
+      <!-- PAYER PRO -->
       <div id="sec-paybiz" class="card hidden">
         <h3>Payer un commerce (Business)</h3>
         <p class="subtitle">0% de frais jusqu'à 60 000 FCFA, puis 1% au-delà.</p>
@@ -316,17 +413,19 @@
         <button onclick="doPayBusiness()">Payer le commerçant</button>
       </div>
 
+      <!-- HISTORIQUE -->
       <div class="card">
         <h3>Historique des transactions</h3>
-        <div id="txList"><span style="color:var(--muted); font-size:0.88rem;">Aucune transaction pour le moment.</span></div>
+        <div id="txList"><span class="subtitle">Aucune transaction pour le moment.</span></div>
       </div>
     </div>
 
+    <!-- PROFIL & KYC -->
     <div id="profileView" class="hidden">
       <div class="card">
         <h3>Mon Profil & Déplafonnement</h3>
-        <p id="profileInfo" style="font-size:0.9rem; line-height:1.6; margin:0;"></p>
-        <hr style="border:none; border-top:1px solid var(--border); margin:4px 0;" />
+        <div id="profileInfo" style="font-size:0.95rem; line-height:1.65;"></div>
+        <hr class="divider" />
         <h3>Vérification d'identité (KYC)</h3>
         <p class="subtitle">
           Déposez votre pièce d'identité pour passer de 500 000 FCFA/mois jusqu'à 10 000 000 FCFA.
@@ -358,7 +457,7 @@
     const WAVE_LOGO_FALLBACK = 'https://drive.google.com/uc?export=view&id=1ua3M26xYVe5Lb4lkCPnWZ9oevkyxsBaf';
     const WOYO_LOGO_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">' +
-      '<rect width="120" height="120" rx="28" fill="#132a20"/>' +
+      '<rect width="120" height="120" rx="26" fill="#132c1e"/>' +
       '<path d="M46 34 L60 20 L74 34" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
       '<path d="M24 46 L42 94 L60 62 L78 94 L96 46" fill="none" stroke="#f5b800" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>' +
       '</svg>'
@@ -509,7 +608,7 @@
       session.name = bal.name || session.name;
       session.kycStatus = bal.kycStatus || session.kycStatus;
 
-      document.getElementById('headerUser').textContent = session.name + ' • ' + session.phone;
+      document.getElementById('headerUser').innerHTML = session.name + ' &bull;<br>' + session.phone;
       document.getElementById('balanceDisplay').textContent = Number(bal.balance || 0).toLocaleString('fr-FR') + ' FCFA';
       document.getElementById('kycBadge').textContent = session.kycStatus;
 
@@ -526,12 +625,12 @@
 
       const listEl = document.getElementById('txList');
       if (!hist.items || hist.items.length === 0) {
-        listEl.innerHTML = '<span style="color:var(--muted); font-size:0.88rem;">Aucune transaction enregistrée.</span>';
+        listEl.innerHTML = '<span class="subtitle">Aucune transaction enregistrée.</span>';
       } else {
         listEl.innerHTML = hist.items.map(tx =>
           '<div class="tx-item">' +
-            '<div><strong>' + tx.Type + '</strong><div style="font-size:0.78rem; color:var(--muted);">' + (tx.ToName || tx.ToAcc || '') + '</div></div>' +
-            '<div style="text-align:right;"><strong>' + Number(tx.Amount).toLocaleString('fr-FR') + ' FCFA</strong><div style="font-size:0.75rem; color:var(--muted);">Frais: ' + Number(tx.Fee || 0).toLocaleString('fr-FR') + '</div></div>' +
+            '<div><strong>' + tx.Type + '</strong><div class="subtitle">' + (tx.ToName || tx.ToAcc || '') + '</div></div>' +
+            '<div style="text-align:right;"><strong>' + Number(tx.Amount).toLocaleString('fr-FR') + ' FCFA</strong><div class="subtitle">Frais: ' + Number(tx.Fee || 0).toLocaleString('fr-FR') + '</div></div>' +
           '</div>'
         ).join('');
       }
@@ -594,7 +693,7 @@
       } else if (op === 'moov') {
         logo.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="16" fill="#0066b3"/><text x="40" y="48" font-size="20" font-weight="bold" fill="#fff" text-anchor="middle" font-family="sans-serif">MOOV</text></svg>');
       } else {
-        logo.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="16" fill="#132a20"/><text x="40" y="48" font-size="18" font-weight="bold" fill="#f5b800" text-anchor="middle" font-family="sans-serif">DJAMO</text></svg>');
+        logo.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="16" fill="#132c1e"/><text x="40" y="48" font-size="18" font-weight="bold" fill="#f5b800" text-anchor="middle" font-family="sans-serif">DJAMO</text></svg>');
       }
 
       const info = operatorsOtpMap[op] || { required: false, ussd: '' };
