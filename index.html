@@ -161,7 +161,7 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
   <div class="hist"><h3>Historique</h3><div id="hl"></div></div>
 </section>
 
-<!-- Recharger via Jèko -->
+<!-- Recharger -->
 <section id="v-rec" class="scr v" hidden><div class="card">
   <label>Opérateur Mobile Money</label>
   <button class="pick" onclick="pickOp('rec')"><span id="rol"></span><b id="ron"></b><span id="rich"></span></button>
@@ -175,7 +175,7 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
     <button type="button" onclick="$('ra').value=10000;pvRec()">10 000 F</button>
     <button type="button" onclick="$('ra').value=25000;pvRec()">25 000 F</button>
   </div>
-  <div class="pv" id="rf">Frais : 2 % · Via Jèko</div>
+  <div class="pv" id="rf">Frais : 2 %</div>
   <button class="b" onclick="recharge()">Recharger mon compte</button>
 </div></section>
 
@@ -292,13 +292,20 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
 
 <script>
 const API = "https://script.google.com/macros/s/AKfycbxbTrJ_qGwZchnaG6tM4cJcyHvHG7pChCmPYLVr56KA2FIToL5PbVeBinsY3QS6m0S4uA/exec";
-const WAVE_LOGO_URL = "https://script.google.com/macros/s/AKfycbwiKMLyizZ8MivhCSxFJ-5HGwr8OWQ-cRY5bD3U9U9Zm8HWlIEXvMXMuJ7BuRfHSjzT/exec";
 
-/* Logos : utilise l'URL dédiée pour Wave et le dossier "logos" en secours. */
-const OPS = { wave: ["Wave", "#1dc8ff", "W", WAVE_LOGO_URL], orange: ["Orange Money", "#ff7900", "O"], mtn: ["MTN Money", "#ffcc00", "M"], moov: ["Moov Money", "#0a6ebd", "M"], woyopay: ["WôyôPay", "#10261e", "W"] };
+/* Logos Google Drive (liens directs thumbnail + repli lh3) */
+const DRV = id => `https://drive.google.com/thumbnail?id=${id}&sz=w200`;
+const OPS = {
+  wave: ["Wave", "#1dc8ff", "W", "1ua3M26xYVe5Lb4lkCPnWZ9oevkyxsBaf"],
+  orange: ["Orange Money", "#ff7900", "O", "1D8CbVqS_msBn0ljk-4petozkQr10H_r_"],
+  mtn: ["MTN Money", "#ffcc00", "M", "1JtwCgdnuY1M511SjZ4zIbuKDRza5iI60"],
+  moov: ["Moov Money", "#0a6ebd", "M", "161hhjPgdhoRWVSo40eaZxOeRrJuvDIYm"],
+  woyopay: ["WôyôPay", "#10261e", "W", ""]
+};
 const logo = (k, s) => {
-  const src = OPS[k][3] || `logos/${k}.png`;
-  const fb = OPS[k][3] ? `this.onerror=function(){this.remove()};this.src='logos/${k}.png'` : "this.remove()";
+  const id = OPS[k][3];
+  const src = id ? DRV(id) : `logos/${k}.png`;
+  const fb = id ? `this.onerror=function(){this.remove()};this.src='https://lh3.googleusercontent.com/d/${id}'` : "this.remove()";
   return `<span class="lg" style="width:${s}px;height:${s}px;background:${OPS[k][1]};font-size:${s * .45}px;${k === "woyopay" ? "color:#f5b700" : ""}">${OPS[k][2]}<img src="${src}" alt="" onerror="${fb}"></span>`;
 };
 
@@ -531,10 +538,10 @@ function pv(i, o, rate) { const a = Math.round(+$(i).value) || 0, f = Math.round
 function pvRec() {
   const a = Math.round(+$("ra").value) || 0;
   const f = Math.round(a * 0.02);
-  $("rf").textContent = a ? "Frais (2 %) : " + fmt(f) + " — crédité : " + fmt(a) + " — total : " + fmt(a + f) : "Frais : 2 % · Via Jèko";
+  $("rf").textContent = a ? "Frais (2 %) : " + fmt(f) + " — crédité : " + fmt(a) + " — total : " + fmt(a + f) : "Frais : 2 %";
 }
 
-/* ---------- Recharger via Jèko (frais 2 %) ---------- */
+/* ---------- Recharger (frais 2 %) ---------- */
 function recharge() { act(async () => {
   const op = S.op, p = norm($("rp2").value), a = Math.round(+$("ra").value);
   if (!p || !(a >= 100)) throw new Error("Entrez un numéro valide et un montant d’au moins 100 FCFA.");
