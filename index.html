@@ -7,118 +7,40 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --green: #143622;
-      --green-dark: #0e2618;
-      --gold: #f5b800;
-      --bg: #eef2ef;
+      --green-dark: #143322;
+      --green-mid: #1c442e;
+      --gold: #f5b700;
+      --bg: #f3f6f4;
       --card: #ffffff;
       --text: #122118;
-      --muted: #68736c;
+      --muted: #6c7871;
       --border: #e3e8e5;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
 
-    .screen { display: none; min-height: 100vh; flex-direction: column; }
-    .screen.active { display: flex; }
+    /* Écran Auth (Connexion / Inscription) */
+    .auth-shell { min-height: 100vh; background: linear-gradient(180deg, var(--green-dark) 0%, var(--green-dark) 36%, var(--bg) 36%, var(--bg) 100%); padding: 28px 16px 40px; }
+    .auth-wrap { max-width: 440px; margin: 0 auto; }
+    .hero-brand { color: #ffffff; padding: 8px 4px 22px; }
+    .hero-title { font-size: 2.35rem; font-weight: 800; letter-spacing: -0.6px; display: flex; align-items: center; gap: 8px; line-height: 1.1; }
+    .hero-badge { background: var(--gold); color: #111b14; padding: 2px 10px; border-radius: 10px; font-weight: 800; }
+    .hero-sub { color: #d8e3dc; font-size: 1.02rem; line-height: 1.45; margin-top: 10px; max-width: 340px; }
 
-    /* ---------- ÉCRAN DE DÉVERROUILLAGE PIN ---------- */
-    .lock-screen {
-      background: #f7f9f8;
-      align-items: center;
-      justify-content: space-between;
-      padding: 36px 24px 28px;
-    }
-    .lock-top {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      margin-top: 12px;
-    }
-    .w-badge {
-      width: 72px;
-      height: 72px;
-      border-radius: 18px;
-      background: var(--green);
-      color: var(--gold);
-      font-size: 2.3rem;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 20px rgba(20, 54, 34, 0.16);
-    }
-    .lock-title { font-size: 1.5rem; font-weight: 800; margin: 18px 0 6px; }
-    .lock-phone { font-size: 0.95rem; color: var(--muted); font-weight: 600; }
-    .lock-sub { font-size: 0.95rem; color: var(--muted); margin: 12px 0 22px; line-height: 1.4; }
-    .pin-dots { display: flex; gap: 16px; margin-bottom: 10px; }
-    .pin-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #dce3df;
-      transition: background 0.15s, transform 0.15s;
-    }
-    .pin-dot.filled { background: var(--green); transform: scale(1.1); }
-    .keypad {
-      width: 100%;
-      max-width: 340px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px 18px;
-      margin-bottom: 12px;
-    }
-    .key-btn {
-      background: transparent;
-      border: none;
-      color: var(--text);
-      font-size: 1.7rem;
-      font-weight: 500;
-      padding: 14px;
-      border-radius: 16px;
-      cursor: pointer;
-    }
-    .key-btn:active { background: #e5ebe7; }
-    .key-btn.small-key { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.5px; }
-
-    /* ---------- ÉCRAN D'INSCRIPTION ---------- */
-    .reg-hero {
-      background: linear-gradient(180deg, var(--green) 0%, var(--green-dark) 100%);
-      color: #ffffff;
-      padding: 36px 22px 64px;
-    }
-    .reg-brand {
-      font-size: 2.2rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .pay-pill {
-      background: var(--gold);
-      color: var(--text);
-      padding: 2px 10px;
-      border-radius: 8px;
-      font-weight: 800;
-    }
-    .reg-sub { font-size: 1.05rem; color: #dce7e0; margin: 0; line-height: 1.45; }
-    .reg-card-wrap { padding: 0 14px 28px; margin-top: -38px; }
-    .white-sheet {
+    .auth-card {
       background: var(--card);
       border-radius: 24px;
-      padding: 24px 18px;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+      padding: 24px 20px;
+      box-shadow: 0 10px 30px rgba(17, 33, 24, 0.08);
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
     .field { display: flex; flex-direction: column; gap: 7px; }
-    .field label { font-size: 0.92rem; font-weight: 600; color: #2a382f; }
+    .field label { font-size: 0.94rem; font-weight: 600; color: #26362d; }
     .field input, .field select {
       width: 100%;
-      padding: 14px 15px;
+      padding: 15px 16px;
       border: 1.5px solid #cfd8d3;
       border-radius: 14px;
       font-size: 1rem;
@@ -126,346 +48,346 @@
       color: var(--text);
       outline: none;
     }
-    .field input:focus, .field select:focus { border-color: var(--green); }
+    .field input:focus, .field select:focus { border-color: var(--green-dark); }
+
     .btn-primary {
       width: 100%;
       padding: 16px;
       border: none;
-      border-radius: 16px;
-      background: var(--green);
+      border-radius: 14px;
+      background: var(--green-dark);
       color: #ffffff;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 700;
       cursor: pointer;
     }
-    .link-btn {
+    .btn-secondary {
+      width: 100%;
+      padding: 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: #f6f8f7;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .auth-switch {
+      text-align: center;
+      margin-top: 4px;
+    }
+    .auth-switch button {
       background: none;
       border: none;
-      color: var(--text);
-      font-size: 0.98rem;
-      font-weight: 600;
+      color: var(--green-dark);
+      font-size: 1rem;
+      font-weight: 700;
       text-decoration: underline;
       cursor: pointer;
       padding: 6px;
     }
 
-    /* ---------- ÉCRAN D'ACCUEIL ---------- */
-    .home-header {
-      background: linear-gradient(180deg, var(--green) 0%, var(--green-dark) 100%);
-      color: #ffffff;
-      padding: 18px 18px 46px;
-    }
-    .home-top-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .icon-circle {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.14);
-      border: none;
-      color: #ffffff;
-      font-size: 1.15rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .phone-chip {
+    /* Écran Verrouillage PIN */
+    .lock-screen {
+      min-height: 100vh;
       background: #ffffff;
-      color: var(--text);
-      border-radius: 999px;
-      padding: 8px 16px;
-      font-weight: 700;
-      font-size: 0.92rem;
-    }
-    .balance-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .balance-big { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.5px; }
-    .eye-btn {
-      background: none;
-      border: none;
-      color: #ffffff;
-      font-size: 1.25rem;
-      cursor: pointer;
-      padding: 4px;
-    }
-
-    .home-body {
-      background: var(--bg);
-      border-top-left-radius: 24px;
-      border-top-right-radius: 24px;
-      margin-top: -24px;
-      padding: 0 16px 32px;
-    }
-    .qr-card {
-      background: #ffffff;
-      border: 6px solid var(--gold);
-      border-radius: 26px;
-      padding: 18px 16px 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-      position: relative;
-      margin-top: -12px;
+      justify-content: space-between;
+      padding: 36px 24px 32px;
+      max-width: 440px;
+      margin: 0 auto;
     }
-    .qr-wrap { position: relative; width: 196px; height: 196px; display: flex; align-items: center; justify-content: center; }
-    .qr-center-w {
-      position: absolute;
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      background: var(--green);
-      color: var(--gold);
-      font-weight: 900;
-      font-size: 1.4rem;
+    .lock-top { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 12px; }
+    .lock-logo {
+      width: 68px; height: 68px; border-radius: 18px; background: var(--green-dark);
+      color: var(--gold); display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; font-weight: 900; margin-bottom: 18px;
+    }
+    .lock-title { font-size: 1.65rem; font-weight: 800; margin: 0; color: var(--text); }
+    .lock-phone { font-size: 0.98rem; color: var(--muted); margin-top: 6px; letter-spacing: 1px; }
+    .lock-hint { font-size: 0.95rem; color: var(--muted); margin-top: 14px; max-width: 240px; line-height: 1.4; }
+    .pin-dots { display: flex; gap: 16px; margin-top: 24px; }
+    .pin-dot { width: 14px; height: 14px; border-radius: 50%; background: #d6ded9; transition: background 0.15s, transform 0.15s; }
+    .pin-dot.filled { background: var(--green-dark); transform: scale(1.12); }
+
+    .keypad {
+      width: 100%;
+      max-width: 320px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px 20px;
+      margin-bottom: 8px;
+    }
+    .key-btn {
+      height: 62px;
+      border: none;
+      background: transparent;
+      font-size: 1.7rem;
+      font-weight: 500;
+      color: var(--text);
+      border-radius: 16px;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 3px solid #ffffff;
     }
-    .qr-progress {
-      width: 100%;
-      height: 5px;
-      background: #e8ece9;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 14px;
+    .key-btn:active { background: #eef2ef; }
+    .key-sub { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.5px; color: #3a4a41; }
+
+    /* Accueil principal */
+    .home-wrap { max-width: 440px; margin: 0 auto; padding-bottom: 48px; }
+    .top-banner {
+      background: linear-gradient(180deg, var(--green-dark) 0%, var(--green-mid) 100%);
+      padding: 18px 16px 76px;
+      color: #ffffff;
     }
-    .qr-progress-fill { height: 100%; background: var(--gold); width: 100%; transition: width 1s linear; }
-    .qr-footer-btn {
-      margin-top: 12px;
-      background: none;
-      border: none;
-      color: var(--text);
-      font-weight: 700;
-      font-size: 0.98rem;
-      cursor: pointer;
+    .top-bar { display: flex; justify-content: space-between; align-items: center; }
+    .icon-circle-btn {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(255,255,255,0.14); border: none; color: #ffffff;
+      font-size: 1.15rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .masked-pill {
+      background: #ffffff; color: var(--text); border: none; border-radius: 999px;
+      padding: 9px 16px; font-weight: 700; font-size: 0.92rem; cursor: pointer; letter-spacing: 0.5px;
+    }
+    .balance-row {
+      margin-top: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .balance-big { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.8px; }
+    .eye-btn {
+      background: none; border: none; color: #dce7e0; font-size: 1.2rem; cursor: pointer; padding: 4px;
     }
 
+    .qr-hero-card {
+      margin: -56px 16px 16px;
+      background: var(--gold);
+      border-radius: 26px;
+      padding: 14px;
+      box-shadow: 0 10px 24px rgba(17, 33, 24, 0.1);
+    }
+    .qr-inner {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 18px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .qr-footer-row {
+      margin-top: 12px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+    .qr-progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(17,33,24,0.22);
+      border-radius: 999px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+    .qr-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--green-dark);
+      transition: width 1s linear;
+    }
+
+    /* Grille 4x2 */
     .actions-grid {
+      padding: 6px 16px 12px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 14px 10px;
-      margin: 22px 0 18px;
     }
-    .action-item {
+    .action-tile {
       background: none;
       border: none;
       padding: 0;
-      cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 8px;
-      color: var(--text);
+      cursor: pointer;
     }
-    .action-tile {
-      width: 64px;
-      height: 64px;
-      border-radius: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .tile-box {
+      width: 66px; height: 66px; border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
       font-size: 1.45rem;
     }
-    .t-mint { background: #dff1e7; color: #15472b; }
-    .t-yellow { background: #fdf0c4; color: #5c4300; }
-    .t-pink { background: #f9dfe7; color: #632237; }
-    .t-lav { background: #e3e7f9; color: #243066; }
-    .t-sky { background: #e1eef3; color: #1a4757; }
-    .t-lilac { background: #ece4f5; color: #3c2659; }
-    .t-cream { background: #f6eed4; color: #574512; }
-    .t-peach { background: #f8e5dc; color: #5c2b18; }
-    .action-label { font-size: 0.88rem; font-weight: 600; text-align: center; line-height: 1.25; }
+    .tile-label { font-size: 0.88rem; font-weight: 600; color: var(--text); text-align: center; line-height: 1.25; }
+    .tile-muted .tile-label { color: #8a958e; font-weight: 500; }
 
-    .history-card {
-      background: #ffffff;
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-    }
-    .history-title { font-size: 1.15rem; font-weight: 800; margin: 0 0 10px; }
-    .history-empty { color: var(--muted); font-size: 0.95rem; line-height: 1.45; margin: 0; }
-    .tx-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 11px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.9rem;
-    }
-    .tx-row:last-child { border-bottom: none; }
-
-    /* ---------- ÉCRAN RÉGLAGES ---------- */
-    .settings-bar {
-      background: var(--green);
-      color: #ffffff;
-      padding: 16px 18px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
-    .back-btn { background: none; border: none; color: #ffffff; font-size: 1.4rem; cursor: pointer; padding: 0 6px 0 0; }
-    .settings-body { padding: 18px 16px 36px; display: flex; flex-direction: column; gap: 18px; }
-    .sec-label { font-size: 0.92rem; font-weight: 700; color: var(--muted); margin: 0 0 8px 4px; }
-    .list-group {
-      background: #ffffff;
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-    }
-    .list-row {
-      width: 100%;
-      background: #ffffff;
-      border: none;
-      border-bottom: 1px solid #eef2ef;
-      padding: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
-      text-align: left;
-    }
-    .list-row:last-child { border-bottom: none; }
-    .pill-info {
-      background: #eef3f0;
-      color: #4f5d54;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-    .settings-footer { text-align: center; color: var(--muted); font-size: 0.92rem; margin-top: 6px; }
-
-    /* ---------- MODALES SCANNER / MA CARTE / OPÉRATIONS ---------- */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 60;
-    }
-    .modal-overlay.open { display: flex; }
-    .modal-box {
-      background: #ffffff;
+    /* Carte Historique */
+    .section-card {
+      margin: 8px 16px 16px;
+      background: var(--card);
       border-radius: 22px;
-      width: 100%;
-      max-width: 440px;
-      padding: 20px;
-      max-height: 88vh;
-      overflow-y: auto;
+      padding: 20px 18px;
+      box-shadow: 0 3px 14px rgba(17, 33, 24, 0.04);
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; }
-    .modal-head h3 { margin: 0; font-size: 1.15rem; font-weight: 800; }
-    .close-x { background: #f0f3f1; border: none; border-radius: 50%; width: 34px; height: 34px; font-weight: 800; cursor: pointer; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; }
+    .section-title { font-size: 1.12rem; font-weight: 700; margin: 0; }
+    .link-btn { background: none; border: none; color: var(--green-dark); font-weight: 700; font-size: 0.9rem; cursor: pointer; }
 
-    .scan-modal {
-      position: fixed;
-      inset: 0;
-      background: #141715;
-      color: #ffffff;
-      display: none;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 20px 18px 26px;
-      z-index: 70;
+    .quick-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .chip {
+      padding: 10px 6px; border: 1px solid #cfd8d3; border-radius: 999px;
+      background: #ffffff; color: var(--text); font-weight: 600; font-size: 0.88rem; cursor: pointer;
     }
-    .scan-modal.open { display: flex; }
-    .scan-frame {
-      width: 250px;
-      height: 250px;
-      border-radius: 28px;
-      border: 5px solid var(--gold);
-      background: #6f7370;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      position: relative;
+    .chip.active { background: var(--green-dark); color: #ffffff; border-color: var(--green-dark); }
+
+    .tx-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 0.92rem;
     }
-    .scan-hint {
-      background: #232724;
-      border-radius: 14px;
-      padding: 14px;
-      text-align: center;
-      font-size: 0.95rem;
-      line-height: 1.4;
-      max-width: 340px;
-      margin: 18px auto 0;
+    .tx-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    /* Écran Réglages */
+    .settings-wrap { max-width: 440px; margin: 0 auto; min-height: 100vh; background: var(--bg); padding-bottom: 40px; }
+    .settings-header {
+      background: var(--green-dark); color: #ffffff; padding: 18px 16px;
+      display: flex; align-items: center; gap: 14px; font-size: 1.25rem; font-weight: 700;
     }
-    .switch-pill {
-      background: #262b28;
-      border-radius: 999px;
-      padding: 5px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
+    .settings-header button { background: none; border: none; color: #ffffff; font-size: 1.4rem; cursor: pointer; padding: 0 6px; }
+    .settings-group-title { padding: 18px 18px 8px; font-size: 0.95rem; font-weight: 700; color: #4c5b52; }
+    .settings-list { margin: 0 14px; background: #ffffff; border-radius: 18px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+    .settings-item {
+      width: 100%; background: #ffffff; border: none; border-bottom: 1px solid #eef2ef;
+      padding: 17px 16px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 1.02rem; font-weight: 500; color: var(--text); cursor: pointer; text-align: left;
     }
-    .switch-pill button {
-      border: none;
-      border-radius: 999px;
-      padding: 12px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-      background: transparent;
-      color: #cbd3ce;
+    .settings-item:last-child { border-bottom: none; }
+    .pill-info { background: #eef2ef; color: #55635b; padding: 5px 11px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+    .settings-ver { text-align: center; color: #68756d; font-size: 0.95rem; margin-top: 26px; }
+
+    /* Plein écran QR / Carte */
+    .overlay-full {
+      position: fixed; inset: 0; background: #ffffff; z-index: 40;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 20px;
+      max-width: 440px; margin: 0 auto;
     }
-    .switch-pill button.active { background: #ffffff; color: var(--text); }
+    .overlay-dark { background: #141715; color: #ffffff; }
+    .card-visual {
+      background: linear-gradient(155deg, var(--green-dark) 0%, #1c4730 100%);
+      border-radius: 24px; padding: 22px; color: #ffffff;
+      display: flex; flex-direction: column; align-items: center; gap: 16px;
+      box-shadow: 0 12px 28px rgba(17,33,24,0.18);
+    }
+    .card-brand-row { width: 100%; display: flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 800; }
+    .card-brand-w { color: var(--gold); font-weight: 900; font-size: 1.45rem; }
+    .card-qr-white { background: #ffffff; padding: 14px; border-radius: 18px; }
+    .bottom-switch {
+      background: #eef2ef; border-radius: 999px; padding: 5px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    }
+    .bottom-switch button {
+      border: none; border-radius: 999px; padding: 13px; font-size: 1rem; font-weight: 700; cursor: pointer;
+    }
+    .bottom-switch button.active { background: var(--green-dark); color: #ffffff; }
+    .bottom-switch button:not(.active) { background: transparent; color: var(--muted); }
 
     .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--green);
-      color: #ffffff;
-      padding: 11px 18px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      z-index: 99;
-      display: none;
-      max-width: 90%;
-      text-align: center;
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--green-dark); color: #ffffff; padding: 11px 18px; border-radius: 999px;
+      font-size: 0.9rem; z-index: 90; display: none; max-width: 88%; text-align: center;
     }
+    .hidden { display: none !important; }
+    video { width: 100%; border-radius: 14px; background: #000; }
   </style>
 </head>
 <body>
   <div id="toast" class="toast"></div>
 
-  <!-- 1. ÉCRAN PIN / BON RETOUR -->
-  <section id="lockScreen" class="screen lock-screen active">
+  <!-- 1. CONNEXION / INSCRIPTION -->
+  <div id="authScreen" class="auth-shell">
+    <div class="auth-wrap">
+      <div class="hero-brand">
+        <div class="hero-title">
+          <span>Wôyô</span>
+          <span class="hero-badge">Pay</span>
+        </div>
+        <div class="hero-sub">Envoyez et recevez de l'argent partout en Afrique.</div>
+      </div>
+
+      <!-- Formulaire Connexion -->
+      <div id="loginBox" class="auth-card">
+        <div class="field">
+          <label>Numéro de téléphone</label>
+          <input id="loginPhone" type="tel" placeholder="0700000000" />
+        </div>
+        <div class="field">
+          <label>Code PIN à 4 chiffres</label>
+          <input id="loginPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" />
+        </div>
+        <button class="btn-primary" onclick="doLogin()">Se connecter</button>
+        <div class="auth-switch">
+          <button type="button" onclick="toggleAuthMode('register')">Créer un compte</button>
+        </div>
+      </div>
+
+      <!-- Formulaire Inscription -->
+      <div id="registerBox" class="auth-card hidden">
+        <div class="field">
+          <label>Nom complet</label>
+          <input id="regName" type="text" placeholder="Ex. Kouassi Jean-Luc" />
+        </div>
+        <div class="field">
+          <label>Numéro de téléphone</label>
+          <input id="regPhone" type="tel" placeholder="0700000000" />
+        </div>
+        <div class="field" style="display:none;">
+          <select id="regCountry">
+            <option value="CI" selected>CI</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Choisissez un PIN à 4 chiffres</label>
+          <input id="regPin" type="password" inputmode="numeric" maxlength="4" placeholder="Ex. 1234" />
+        </div>
+        <div id="otpBox" class="field hidden">
+          <label>Code OTP SMS</label>
+          <div style="display:flex; gap:8px;">
+            <input id="regOtp" type="text" inputmode="numeric" maxlength="6" placeholder="123456" />
+            <button type="button" class="btn-secondary" style="width:auto;" onclick="requestSmsOtp()">OTP</button>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="doRegister()">Créer mon compte</button>
+        <div class="auth-switch">
+          <button type="button" onclick="toggleAuthMode('login')">J'ai déjà un compte</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. ÉCRAN VERROUILLAGE PIN -->
+  <div id="lockScreen" class="lock-screen hidden">
     <div class="lock-top">
-      <div class="w-badge">W</div>
+      <div class="lock-logo">W</div>
       <h1 class="lock-title">Bon retour</h1>
-      <div id="lockPhoneLabel" class="lock-phone">•••• 0000</div>
-      <p class="lock-sub">Votre code secret est requis pour<br>déverrouiller</p>
+      <div id="lockPhoneMasked" class="lock-phone">•••• 0000</div>
+      <div class="lock-hint">Votre code secret est requis pour déverrouiller</div>
       <div class="pin-dots">
-        <span class="pin-dot" id="d0"></span>
-        <span class="pin-dot" id="d1"></span>
-        <span class="pin-dot" id="d2"></span>
-        <span class="pin-dot" id="d3"></span>
+        <div class="pin-dot" id="dot0"></div>
+        <div class="pin-dot" id="dot1"></div>
+        <div class="pin-dot" id="dot2"></div>
+        <div class="pin-dot" id="dot3"></div>
       </div>
     </div>
 
@@ -479,654 +401,650 @@
       <button class="key-btn" onclick="pressPin('7')">7</button>
       <button class="key-btn" onclick="pressPin('8')">8</button>
       <button class="key-btn" onclick="pressPin('9')">9</button>
-      <button class="key-btn small-key" onclick="showScreen('registerScreen')">INSCRIPTION</button>
+      <button class="key-btn key-sub" onclick="forgotPin()">OUBLIÉ ?</button>
       <button class="key-btn" onclick="pressPin('0')">0</button>
-      <button class="key-btn" onclick="backspacePin()">&#8592;</button>
+      <button class="key-btn" onclick="backspacePin()">←</button>
     </div>
-  </section>
+  </div>
 
-  <!-- 2. ÉCRAN INSCRIPTION -->
-  <section id="registerScreen" class="screen">
-    <div class="reg-hero">
-      <div class="reg-brand">
-        <span>Wôyô</span><span class="pay-pill">Pay</span>
-      </div>
-      <p class="reg-sub">Envoyez et recevez de l'argent partout en Afrique.</p>
-    </div>
-    <div class="reg-card-wrap">
-      <form class="white-sheet" onsubmit="handleRegister(event)">
-        <div class="field">
-          <label for="regName">Nom complet</label>
-          <input id="regName" type="text" placeholder="Ex. Kouassi Jean-Luc" required />
-        </div>
-        <div class="field">
-          <label for="regPhone">Numéro de téléphone</label>
-          <input id="regPhone" type="tel" placeholder="0700000000" required />
-        </div>
-        <div class="field">
-          <label for="regPin">Choisissez un PIN à 4 chiffres</label>
-          <input id="regPin" type="password" inputmode="numeric" maxlength="4" placeholder="1234" required />
-        </div>
-        <button type="submit" class="btn-primary">Créer mon compte</button>
-        <button type="button" class="link-btn" onclick="showScreen('lockScreen')">J'ai déjà un compte</button>
-      </form>
-    </div>
-  </section>
-
-  <!-- 3. ÉCRAN ACCUEIL -->
-  <section id="homeScreen" class="screen">
-    <div class="home-header">
-      <div class="home-top-row">
-        <button class="icon-circle" onclick="showScreen('settingsScreen')" title="Réglages">&#9776;</button>
-        <div id="homePhoneChip" class="phone-chip">•••• 0000</div>
+  <!-- 3. ACCUEIL PRINCIPAL -->
+  <div id="homeScreen" class="home-wrap hidden">
+    <div class="top-banner">
+      <div class="top-bar">
+        <button class="icon-circle-btn" onclick="openSettings()" title="Réglages">☰</button>
+        <button id="homePhoneBadge" class="masked-pill" onclick="openQrOverlay('card')">•••• 0000</button>
       </div>
       <div class="balance-row">
-        <span id="homeBalance" class="balance-big">0 F</span>
-        <button class="eye-btn" onclick="toggleBalanceMask()" title="Masquer/Afficher">&#128065;</button>
+        <div id="homeBalance" class="balance-big">0 F</div>
+        <button class="eye-btn" onclick="toggleBalanceMask()" title="Afficher/Masquer">👁</button>
       </div>
     </div>
 
-    <div class="home-body">
-      <div class="qr-card">
-        <div class="qr-wrap">
-          <div id="homeQrBox"></div>
-          <div class="qr-center-w">W</div>
+    <div class="qr-hero-card" onclick="openQrOverlay('scan')">
+      <div class="qr-inner">
+        <div id="homeQrCode"></div>
+        <div class="qr-footer-row">
+          <span>⛶</span>
+          <span>Scanner · Ma carte</span>
         </div>
-        <div class="qr-progress"><div id="qrBar" class="qr-progress-fill"></div></div>
-        <button class="qr-footer-btn" onclick="openScanModal('scan')">&#9974; Scanner · Ma carte</button>
       </div>
-
-      <div class="actions-grid">
-        <button class="action-item" onclick="openActionModal('transfer')">
-          <div class="action-tile t-mint">&#8599;</div>
-          <span class="action-label">Transfert</span>
-        </button>
-        <button class="action-item" onclick="openActionModal('momo')">
-          <div class="action-tile t-yellow">&#128241;</div>
-          <span class="action-label">Mobile<br>money</span>
-        </button>
-        <button class="action-item" onclick="openActionModal('pay')">
-          <div class="action-tile t-pink">&#128717;</div>
-          <span class="action-label">Payer</span>
-        </button>
-        <button class="action-item" onclick="showScreen('settingsScreen')">
-          <div class="action-tile t-lav">&#128100;</div>
-          <span class="action-label">Mon<br>compte</span>
-        </button>
-
-        <button class="action-item" onclick="toast('Crédit téléphonique : bientôt disponible')">
-          <div class="action-tile t-sky">&#128222;</div>
-          <span class="action-label">Crédit</span>
-        </button>
-        <button class="action-item" onclick="toast('Forfaits Internet : bientôt disponible')">
-          <div class="action-tile t-lilac">&#127760;</div>
-          <span class="action-label">Internet</span>
-        </button>
-        <button class="action-item" onclick="toast('Factures CIE : bientôt disponible')">
-          <div class="action-tile t-cream">&#9889;</div>
-          <span class="action-label">CIE</span>
-        </button>
-        <button class="action-item" onclick="toast('Canal+ / TV : bientôt disponible')">
-          <div class="action-tile t-peach">&#128250;</div>
-          <span class="action-label">Canal+ / TV</span>
-        </button>
-      </div>
-
-      <div class="history-card">
-        <h2 class="history-title">Historique</h2>
-        <div id="historyContent">
-          <p class="history-empty">Aucune opération pour le moment. Faites un dépôt chez un point de vente WôyôPay.</p>
-        </div>
+      <div class="qr-progress-track">
+        <div id="homeQrBar" class="qr-progress-fill"></div>
       </div>
     </div>
-  </section>
 
-  <!-- 4. ÉCRAN RÉGLAGES -->
-  <section id="settingsScreen" class="screen">
-    <div class="settings-bar">
-      <button class="back-btn" onclick="showScreen('homeScreen')">&#8249;</button>
-      <span>Réglages</span>
+    <!-- Grille 4x2 : "Mon compte" remplacé par "Recharger" -->
+    <div class="actions-grid">
+      <button class="action-tile" onclick="openActionPanel('transfer')">
+        <div class="tile-box" style="background:#dff2e6; color:#135c34;">↗</div>
+        <span class="tile-label">Transfert</span>
+      </button>
+      <button class="action-tile" onclick="openActionPanel('mobile')">
+        <div class="tile-box" style="background:#fff2cc; color:#8a6400;">📱</div>
+        <span class="tile-label">Mobile<br>money</span>
+      </button>
+      <button class="action-tile" onclick="openActionPanel('pay')">
+        <div class="tile-box" style="background:#f9e3ea; color:#8c2d4b;">🛍</div>
+        <span class="tile-label">Payer</span>
+      </button>
+      <button class="action-tile" onclick="openActionPanel('recharge')">
+        <div class="tile-box" style="background:#e3e9fc; color:#233d8c;">💳</div>
+        <span class="tile-label">Recharger</span>
+      </button>
+
+      <button class="action-tile tile-muted" onclick="toast('Crédit téléphonique : bientôt disponible')">
+        <div class="tile-box" style="background:#e8f1f5; color:#6b7c85;">📞</div>
+        <span class="tile-label">Crédit</span>
+      </button>
+      <button class="action-tile tile-muted" onclick="toast('Forfaits internet : bientôt disponible')">
+        <div class="tile-box" style="background:#efe8f7; color:#77688a;">🌐</div>
+        <span class="tile-label">Internet</span>
+      </button>
+      <button class="action-tile tile-muted" onclick="toast('Factures CIE : bientôt disponible')">
+        <div class="tile-box" style="background:#fbf3d5; color:#82764c;">⚡</div>
+        <span class="tile-label">CIE</span>
+      </button>
+      <button class="action-tile tile-muted" onclick="toast('Canal+ / TV : bientôt disponible')">
+        <div class="tile-box" style="background:#f7e9e4; color:#87665c;">📺</div>
+        <span class="tile-label">Canal+ / TV</span>
+      </button>
     </div>
-    <div class="settings-body">
-      <div>
-        <div class="sec-label">Compte</div>
-        <div class="list-group">
-          <div class="list-row">
-            <span>&#128222; Mon numéro</span>
-            <span id="setPhonePill" class="pill-info">07 00 00 00 00</span>
-          </div>
-          <button class="list-row" onclick="showLimitsInfo()">
-            <span>&#128202; Plafonds du compte</span>
-            <span id="setLimitPill" class="pill-info">500 000 F</span>
-          </button>
-          <button class="list-row" onclick="openActionModal('kyc')">
-            <span>&#8593; Déplafonner mon compte</span>
-            <span id="setKycPill" class="pill-info">NONE</span>
-          </button>
-        </div>
-      </div>
 
-      <div>
-        <div class="sec-label">Partager</div>
-        <div class="list-group">
-          <button class="list-row" onclick="toast('Partagez votre numéro WôyôPay à vos proches !')">
-            <span>&#8613; Inviter un ami à rejoindre WôyôPay</span>
-          </button>
-        </div>
+    <!-- Panneau RECHARGER via Jèko (depuis un autre opérateur Mobile) -->
+    <div id="panel-recharge" class="section-card hidden">
+      <div class="section-head">
+        <h2 class="section-title">Recharger mon compte WôyôPay</h2>
+        <button class="link-btn" onclick="closeActionPanels()">Fermer</button>
       </div>
-
-      <div>
-        <div class="sec-label">Support</div>
-        <div class="list-group">
-          <button class="list-row" onclick="toast('Service client : bientôt disponible')">
-            <span>&#128222; Contacter le service client</span>
-            <span class="pill-info">Bientôt</span>
-          </button>
-          <button class="list-row" onclick="toast('Carte des points de vente : bientôt disponible')">
-            <span>&#128205; Trouver un point de vente</span>
-            <span class="pill-info">Bientôt</span>
-          </button>
-        </div>
+      <div style="font-size:0.9rem; color:var(--muted);">
+        Alimentez votre compte WôyôPay depuis un opérateur mobile via Jèko.
       </div>
-
-      <div>
-        <div class="sec-label">Sécurité</div>
-        <div class="list-group">
-          <button class="list-row" onclick="toast('Modification du code secret disponible prochainement')">
-            <span>&#128274; Modifier mon code secret</span>
-          </button>
-        </div>
+      <div class="field">
+        <label>Opérateur mobile à débiter</label>
+        <select id="recOperator">
+          <option value="wave">Wave</option>
+          <option value="orange">Orange Money</option>
+          <option value="mtn">MTN MoMo</option>
+          <option value="moov">Moov Africa</option>
+          <option value="djamo">Djamo</option>
+        </select>
       </div>
-
-      <div class="list-group">
-        <button class="list-row" onclick="logoutSession()">
-          <span>&#10162; Se déconnecter</span>
-          <span id="setLogoutPill" class="pill-info">07 00 00 00 00</span>
-        </button>
+      <div class="field">
+        <label>Numéro de téléphone mobile</label>
+        <input id="recPhone" type="tel" placeholder="0700000000" />
       </div>
-
-      <div class="settings-footer">WôyôPay · version 0.5</div>
+      <div class="field">
+        <label>Montant à recharger (FCFA)</label>
+        <input id="recAmount" type="number" min="100" placeholder="1000" />
+      </div>
+      <div class="quick-chips">
+        <button type="button" class="chip" onclick="setRecAmt(1000, this)">1 000 F</button>
+        <button type="button" class="chip" onclick="setRecAmt(5000, this)">5 000 F</button>
+        <button type="button" class="chip" onclick="setRecAmt(10000, this)">10 000 F</button>
+      </div>
+      <button class="btn-primary" onclick="doRechargeJeko()">Recharger via Jèko</button>
     </div>
-  </section>
 
-  <!-- 5. MODALE OPÉRATIONS (MOBILE MONEY / TRANSFERT / PAYER / KYC) -->
-  <div id="actionModal" class="modal-overlay">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3 id="modalTitle">Opération</h3>
-        <button class="close-x" onclick="closeActionModal()">&times;</button>
+    <!-- Panneau TRANSFERT WôyôPay -->
+    <div id="panel-transfer" class="section-card hidden">
+      <div class="section-head">
+        <h2 class="section-title">Transfert WôyôPay (0,50%)</h2>
+        <button class="link-btn" onclick="closeActionPanels()">Fermer</button>
       </div>
-
-      <!-- Mobile Money (Jèko Collect) -->
-      <div id="formMomo" style="display:none; flex-direction:column; gap:12px;">
-        <div class="field">
-          <label>Opérateur</label>
-          <select id="momoOp">
-            <option value="wave">Wave</option>
-            <option value="orange">Orange Money</option>
-            <option value="mtn">MTN MoMo</option>
-            <option value="moov">Moov Africa</option>
-            <option value="djamo">Djamo</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Numéro Mobile Money</label>
-          <input id="momoPhone" type="tel" placeholder="0700000000" />
-        </div>
-        <div class="field">
-          <label>Montant (FCFA)</label>
-          <input id="momoAmount" type="number" min="100" placeholder="1000" />
-        </div>
-        <button class="btn-primary" onclick="submitJekoCollect()">Recharger via Jèko</button>
+      <div class="field">
+        <label>Numéro destinataire</label>
+        <input id="trTo" type="tel" placeholder="0700000000" />
       </div>
-
-      <!-- Transfert WôyôPay ou Jèko Transfer -->
-      <div id="formTransfer" style="display:none; flex-direction:column; gap:12px;">
-        <div class="field">
-          <label>Type de transfert</label>
-          <select id="trType" onchange="toggleTrOp()">
-            <option value="WOYOPAY">Compte WôyôPay (0,50%)</option>
-            <option value="JEKO_MOBILE">Mobile Money via Jèko (3,00%)</option>
-          </select>
-        </div>
-        <div id="trOpField" class="field" style="display:none;">
-          <label>Opérateur destinataire</label>
-          <select id="trOp">
-            <option value="wave">Wave</option>
-            <option value="orange">Orange Money</option>
-            <option value="mtn">MTN MoMo</option>
-            <option value="moov">Moov Africa</option>
-            <option value="djamo">Djamo</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Numéro destinataire</label>
-          <input id="trPhone" type="tel" placeholder="0700000000" />
-        </div>
-        <div class="field">
-          <label>Montant (FCFA)</label>
-          <input id="trAmt" type="number" min="100" placeholder="2000" />
-        </div>
-        <button class="btn-primary" onclick="submitTransfer()">Envoyer</button>
+      <div class="field">
+        <label>Montant (FCFA)</label>
+        <input id="trAmt" type="number" min="100" placeholder="2000" />
       </div>
+      <button class="btn-primary" onclick="doTransferP2P()">Envoyer</button>
+    </div>
 
-      <!-- Payer commerce -->
-      <div id="formPay" style="display:none; flex-direction:column; gap:12px;">
-        <div class="field">
-          <label>Code QR commerçant</label>
-          <input id="payQrInput" type="text" placeholder="BUSINESS|..." />
-        </div>
-        <div class="field">
-          <label>Montant (FCFA)</label>
-          <input id="payAmtInput" type="number" min="100" placeholder="5000" />
-        </div>
-        <button class="btn-primary" onclick="submitPayBusiness()">Payer</button>
+    <!-- Panneau MOBILE MONEY (Reversement via Jèko) -->
+    <div id="panel-mobile" class="section-card hidden">
+      <div class="section-head">
+        <h2 class="section-title">Envoyer vers Mobile Money (3,00%)</h2>
+        <button class="link-btn" onclick="closeActionPanels()">Fermer</button>
       </div>
+      <div class="field">
+        <label>Opérateur destinataire</label>
+        <select id="mmOperator">
+          <option value="wave">Wave</option>
+          <option value="orange">Orange Money</option>
+          <option value="mtn">MTN MoMo</option>
+          <option value="moov">Moov Africa</option>
+          <option value="djamo">Djamo</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Numéro destinataire</label>
+        <input id="mmPhone" type="tel" placeholder="0700000000" />
+      </div>
+      <div class="field">
+        <label>Montant (FCFA)</label>
+        <input id="mmAmount" type="number" min="100" placeholder="2000" />
+      </div>
+      <button class="btn-primary" onclick="doTransferJeko()">Envoyer via Jèko</button>
+    </div>
 
-      <!-- KYC -->
-      <div id="formKyc" style="display:none; flex-direction:column; gap:12px;">
-        <div class="field">
-          <label>Type de pièce d'identité</label>
-          <select id="kycDoc">
-            <option value="CNI">CNI</option>
-            <option value="PASSPORT">Passeport</option>
-            <option value="ATTESTATION">Attestation</option>
-          </select>
-        </div>
-        <button type="button" class="link-btn" onclick="openScanModal('scan')">Ouvrir la caméra</button>
-        <button class="btn-primary" onclick="submitKyc()">Envoyer la demande</button>
+    <!-- Panneau PAYER commerce -->
+    <div id="panel-pay" class="section-card hidden">
+      <div class="section-head">
+        <h2 class="section-title">Payer un commerce</h2>
+        <button class="link-btn" onclick="closeActionPanels()">Fermer</button>
+      </div>
+      <div class="field">
+        <label>Code QR du commerce</label>
+        <input id="payQr" type="text" placeholder="BUSINESS|..." />
+      </div>
+      <div class="field">
+        <label>Montant (FCFA)</label>
+        <input id="payAmt" type="number" min="100" placeholder="5000" />
+      </div>
+      <button class="btn-primary" onclick="doPayMerchant()">Valider le paiement</button>
+    </div>
+
+    <!-- Historique -->
+    <div class="section-card">
+      <h2 class="section-title">Historique</h2>
+      <div id="txHistoryBox" style="color:var(--muted); font-size:0.95rem; line-height:1.45;">
+        Aucune opération pour le moment. Faites un dépôt chez un point de vente WôyôPay.
       </div>
     </div>
   </div>
 
-  <!-- 6. MODALE SCANNER / MA CARTE -->
-  <div id="scanModal" class="scan-modal">
+  <!-- 4. RÉGLAGES -->
+  <div id="settingsScreen" class="settings-wrap hidden">
+    <div class="settings-header">
+      <button onclick="closeSettings()">‹</button>
+      <span>Réglages</span>
+    </div>
+
+    <div class="settings-group-title">Compte</div>
+    <div class="settings-list">
+      <div class="settings-item" style="cursor:default;">
+        <span>📞 Mon numéro</span>
+        <span id="setPhonePill" class="pill-info">07 00 00 00 00</span>
+      </div>
+      <button class="settings-item" onclick="showLimitsInfo()">
+        <span>📊 Plafonds du compte</span>
+        <span>›</span>
+      </button>
+      <button class="settings-item" onclick="submitQuickKyc()">
+        <span>↑ Déplafonner mon compte</span>
+        <span>›</span>
+      </button>
+    </div>
+
+    <div class="settings-group-title">Partager</div>
+    <div class="settings-list">
+      <button class="settings-item" onclick="shareApp()">
+        <span>⬆ Inviter un ami à rejoindre WôyôPay</span>
+      </button>
+    </div>
+
+    <div class="settings-group-title">Support</div>
+    <div class="settings-list">
+      <div class="settings-item" style="cursor:default;">
+        <span>📞 Contacter le service client</span>
+        <span class="pill-info">Bientôt</span>
+      </div>
+      <div class="settings-item" style="cursor:default;">
+        <span>📍 Trouver un point de vente</span>
+        <span class="pill-info">Bientôt</span>
+      </div>
+    </div>
+
+    <div class="settings-group-title">Sécurité</div>
+    <div class="settings-list">
+      <button class="settings-item" onclick="promptChangePin()">
+        <span>🔒 Modifier mon code secret</span>
+      </button>
+    </div>
+
+    <div class="settings-list" style="margin-top:16px;">
+      <button class="settings-item" onclick="logoutToAuth()">
+        <span>→ Se déconnecter</span>
+        <span id="setLogoutPill" class="pill-info">07 00 00 00 00</span>
+      </button>
+    </div>
+
+    <div class="settings-ver">WôyôPay · version 0.5</div>
+  </div>
+
+  <!-- 5. PLEIN ÉCRAN SCANNER / MA CARTE QR -->
+  <div id="qrOverlay" class="overlay-full hidden">
     <div>
-      <button class="back-btn" style="font-size:1.7rem;" onclick="closeScanModal()">&times;</button>
+      <button style="background:none; border:none; font-size:1.7rem; cursor:pointer; color:inherit;" onclick="closeQrOverlay()">✕</button>
     </div>
 
-    <div id="scanTabBody">
-      <div class="scan-frame">
-        <video id="camVideo" autoplay playsinline style="width:100%; height:100%; object-fit:cover; display:none;"></video>
-        <span id="playPlaceholder" style="font-size:4.5rem; color:#111;">&#9654;</span>
-      </div>
-      <div class="scan-hint">Autorisez l'appareil photo pour scanner un QR code.</div>
-    </div>
-
-    <div id="cardTabBody" style="display:none; flex-direction:column; align-items:center;">
-      <div style="background:linear-gradient(160deg,#163b25,#0e2417); border-radius:26px; padding:22px; width:100%; max-width:330px; box-shadow:0 12px 30px rgba(0,0,0,0.45);">
-        <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
-          <span style="color:var(--gold); font-weight:900; font-size:1.4rem;">W</span>
-          <strong style="font-size:1.25rem;">WôyôPay</strong>
-        </div>
-        <div style="background:#ffffff; padding:14px; border-radius:20px; display:flex; justify-content:center;">
-          <div id="modalCardQr"></div>
-        </div>
-        <div id="cardLast4" style="text-align:center; font-weight:800; font-size:1.2rem; margin-top:14px;">•••• 0000</div>
-        <div class="qr-progress"><div id="cardBar" class="qr-progress-fill"></div></div>
+    <div id="overlayScanView" class="hidden" style="display:flex; flex-direction:column; align-items:center; gap:16px;">
+      <video id="qrCamVideo" autoplay playsinline style="max-width:260px; border:3px solid var(--gold);"></video>
+      <div style="background:rgba(255,255,255,0.1); padding:12px 16px; border-radius:14px; text-align:center; font-size:0.92rem;">
+        Autorisez l'appareil photo pour scanner un QR code.
       </div>
     </div>
 
-    <div class="switch-pill">
-      <button id="pillScan" class="active" onclick="switchScanTab('scan')">Scanner un code</button>
-      <button id="pillCard" onclick="switchScanTab('card')">Ma carte</button>
+    <div id="overlayCardView" class="hidden">
+      <div class="card-visual">
+        <div class="card-brand-row">
+          <span class="card-brand-w">W</span>
+          <span>WôyôPay</span>
+        </div>
+        <div class="card-qr-white">
+          <div id="cardQrCode"></div>
+        </div>
+        <div id="cardPhoneMasked" style="font-size:1.15rem; font-weight:700; letter-spacing:1px;">•••• 0000</div>
+        <div class="qr-progress-track">
+          <div id="cardQrBar" class="qr-progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-switch">
+      <button id="swScan" class="active" onclick="switchOverlayMode('scan')">Scanner un code</button>
+      <button id="swCard" onclick="switchOverlayMode('card')">Ma carte</button>
     </div>
   </div>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbxbTrJ_qGwZchnaG6tM4cJcyHvHG7pChCmPYLVr56KA2FIToL5PbVeBinsY3QS6m0S4uA/exec';
 
+    let session = { token: '', phone: '', name: '', balance: 0, kyc: 'NONE', limit: 500000 };
     let pinBuffer = '';
-    let maskBalance = false;
-    let qrSecLeft = 60;
-    let qrTicker = null;
+    let balanceHidden = false;
+    let qrTimer = null;
+    let qrSecondsLeft = 60;
     let camStream = null;
-    let session = {
-      token: '',
-      phone: localStorage.getItem('woyo_last_phone') || '2250700000000',
-      name: '',
-      balance: 0,
-      limit: 500000,
-      kyc: 'NONE'
-    };
 
     function toast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.style.display = 'block';
       clearTimeout(el._t);
-      el._t = setTimeout(() => { el.style.display = 'none'; }, 4200);
+      el._t = setTimeout(() => el.style.display = 'none', 4000);
     }
 
-    function showScreen(id) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-      if (id === 'homeScreen') startQrCycle();
-      else stopQrCycle();
-    }
-
-    function cleanPhoneLocal(raw) {
+    function normalizePhone(raw) {
       let d = String(raw || '').replace(/\D/g, '');
-      if (!d) return '';
       if (d.length === 10 && d.startsWith('0')) return '225' + d;
       if (d.length === 8) return '225' + d;
       return d;
     }
 
-    function last4(ph) {
-      const d = String(ph || '').replace(/\D/g, '');
-      return d.slice(-4).padStart(4, '0');
+    function maskPhone(fullPhone) {
+      const s = String(fullPhone || '');
+      return '•••• ' + (s.slice(-4) || '0000');
     }
 
-    function formatSpaced(ph) {
-      const d = String(ph || '').replace(/\D/g, '');
-      return d.replace(/(\d{2})(?=\d)/g, '$1 ').trim() || '07 00 00 00 00';
+    function formatSpacedPhone(fullPhone) {
+      const local = String(fullPhone || '').replace(/^225/, '');
+      return local.replace(/(\d{2})(?=\d)/g, '$1 ').trim() || fullPhone;
     }
-
-    function updatePhoneLabels() {
-      const l4 = last4(session.phone);
-      document.getElementById('lockPhoneLabel').textContent = '•••• ' + l4;
-      document.getElementById('homePhoneChip').textContent = '•••• ' + l4;
-      document.getElementById('cardLast4').textContent = '•••• ' + l4;
-      document.getElementById('setPhonePill').textContent = formatSpaced(session.phone);
-      document.getElementById('setLogoutPill').textContent = formatSpaced(session.phone);
-    }
-    updatePhoneLabels();
 
     async function api(payload) {
       const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
       const txt = await res.text();
       let data;
       try { data = JSON.parse(txt); } catch (_) { throw new Error('Réponse serveur invalide'); }
-      if (!data.ok) throw new Error(data.error || 'Erreur serveur');
+      if (!data.ok) throw new Error(data.error || 'Erreur');
       return data;
     }
 
-    /* ---------- PIN LOCK ---------- */
-    function renderDots() {
-      for (let i = 0; i < 4; i++) {
-        document.getElementById('d' + i).classList.toggle('filled', i < pinBuffer.length);
-      }
+    (async function checkOtpFlag() {
+      try {
+        const cfg = await api({ action: 'config' });
+        if (cfg.otpRequired) document.getElementById('otpBox').classList.remove('hidden');
+      } catch (_) {}
+    })();
+
+    function toggleAuthMode(mode) {
+      document.getElementById('loginBox').classList.toggle('hidden', mode !== 'login');
+      document.getElementById('registerBox').classList.toggle('hidden', mode !== 'register');
     }
+
+    async function requestSmsOtp() {
+      try {
+        const phone = normalizePhone(document.getElementById('regPhone').value);
+        await api({ action: 'request_otp', phone: phone });
+        toast('Code OTP envoyé');
+      } catch (e) { toast(e.message); }
+    }
+
+    async function doRegister() {
+      try {
+        const name = document.getElementById('regName').value.trim();
+        const phone = normalizePhone(document.getElementById('regPhone').value);
+        const pin = document.getElementById('regPin').value.trim();
+        const otp = document.getElementById('regOtp').value.trim();
+        if (!name) throw new Error('Entrez votre nom complet');
+        if (phone.length < 8) throw new Error('Numéro invalide');
+        if (!/^\d{4}$/.test(pin)) throw new Error('PIN : 4 chiffres');
+
+        const data = await api({ action: 'register', name: name, phone: phone, pin: pin, otp: otp });
+        localStorage.setItem('woyo_last_phone', phone);
+        session = { token: data.token, phone: phone, name: data.name || name, balance: 0, kyc: 'NONE', limit: 500000 };
+        await enterHome();
+      } catch (e) { toast(e.message); }
+    }
+
+    async function doLogin() {
+      try {
+        const phone = normalizePhone(document.getElementById('loginPhone').value);
+        const pin = document.getElementById('loginPin').value.trim();
+        if (phone.length < 8) throw new Error('Numéro invalide');
+        if (!/^\d{4}$/.test(pin)) throw new Error('PIN : 4 chiffres');
+
+        const data = await api({ action: 'login', phone: phone, pin: pin });
+        localStorage.setItem('woyo_last_phone', phone);
+        session = {
+          token: data.token,
+          phone: phone,
+          name: data.name || '',
+          balance: 0,
+          kyc: data.kycStatus || 'NONE',
+          limit: 500000
+        };
+        await enterHome();
+      } catch (e) { toast(e.message); }
+    }
+
     function pressPin(digit) {
       if (pinBuffer.length >= 4) return;
       pinBuffer += digit;
-      renderDots();
-      if (pinBuffer.length === 4) submitPinLogin();
+      updateDots();
+      if (pinBuffer.length === 4) unlockWithPin(pinBuffer);
     }
+
     function backspacePin() {
       pinBuffer = pinBuffer.slice(0, -1);
-      renderDots();
+      updateDots();
     }
-    async function submitPinLogin() {
-      const pin = pinBuffer;
+
+    function updateDots() {
+      for (let i = 0; i < 4; i++) {
+        document.getElementById('dot' + i).classList.toggle('filled', i < pinBuffer.length);
+      }
+    }
+
+    function forgotPin() {
       pinBuffer = '';
-      renderDots();
+      updateDots();
+      document.getElementById('lockScreen').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      toggleAuthMode('login');
+    }
+
+    async function unlockWithPin(pin) {
+      const savedPhone = localStorage.getItem('woyo_last_phone');
       try {
-        const ph = cleanPhoneLocal(session.phone);
-        if (!ph) throw new Error('Aucun numéro enregistré');
-        const data = await api({ action: 'login', phone: ph, pin: pin });
-        session.token = data.token;
-        session.phone = ph;
-        session.name = data.name || '';
-        session.kyc = data.kycStatus || 'NONE';
-        localStorage.setItem('woyo_last_phone', ph);
-        updatePhoneLabels();
-        showScreen('homeScreen');
-        await refreshHome();
+        const data = await api({ action: 'login', phone: savedPhone, pin: pin });
+        pinBuffer = '';
+        updateDots();
+        session = { token: data.token, phone: savedPhone, name: data.name || '', balance: 0, kyc: data.kycStatus || 'NONE', limit: 500000 };
+        await enterHome();
       } catch (e) {
+        pinBuffer = '';
+        updateDots();
         toast(e.message);
       }
     }
 
-    /* ---------- INSCRIPTION ---------- */
-    async function handleRegister(ev) {
-      ev.preventDefault();
-      try {
-        const name = document.getElementById('regName').value.trim();
-        const phone = cleanPhoneLocal(document.getElementById('regPhone').value);
-        const pin = document.getElementById('regPin').value.trim();
-        if (!name || !phone || !/^\d{4}$/.test(pin)) {
-          throw new Error('Renseignez votre nom, numéro et un PIN à 4 chiffres');
-        }
-        const data = await api({ action: 'register', name: name, phone: phone, pin: pin });
-        session.token = data.token;
-        session.phone = phone;
-        session.name = name;
-        session.kyc = data.kycStatus || 'NONE';
-        localStorage.setItem('woyo_last_phone', phone);
-        updatePhoneLabels();
-        toast('Compte créé avec succès');
-        showScreen('homeScreen');
-        await refreshHome();
-      } catch (e) {
-        toast(e.message);
-      }
+    async function enterHome() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('lockScreen').classList.add('hidden');
+      document.getElementById('settingsScreen').classList.add('hidden');
+      document.getElementById('homeScreen').classList.remove('hidden');
+      document.getElementById('recPhone').value = session.phone;
+
+      const m = maskPhone(session.phone);
+      document.getElementById('homePhoneBadge').textContent = m;
+      document.getElementById('cardPhoneMasked').textContent = m;
+
+      await refreshHomeData();
+      startQrCycle();
     }
 
-    /* ---------- ACCUEIL & QR ---------- */
-    function toggleBalanceMask() {
-      maskBalance = !maskBalance;
-      renderBalance();
-    }
-    function renderBalance() {
-      const el = document.getElementById('homeBalance');
-      el.textContent = maskBalance ? '•••• F' : Number(session.balance || 0).toLocaleString('fr-FR') + ' F';
-    }
-
-    async function refreshHome() {
-      if (!session.token) return;
-      const [bal, hist] = await Promise.all([
+    async function refreshHomeData() {
+      const [bal, lim, hist] = await Promise.all([
         api({ action: 'balance', token: session.token, type: 'CLIENT' }),
+        api({ action: 'limits', token: session.token, type: 'CLIENT' }),
         api({ action: 'history', token: session.token, type: 'CLIENT' })
       ]);
-      session.balance = Number(bal.balance || 0);
-      session.limit = Number(bal.limit || 500000);
-      session.kyc = bal.kycStatus || session.kyc;
-      renderBalance();
-      document.getElementById('setLimitPill').textContent = session.limit.toLocaleString('fr-FR') + ' F';
-      document.getElementById('setKycPill').textContent = session.kyc;
 
-      const hBox = document.getElementById('historyContent');
-      if (!hist.items || !hist.items.length) {
-        hBox.innerHTML = '<p class="history-empty">Aucune opération pour le moment. Faites un dépôt chez un point de vente WôyôPay.</p>';
+      session.balance = Number(bal.balance || 0);
+      session.kyc = bal.kycStatus || 'NONE';
+      session.limit = Number(lim.monthlyMax || bal.limit || 500000);
+      renderBalance();
+
+      const box = document.getElementById('txHistoryBox');
+      if (!hist.items || hist.items.length === 0) {
+        box.innerHTML = 'Aucune opération pour le moment. Faites un dépôt chez un point de vente WôyôPay.';
       } else {
-        hBox.innerHTML = hist.items.map(t =>
+        box.innerHTML = hist.items.map(t =>
           '<div class="tx-row">' +
-            '<div><strong>' + t.Type + '</strong><div style="font-size:0.8rem;color:#68736c;">' + (t.ToName || t.ToAcc || '') + '</div></div>' +
-            '<div style="text-align:right;"><strong>' + Number(t.Amount).toLocaleString('fr-FR') + ' F</strong></div>' +
+            '<div><strong>' + t.Type + '</strong><div style="font-size:0.8rem; color:var(--muted);">' + (t.ToName || t.ToAcc || '') + '</div></div>' +
+            '<div style="text-align:right;"><strong>' + Number(t.Amount).toLocaleString('fr-FR') + ' F</strong><div style="font-size:0.76rem; color:var(--muted);">Frais: ' + Number(t.Fee || 0).toLocaleString('fr-FR') + '</div></div>' +
           '</div>'
         ).join('');
       }
     }
 
-    async function generateQrVisuals() {
-      if (!session.token) return;
-      try {
-        const res = await api({ action: 'qr_generate', token: session.token, type: 'CLIENT' });
-        const box1 = document.getElementById('homeQrBox');
-        const box2 = document.getElementById('modalCardQr');
-        box1.innerHTML = '';
-        box2.innerHTML = '';
-        new QRCode(box1, { text: res.qr, width: 184, height: 184 });
-        new QRCode(box2, { text: res.qr, width: 196, height: 196 });
-        qrSecLeft = Number(res.expiresIn || 60);
-      } catch (_) {}
+    function toggleBalanceMask() {
+      balanceHidden = !balanceHidden;
+      renderBalance();
     }
 
-    function startQrCycle() {
-      stopQrCycle();
-      generateQrVisuals();
-      qrTicker = setInterval(() => {
-        qrSecLeft--;
-        const pct = Math.max(0, (qrSecLeft / 60) * 100);
-        document.getElementById('qrBar').style.width = pct + '%';
-        document.getElementById('cardBar').style.width = pct + '%';
-        if (qrSecLeft <= 0) generateQrVisuals();
-      }, 1000);
+    function renderBalance() {
+      document.getElementById('homeBalance').textContent = balanceHidden
+        ? '•••• F'
+        : session.balance.toLocaleString('fr-FR') + ' F';
     }
 
-    function stopQrCycle() {
-      clearInterval(qrTicker);
-      qrTicker = null;
-    }
-
-    /* ---------- ACTIONS JÈKO & WÔYÔPAY ---------- */
-    function openActionModal(mode) {
-      if (!session.token && mode !== 'kyc') {
-        showScreen('lockScreen');
-        toast('Déverrouillez votre compte d’abord');
-        return;
-      }
-      ['formMomo', 'formTransfer', 'formPay', 'formKyc'].forEach(f => {
-        document.getElementById(f).style.display = 'none';
+    function openActionPanel(name) {
+      ['recharge', 'transfer', 'mobile', 'pay'].forEach(p => {
+        document.getElementById('panel-' + p).classList.toggle('hidden', p !== name);
       });
-      if (mode === 'momo') {
-        document.getElementById('modalTitle').textContent = 'Mobile money (Jèko)';
-        document.getElementById('formMomo').style.display = 'flex';
-        document.getElementById('momoPhone').value = session.phone;
-      } else if (mode === 'transfer') {
-        document.getElementById('modalTitle').textContent = 'Transfert';
-        document.getElementById('formTransfer').style.display = 'flex';
-      } else if (mode === 'pay') {
-        document.getElementById('modalTitle').textContent = 'Payer un commerce';
-        document.getElementById('formPay').style.display = 'flex';
-      } else if (mode === 'kyc') {
-        document.getElementById('modalTitle').textContent = 'Déplafonner mon compte';
-        document.getElementById('formKyc').style.display = 'flex';
-      }
-      document.getElementById('actionModal').classList.add('open');
+      document.getElementById('panel-' + name).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
-    function closeActionModal() {
-      document.getElementById('actionModal').classList.remove('open');
+    function closeActionPanels() {
+      ['recharge', 'transfer', 'mobile', 'pay'].forEach(p => {
+        document.getElementById('panel-' + p).classList.add('hidden');
+      });
     }
 
-    function toggleTrOp() {
-      const isJeko = document.getElementById('trType').value === 'JEKO_MOBILE';
-      document.getElementById('trOpField').style.display = isJeko ? 'flex' : 'none';
+    function setRecAmt(val, btn) {
+      document.getElementById('recAmount').value = val;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
     }
 
-    async function submitJekoCollect() {
+    async function doRechargeJeko() {
       try {
+        const payerPhone = normalizePhone(document.getElementById('recPhone').value);
+        const amount = Number(document.getElementById('recAmount').value);
+        const operator = document.getElementById('recOperator').value;
         const res = await api({
           action: 'jeko_collect',
           token: session.token,
-          operator: document.getElementById('momoOp').value,
-          payerPhone: cleanPhoneLocal(document.getElementById('momoPhone').value),
-          amount: Number(document.getElementById('momoAmount').value),
+          operator: operator,
+          payerPhone: payerPhone,
+          amount: amount,
           idem: 'jk_in_' + Date.now()
         });
         toast(res.message || 'Demande Jèko envoyée');
         if (res.redirectUrl) window.open(res.redirectUrl, '_blank');
-        closeActionModal();
-        await refreshHome();
-      } catch (e) {
-        toast(e.message);
-      }
+        await refreshHomeData();
+      } catch (e) { toast(e.message); }
     }
 
-    async function submitTransfer() {
-      try {
-        const type = document.getElementById('trType').value;
-        const to = cleanPhoneLocal(document.getElementById('trPhone').value);
-        const amount = Number(document.getElementById('trAmt').value);
-        const idem = 'tr_' + Date.now();
-        if (type === 'WOYOPAY') {
-          await api({ action: 'transfer', token: session.token, to: to, amount: amount, idem: idem });
-          toast('Transfert WôyôPay effectué');
-        } else {
-          const res = await api({
-            action: 'jeko_transfer',
-            token: session.token,
-            operator: document.getElementById('trOp').value,
-            recipientPhone: to,
-            amount: amount,
-            idem: idem
-          });
-          toast(res.message || 'Reversement Jèko initié');
-        }
-        closeActionModal();
-        await refreshHome();
-      } catch (e) {
-        toast(e.message);
-      }
-    }
-
-    async function submitPayBusiness() {
-      try {
-        await api({
-          action: 'pay_business',
-          token: session.token,
-          qr: document.getElementById('payQrInput').value.trim(),
-          amount: Number(document.getElementById('payAmtInput').value),
-          idem: 'pay_' + Date.now()
-        });
-        toast('Paiement effectué');
-        closeActionModal();
-        await refreshHome();
-      } catch (e) {
-        toast(e.message);
-      }
-    }
-
-    async function submitKyc() {
+    async function doTransferP2P() {
       try {
         const res = await api({
-          action: 'submit_kyc',
+          action: 'transfer',
           token: session.token,
-          docType: document.getElementById('kycDoc').value
+          to: normalizePhone(document.getElementById('trTo').value),
+          amount: Number(document.getElementById('trAmt').value),
+          idem: 'p2p_' + Date.now()
         });
-        toast(res.message || 'Demande KYC envoyée');
-        closeActionModal();
-        await refreshHome();
-      } catch (e) {
-        toast(e.message);
-      }
+        toast('Transfert effectué');
+        await refreshHomeData();
+      } catch (e) { toast(e.message); }
+    }
+
+    async function doTransferJeko() {
+      try {
+        const res = await api({
+          action: 'jeko_transfer',
+          token: session.token,
+          operator: document.getElementById('mmOperator').value,
+          recipientPhone: normalizePhone(document.getElementById('mmPhone').value),
+          amount: Number(document.getElementById('mmAmount').value),
+          idem: 'jk_out_' + Date.now()
+        });
+        toast(res.message || 'Envoi Jèko initié');
+        await refreshHomeData();
+      } catch (e) { toast(e.message); }
+    }
+
+    async function doPayMerchant() {
+      try {
+        const res = await api({
+          action: 'pay_business',
+          token: session.token,
+          qr: document.getElementById('payQr').value.trim(),
+          amount: Number(document.getElementById('payAmt').value),
+          idem: 'biz_' + Date.now()
+        });
+        toast('Paiement validé');
+        await refreshHomeData();
+      } catch (e) { toast(e.message); }
+    }
+
+    async function generateQrPayload() {
+      try {
+        const res = await api({ action: 'qr_generate', token: session.token, type: 'CLIENT' });
+        ['homeQrCode', 'cardQrCode'].forEach(id => {
+          const el = document.getElementById(id);
+          el.innerHTML = '';
+          new QRCode(el, { text: res.qr, width: id === 'homeQrCode' ? 170 : 190, height: id === 'homeQrCode' ? 170 : 190 });
+        });
+        qrSecondsLeft = res.expiresIn || 60;
+      } catch (_) {}
+    }
+
+    function startQrCycle() {
+      clearInterval(qrTimer);
+      generateQrPayload();
+      qrTimer = setInterval(() => {
+        qrSecondsLeft--;
+        const pct = Math.max(0, (qrSecondsLeft / 60) * 100) + '%';
+        document.getElementById('homeQrBar').style.width = pct;
+        document.getElementById('cardQrBar').style.width = pct;
+        if (qrSecondsLeft <= 0) generateQrPayload();
+      }, 1000);
+    }
+
+    function openQrOverlay(mode) {
+      document.getElementById('qrOverlay').classList.remove('hidden');
+      switchOverlayMode(mode);
+    }
+
+    function closeQrOverlay() {
+      stopCamera();
+      document.getElementById('qrOverlay').classList.add('hidden');
+    }
+
+    async function switchOverlayMode(mode) {
+      const ov = document.getElementById('qrOverlay');
+      const isScan = mode === 'scan';
+      ov.classList.toggle('overlay-dark', isScan);
+      document.getElementById('overlayScanView').classList.toggle('hidden', !isScan);
+      document.getElementById('overlayCardView').classList.toggle('hidden', isScan);
+      document.getElementById('swScan').classList.toggle('active', isScan);
+      document.getElementById('swCard').classList.toggle('active', !isScan);
+      if (isScan) await startCamera(); else stopCamera();
+    }
+
+    async function startCamera() {
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        document.getElementById('qrCamVideo').srcObject = camStream;
+      } catch (_) {}
+    }
+
+    function stopCamera() {
+      if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+    }
+
+    function openSettings() {
+      const sp = formatSpacedPhone(session.phone);
+      document.getElementById('setPhonePill').textContent = sp;
+      document.getElementById('setLogoutPill').textContent = sp;
+      document.getElementById('homeScreen').classList.add('hidden');
+      document.getElementById('settingsScreen').classList.remove('hidden');
+    }
+
+    function closeSettings() {
+      document.getElementById('settingsScreen').classList.add('hidden');
+      document.getElementById('homeScreen').classList.remove('hidden');
     }
 
     function showLimitsInfo() {
-      toast('Plafond mensuel actuel : ' + Number(session.limit || 500000).toLocaleString('fr-FR') + ' FCFA');
+      toast('Plafond mensuel : ' + session.limit.toLocaleString('fr-FR') + ' FCFA (KYC : ' + session.kyc + ')');
     }
 
-    function logoutSession() {
-      session.token = '';
-      showScreen('lockScreen');
+    async function submitQuickKyc() {
+      try {
+        const res = await api({ action: 'submit_kyc', token: session.token, docType: 'CNI' });
+        toast(res.message || 'Demande KYC envoyée');
+      } catch (e) { toast(e.message); }
     }
 
-    /* ---------- SCANNER / MA CARTE ---------- */
-    async function openScanModal(tab) {
-      document.getElementById('scanModal').classList.add('open');
-      switchScanTab(tab || 'scan');
+    function shareApp() {
+      toast('Rejoignez WôyôPay : ' + window.location.href);
     }
 
-    function closeScanModal() {
-      document.getElementById('scanModal').classList.remove('open');
-      if (camStream) {
-        camStream.getTracks().forEach(t => t.stop());
-        camStream = null;
-      }
+    async function promptChangePin() {
+      const oldPin = prompt('Ancien code PIN (4 chiffres) :');
+      const newPin = prompt('Nouveau code PIN (4 chiffres) :');
+      if (!oldPin || !newPin) return;
+      try {
+        await api({ action: 'change_pin', token: session.token, oldPin: oldPin, newPin: newPin });
+        toast('Code secret mis à jour');
+      } catch (e) { toast(e.message); }
     }
 
-    async function switchScanTab(tab) {
-      const isScan = tab === 'scan';
-      document.getElementById('pillScan').classList.toggle('active', isScan);
-      document.getElementById('pillCard').classList.toggle('active', !isScan);
-      document.getElementById('scanTabBody').style.display = isScan ? 'block' : 'none';
-      document.getElementById('cardTabBody').style.display = isScan ? 'none' : 'flex';
-
-      if (isScan && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        try {
-          camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-          const vid = document.getElementById('camVideo');
-          vid.srcObject = camStream;
-          vid.style.display = 'block';
-          document.getElementById('playPlaceholder').style.display = 'none';
-        } catch (_) {}
-      } else if (camStream) {
-        camStream.getTracks().forEach(t => t.stop());
-        camStream = null;
-      }
+    function logoutToAuth() {
+      clearInterval(qrTimer);
+      stopCamera();
+      document.getElementById('settingsScreen').classList.add('hidden');
+      document.getElementById('homeScreen').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      toggleAuthMode('login');
     }
   </script>
 </body>
