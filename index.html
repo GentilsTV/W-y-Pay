@@ -175,7 +175,7 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
     <button type="button" onclick="$('ra').value=10000;pvRec()">10 000 F</button>
     <button type="button" onclick="$('ra').value=25000;pvRec()">25 000 F</button>
   </div>
-  <div class="pv" id="rf">Frais : 0 FCFA · Via Jèko</div>
+  <div class="pv" id="rf">Frais : 2 % · Via Jèko</div>
   <button class="b" onclick="recharge()">Recharger mon compte</button>
 </div></section>
 
@@ -292,11 +292,15 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
 
 <script>
 const API = "https://script.google.com/macros/s/AKfycbxbTrJ_qGwZchnaG6tM4cJcyHvHG7pChCmPYLVr56KA2FIToL5PbVeBinsY3QS6m0S4uA/exec";
+const WAVE_LOGO_URL = "https://script.google.com/macros/s/AKfycbwiKMLyizZ8MivhCSxFJ-5HGwr8OWQ-cRY5bD3U9U9Zm8HWlIEXvMXMuJ7BuRfHSjzT/exec";
 
-/* Logos : déposez les fichiers dans un dossier "logos" à côté de index.html
-   (wave.png, orange.png, mtn.png, moov.png, woyopay.png). Sans fichier, une pastille de couleur s'affiche. */
-const OPS = { wave: ["Wave", "#1dc8ff", "W"], orange: ["Orange Money", "#ff7900", "O"], mtn: ["MTN Money", "#ffcc00", "M"], moov: ["Moov Money", "#0a6ebd", "M"], woyopay: ["WôyôPay", "#10261e", "W"] };
-const logo = (k, s) => `<span class="lg" style="width:${s}px;height:${s}px;background:${OPS[k][1]};font-size:${s * .45}px;${k === "woyopay" ? "color:#f5b700" : ""}">${OPS[k][2]}<img src="logos/${k}.png" alt="" onerror="this.remove()"></span>`;
+/* Logos : utilise l'URL dédiée pour Wave et le dossier "logos" en secours. */
+const OPS = { wave: ["Wave", "#1dc8ff", "W", WAVE_LOGO_URL], orange: ["Orange Money", "#ff7900", "O"], mtn: ["MTN Money", "#ffcc00", "M"], moov: ["Moov Money", "#0a6ebd", "M"], woyopay: ["WôyôPay", "#10261e", "W"] };
+const logo = (k, s) => {
+  const src = OPS[k][3] || `logos/${k}.png`;
+  const fb = OPS[k][3] ? `this.onerror=function(){this.remove()};this.src='logos/${k}.png'` : "this.remove()";
+  return `<span class="lg" style="width:${s}px;height:${s}px;background:${OPS[k][1]};font-size:${s * .45}px;${k === "woyopay" ? "color:#f5b700" : ""}">${OPS[k][2]}<img src="${src}" alt="" onerror="${fb}"></span>`;
+};
 
 const IC = {
   transfer: "M7 17L17 7M9 7h8v8", mobile: "M7 2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2zM11 18h2",
@@ -524,18 +528,29 @@ function qrLoop(box, bar, size) {
 }
 function openCard() { go("scan"); scanTab("c"); }
 function pv(i, o, rate) { const a = Math.round(+$(i).value) || 0, f = Math.round(a * rate); $(o).textContent = a ? "Frais : " + fmt(f) + " — total débité : " + fmt(a + f) : "Frais : " + (rate * 100).toString().replace(".", ",") + " %"; }
-function pvRec() { const a = Math.round(+$("ra").value) || 0; $("rf").textContent = a ? "Frais : 0 FCFA — crédité sur WôyôPay : " + fmt(a) : "Frais : 0 FCFA · Via Jèko"; }
+function pvRec() {
+  const a = Math.round(+$("ra").value) || 0;
+  const f = Math.round(a * 0.02);
+  $("rf").textContent = a ? "Frais (2 %) : " + fmt(f) + " — crédité : " + fmt(a) + " — total : " + fmt(a + f) : "Frais : 2 % · Via Jèko";
+}
 
-/* ---------- Recharger via Jèko ---------- */
+/* ---------- Recharger via Jèko (frais 2 %) ---------- */
 function recharge() { act(async () => {
   const op = S.op, p = norm($("rp2").value), a = Math.round(+$("ra").value);
   if (!p || !(a >= 100)) throw new Error("Entrez un numéro valide et un montant d’au moins 100 FCFA.");
-  if (!await ask("Confirmer le rechargement", [["Opérateur", OPS[op][0]], ["Numéro débité", fp(p)], ["Montant crédité", fmt(a)], ["Frais", "0 FCFA"]], "Recharger")) return;
-  const v = [op, p, a];
-  const r = await api({ action: "jeko_collect", operator: op, payerPhone: "225" + p, amount: a, idem: idem("rec", v) });
+  const f = Math.round(a * 0.02);
+  if (!await ask("Confirmer le rechargement", [["Opérateur", OPS[op][0]], ["Numéro débité", fp(p)], ["Montant crédité", fmt(a)], ["Frais (2 %)", fmt(f)], ["Total", fmt(a + f)]], "Recharger")) return;
+  const v = [op, p, a, f];
+  let r;
+  try {
+    r = await api({ action: "jeko_collect", operator: op, payerPhone: "225" + p, amount: a, fee: f, idem: idem("rec", v) });
+  } catch (err) {
+    if (!/Action inconnue/i.test(err.message || "")) throw err;
+    r = await api({ action: "deposit", operator: op, phone: p, amount: a, fee: f, idem: idem("rec", v) });
+  }
   done("rec", v);
   $("ra").value = "";
-  toast(r.message || "Demande de rechargement Jèko envoyée.", "ok");
+  toast(r.message || "Demande de rechargement envoyée.", "ok");
   if (r.redirectUrl) window.open(r.redirectUrl, "_blank");
   go("home");
 }); }
