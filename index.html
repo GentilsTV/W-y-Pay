@@ -30,18 +30,8 @@
       top: 0;
       z-index: 20;
     }
-    .brand-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .app-logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 11px;
-      object-fit: cover;
-      flex-shrink: 0;
-    }
+    .brand-box { display: flex; align-items: center; gap: 12px; }
+    .app-logo { width: 42px; height: 42px; border-radius: 11px; object-fit: cover; flex-shrink: 0; }
     .container { max-width: 480px; margin: 0 auto; padding: 18px 16px 90px; }
     .card {
       background: var(--card);
@@ -79,9 +69,7 @@
       font-weight: 700;
       font-size: 0.98rem;
       cursor: pointer;
-      transition: opacity 0.15s;
     }
-    button:active { opacity: 0.9; }
     button.secondary { background: var(--pill-bg); color: var(--text); font-weight: 600; }
     button.small { width: auto; padding: 8px 14px; font-size: 0.82rem; border-radius: 10px; }
     .balance { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.5px; color: var(--primary); }
@@ -89,123 +77,42 @@
     .grid-4 button { padding: 12px 4px; font-size: 0.8rem; border-radius: 12px; }
     .progress-bar { height: 9px; background: #e6ece9; border-radius: 999px; overflow: hidden; }
     .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
-
     .operator-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      background: #ffffff;
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 14px; background: #ffffff;
     }
-    .operator-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      object-fit: cover;
-      background: #1dc8f2;
-      flex-shrink: 0;
-    }
-    .operator-box select {
-      border: none;
-      padding: 4px 0;
-      font-weight: 700;
-      font-size: 1rem;
-    }
-    .quick-amounts {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
+    .operator-logo { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; background: #1dc8f2; flex-shrink: 0; }
+    .operator-box select { border: none; padding: 4px 0; font-weight: 700; font-size: 1rem; }
+    .quick-amounts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .chip-amount {
-      padding: 10px 6px;
-      border: 1.5px solid var(--border);
-      border-radius: 999px;
-      background: #ffffff;
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: var(--text);
+      padding: 10px 6px; border: 1.5px solid var(--border); border-radius: 999px;
+      background: #ffffff; font-size: 0.86rem; font-weight: 600; color: var(--text);
     }
-    .chip-amount.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
+    .chip-amount.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
     .summary-pill {
-      background: var(--pill-bg);
-      border-radius: 12px;
-      padding: 13px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.9rem;
-      color: #46544e;
+      background: var(--pill-bg); border-radius: 12px; padding: 13px 16px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; color: #46544e;
     }
     .tx-item {
-      border-bottom: 1px solid var(--border);
-      padding: 12px 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.9rem;
+      border-bottom: 1px solid var(--border); padding: 12px 0;
+      display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;
     }
     .tx-item:last-child { border-bottom: none; padding-bottom: 0; }
     video, canvas { width: 100%; border-radius: 14px; background: #000; }
-    .qr-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 18px;
-      background: var(--pill-bg);
-      border-radius: 16px;
-    }
+    .qr-box { display: flex; flex-direction: column; align-items: center; padding: 18px; background: var(--pill-bg); border-radius: 16px; }
     .toast {
-      position: fixed;
-      bottom: 76px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--primary);
-      color: #fff;
-      padding: 11px 18px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      z-index: 99;
-      display: none;
-      max-width: 90%;
-      text-align: center;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+      position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+      background: var(--primary); color: #fff; padding: 11px 18px; border-radius: 999px;
+      font-size: 0.88rem; z-index: 99; display: none; max-width: 90%; text-align: center;
     }
     nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #ffffff;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 10px 4px;
-      z-index: 20;
+      position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff;
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 4px; z-index: 20;
     }
-    nav button {
-      background: none;
-      color: var(--muted);
-      padding: 6px 14px;
-      font-size: 0.85rem;
-      width: auto;
-    }
+    nav button { background: none; color: var(--muted); padding: 6px 14px; font-size: 0.85rem; width: auto; }
     nav button.active { color: var(--primary); font-weight: 800; }
     .hidden { display: none !important; }
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      background: #e6f4ee;
-      color: var(--primary);
-      font-weight: 700;
-    }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; background: #e6f4ee; color: var(--primary); font-weight: 700; }
   </style>
 </head>
 <body>
@@ -223,7 +130,6 @@
   <div id="toast" class="toast"></div>
 
   <div class="container">
-    <!-- AUTH : CONNEXION / INSCRIPTION -->
     <div id="authView" class="card">
       <div style="display:flex; gap:10px;">
         <button id="tabLogin" class="small" onclick="switchAuthTab('login')">Connexion</button>
@@ -234,11 +140,11 @@
         <h3>Connexion WôyôPay</h3>
         <div class="field-group">
           <label>Numéro de téléphone</label>
-          <input id="loginPhone" type="tel" placeholder="0173110743" />
+          <input id="loginPhone" type="tel" placeholder="0700000000" />
         </div>
         <div class="field-group">
-          <label>Code PIN</label>
-          <input id="loginPin" type="password" maxlength="6" placeholder="••••" />
+          <label>Code PIN (4 chiffres)</label>
+          <input id="loginPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" />
         </div>
         <button onclick="doLogin()">Se connecter</button>
       </div>
@@ -247,11 +153,11 @@
         <h3>Créer un compte WôyôPay</h3>
         <div class="field-group">
           <label>Nom et prénoms (identiques à votre pièce)</label>
-          <input id="regName" type="text" placeholder="Ex. Nacky Griki Stephane Arnold" />
+          <input id="regName" type="text" placeholder="Ex. Kouassi Jean-Luc" />
         </div>
         <div class="field-group">
           <label>Numéro de téléphone</label>
-          <input id="regPhone" type="tel" placeholder="0173110743" />
+          <input id="regPhone" type="tel" placeholder="0700000000" />
         </div>
         <div class="field-group">
           <label>Pays</label>
@@ -263,21 +169,27 @@
           </select>
         </div>
         <div class="field-group">
-          <label>Code PIN</label>
-          <input id="regPin" type="password" maxlength="6" placeholder="4 à 6 chiffres" />
+          <label>Code PIN (4 chiffres)</label>
+          <input id="regPin" type="password" inputmode="numeric" maxlength="4" placeholder="Ex. 1234" />
         </div>
-        <button class="secondary" onclick="requestCameraPermission(true)">Autoriser la caméra (QR & Pièce d'identité)</button>
+        <div id="otpBox" class="field-group hidden">
+          <label>Code OTP reçu par SMS</label>
+          <div style="display:flex; gap:8px;">
+            <input id="regOtp" type="text" inputmode="numeric" maxlength="6" placeholder="123456" />
+            <button type="button" class="small secondary" onclick="requestSmsOtp()">Recevoir OTP</button>
+          </div>
+        </div>
+        <button type="button" class="secondary" onclick="requestCameraPermission(true)">Autoriser la caméra (QR & Pièce d'identité)</button>
         <video id="regVideo" autoplay playsinline class="hidden"></video>
-        <button onclick="doRegister()">Finaliser l'inscription</button>
+        <button type="button" onclick="doRegister()">Finaliser l'inscription</button>
       </div>
     </div>
 
-    <!-- ACCUEIL -->
     <div id="homeView" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <span style="font-size:0.86rem; color:var(--muted); font-weight:600;">Solde disponible</span>
-          <span id="kycBadge" class="badge">NON VÉRIFIÉ</span>
+          <span id="kycBadge" class="badge">NONE</span>
         </div>
         <div id="balanceDisplay" class="balance">0 FCFA</div>
         <div style="display:flex; flex-direction:column; gap:6px;">
@@ -286,19 +198,17 @@
           </div>
           <div class="progress-bar"><div id="plafondBar" class="progress-fill"></div></div>
         </div>
-
         <div class="grid-4">
           <button onclick="openSection('recharge')">Recharger</button>
           <button onclick="openSection('transfer')">Transférer</button>
           <button onclick="openSection('qr')">Mon QR 60s</button>
-          <button onclick="openSection('bills')">Factures</button>
+          <button onclick="openSection('paybiz')">Payer Pro</button>
         </div>
       </div>
 
-      <!-- RECHARGER MON COMPTE WÔYÔPAY -->
       <div id="sec-recharge" class="card hidden">
         <h3>Recharger mon compte WôyôPay</h3>
-        <p class="subtitle">Alimentez votre solde WôyôPay depuis votre compte Mobile Money.</p>
+        <p class="subtitle">Alimentez votre solde WôyôPay via Jèko Business.</p>
 
         <div class="field-group">
           <label>Opérateur Mobile Money</label>
@@ -315,13 +225,14 @@
               <option value="orange">Orange Money</option>
               <option value="mtn">MTN MoMo</option>
               <option value="moov">Moov Africa</option>
+              <option value="djamo">Djamo</option>
             </select>
           </div>
         </div>
 
         <div class="field-group">
           <label>Numéro Mobile Money à débiter</label>
-          <input id="recSourcePhone" type="tel" placeholder="0173110743" />
+          <input id="recSourcePhone" type="tel" placeholder="0700000000" />
         </div>
 
         <div class="field-group">
@@ -339,10 +250,7 @@
         </div>
 
         <div id="ussdHint" class="hidden" style="padding:12px 14px; background:#fff7ed; border-radius:12px; font-size:0.86rem; line-height:1.45;">
-          Composez <strong id="ussdCodeText">*144*4*4#</strong> sur votre téléphone pour obtenir votre code OTP, puis saisissez-le ci-dessous :
-          <div class="field-group" style="margin-top:8px;">
-            <input id="recOtp" type="text" placeholder="Code OTP (ex. 123456)" />
-          </div>
+          Composez <strong id="ussdCodeText">*144*4*4#</strong> si nécessaire pour générer votre code de validation opérateur.
         </div>
 
         <div class="summary-pill">
@@ -353,31 +261,36 @@
         <button onclick="doRecharge()">Recharger mon compte</button>
       </div>
 
-      <!-- TRANSFERT & SCAN QR -->
       <div id="sec-transfer" class="card hidden">
         <h3>Envoyer de l'argent</h3>
         <div class="field-group">
           <label>Destination</label>
-          <select id="trChannel">
-            <option value="WOYOPAY">Compte WôyôPay (0,95%)</option>
-            <option value="MOBILE_MONEY">Wave / Orange / MTN / Moov (1,00%)</option>
+          <select id="trChannel" onchange="toggleTransferChannel()">
+            <option value="WOYOPAY">Compte WôyôPay (0,50%)</option>
+            <option value="JEKO_MOBILE">Wave / Orange / MTN / Moov / Djamo (3,00%)</option>
+          </select>
+        </div>
+        <div id="trOpGroup" class="field-group hidden">
+          <label>Opérateur destinataire</label>
+          <select id="trOperator">
+            <option value="wave">Wave</option>
+            <option value="orange">Orange Money</option>
+            <option value="mtn">MTN MoMo</option>
+            <option value="moov">Moov Africa</option>
+            <option value="djamo">Djamo</option>
           </select>
         </div>
         <div class="field-group">
           <label>Numéro destinataire</label>
-          <input id="trDest" type="tel" placeholder="0100000000" />
+          <input id="trDest" type="tel" placeholder="0700000000" />
         </div>
         <div class="field-group">
           <label>Montant (FCFA)</label>
           <input id="trAmount" type="number" min="100" placeholder="2000" />
         </div>
-        <button class="secondary" onclick="startQrScanner()">Scanner un QR code</button>
-        <video id="scanVideo" autoplay playsinline class="hidden"></video>
-        <input id="trQrToken" type="hidden" />
         <button onclick="doTransfer()">Envoyer maintenant</button>
       </div>
 
-      <!-- QR CODE DYNAMIQUE 60s -->
       <div id="sec-qr" class="card hidden">
         <h3>Mon QR Code (renouvelé toutes les 60s)</h3>
         <div class="qr-box">
@@ -387,38 +300,28 @@
         <button onclick="refreshQr60s()">Régénérer maintenant</button>
       </div>
 
-      <!-- FACTURES & SERVICES -->
-      <div id="sec-bills" class="card hidden">
-        <h3>Crédit, Data, CIE, Canal+ & TiviOne</h3>
+      <div id="sec-paybiz" class="card hidden">
+        <h3>Payer un commerce (Business)</h3>
+        <p class="subtitle">0% de frais jusqu'à 60 000 FCFA, puis 1% au-delà.</p>
+        <button type="button" class="secondary" onclick="startQrScanner()">Scanner le QR du commerce</button>
+        <video id="scanVideo" autoplay playsinline class="hidden"></video>
         <div class="field-group">
-          <label>Service</label>
-          <select id="billService">
-            <option value="CREDIT">Crédit d'appel</option>
-            <option value="DATA">Pass Internet / Data</option>
-            <option value="CIE">Facture / Compteur CIE</option>
-            <option value="CANAL">Abonnement Canal+</option>
-            <option value="TIVIONE">Abonnement TiviOne (IPTV)</option>
-          </select>
+          <label>Code QR du commerce</label>
+          <input id="bizQrPayload" type="text" placeholder="BUSINESS|..." />
         </div>
         <div class="field-group">
-          <label>Numéro / Compteur / Identifiant</label>
-          <input id="billRef" type="text" placeholder="Ex. compteur CIE ou ID TiviOne" />
+          <label>Montant à payer (FCFA)</label>
+          <input id="bizAmount" type="number" min="100" placeholder="5000" />
         </div>
-        <div class="field-group">
-          <label>Montant (FCFA)</label>
-          <input id="billAmount" type="number" min="100" placeholder="1000" />
-        </div>
-        <button onclick="doPayBill()">Payer le service</button>
+        <button onclick="doPayBusiness()">Payer le commerçant</button>
       </div>
 
-      <!-- HISTORIQUE -->
       <div class="card">
         <h3>Historique des transactions</h3>
         <div id="txList"><span style="color:var(--muted); font-size:0.88rem;">Aucune transaction pour le moment.</span></div>
       </div>
     </div>
 
-    <!-- PROFIL & KYC -->
     <div id="profileView" class="hidden">
       <div class="card">
         <h3>Mon Profil & Déplafonnement</h3>
@@ -426,16 +329,20 @@
         <hr style="border:none; border-top:1px solid var(--border); margin:4px 0;" />
         <h3>Vérification d'identité (KYC)</h3>
         <p class="subtitle">
-          Déposez votre pièce d'identité pour passer de 500 000 FCFA/mois jusqu'à 10 000 000 FCFA+ (ou 50 000 000 FCFA+ pour les marchands).
+          Déposez votre pièce d'identité pour passer de 500 000 FCFA/mois jusqu'à 10 000 000 FCFA.
         </p>
         <div class="field-group">
-          <label>Nom complet figurant sur la pièce</label>
-          <input id="kycName" type="text" placeholder="Identique à l'inscription" />
+          <label>Type de pièce</label>
+          <select id="kycDocType">
+            <option value="CNI">Carte Nationale d'Identité (CNI)</option>
+            <option value="PASSPORT">Passeport</option>
+            <option value="ATTESTATION">Attestation d'identité</option>
+          </select>
         </div>
-        <button class="secondary" onclick="captureIdPhoto()">Prendre photo de la pièce (Caméra)</button>
+        <button type="button" class="secondary" onclick="captureIdPhoto()">Prendre photo de la pièce (Caméra)</button>
         <video id="kycVideo" autoplay playsinline class="hidden"></video>
         <canvas id="kycCanvas" class="hidden"></canvas>
-        <button onclick="doSubmitKyc()">Soumettre pour vérification</button>
+        <button type="button" onclick="doSubmitKyc()">Soumettre pour vérification</button>
       </div>
     </div>
   </div>
@@ -446,7 +353,7 @@
   </nav>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwiKMLyizZ8MivhCSxFJ-5HGwr8OWQ-cRY5bD3U9U9Zm8HWlIEXvMXMuJ7BuRfHSjzT/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxbTrJ_qGwZchnaG6tM4cJcyHvHG7pChCmPYLVr56KA2FIToL5PbVeBinsY3QS6m0S4uA/exec';
     const WAVE_LOGO_PRIMARY = 'https://lh3.googleusercontent.com/d/1ua3M26xYVe5Lb4lkCPnWZ9oevkyxsBaf';
     const WAVE_LOGO_FALLBACK = 'https://drive.google.com/uc?export=view&id=1ua3M26xYVe5Lb4lkCPnWZ9oevkyxsBaf';
     const WOYO_LOGO_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
@@ -459,16 +366,17 @@
 
     document.getElementById('woyoLogo').src = WOYO_LOGO_SVG;
 
-    let session = { telephone: '', pin: '', user: null };
+    let session = { token: '', phone: '', name: '', kycStatus: 'NONE' };
     let qrInterval = null;
     let countdownInterval = null;
     let capturedIdBase64 = '';
 
     const operatorsOtpMap = {
-      wave: { required: false, ussd: '' },
-      orange: { required: true, ussd: '*144*4*4#' },
-      mtn: { required: false, ussd: '' },
-      moov: { required: false, ussd: '' }
+      wave:   { required: false, ussd: '' },
+      orange: { required: true,  ussd: '*144*4*4#' },
+      mtn:    { required: false, ussd: '' },
+      moov:   { required: false, ussd: '' },
+      djamo:  { required: false, ussd: '' }
     };
 
     function toast(msg) {
@@ -476,41 +384,34 @@
       el.textContent = msg;
       el.style.display = 'block';
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.style.display = 'none', 4000);
+      el._t = setTimeout(() => el.style.display = 'none', 4500);
     }
 
     function formatPhoneByCountry(rawPhone, country) {
-      let digits = String(rawPhone || '').replace(/[^\d]/g, '');
+      let digits = String(rawPhone || '').replace(/\D/g, '');
       if (!digits) return '';
       const ccMap = { CI: '225', BF: '226', SN: '221', BJ: '229' };
       const cc = ccMap[String(country || 'CI').toUpperCase()] || '225';
-      if (digits.length === 10 && digits.startsWith('0')) {
-        return cc + digits;
-      }
-      if (digits.length === 8) {
-        return cc + digits;
-      }
+      if (digits.length === 10 && digits.startsWith('0')) return cc + digits;
+      if (digits.length === 8) return cc + digits;
       return digits;
     }
 
     async function apiCall(payload) {
-      if (!API_URL || API_URL.startsWith('VOTRE_URL')) {
-        throw new Error('Configurez API_URL avec l’URL de votre Google Apps Script.');
-      }
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify(payload)
-      });
+      const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
       const text = await res.text();
       let data;
-      try {
-        data = JSON.parse(text);
-      } catch (_) {
-        throw new Error('Réponse invalide du serveur (vérifiez l’accès du déploiement Apps Script).');
-      }
+      try { data = JSON.parse(text); } catch (_) { throw new Error('Réponse serveur invalide.'); }
       if (!data.ok) throw new Error(data.error || 'Erreur serveur');
       return data;
     }
+
+    (async function initConfig() {
+      try {
+        const cfg = await apiCall({ action: 'config' });
+        if (cfg.otpRequired) document.getElementById('otpBox').classList.remove('hidden');
+      } catch (_) {}
+    })();
 
     function switchAuthTab(tab) {
       document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
@@ -535,55 +436,60 @@
       }
     }
 
+    async function requestSmsOtp() {
+      try {
+        const country = document.getElementById('regCountry').value;
+        const phone = formatPhoneByCountry(document.getElementById('regPhone').value, country);
+        if (!phone || phone.length < 8) throw new Error('Saisissez un numéro valide avant de demander le code.');
+        const res = await apiCall({ action: 'request_otp', phone: phone });
+        toast(res.message || 'Code OTP envoyé par SMS.');
+      } catch (e) { toast(e.message); }
+    }
+
     async function doRegister() {
       try {
-        const nomPrenom = document.getElementById('regName').value.trim();
+        const name = document.getElementById('regName').value.trim();
         const country = document.getElementById('regCountry').value;
         const phone = formatPhoneByCountry(document.getElementById('regPhone').value, country);
         const pin = document.getElementById('regPin').value.trim();
+        const otp = document.getElementById('regOtp').value.trim();
 
-        if (!nomPrenom) throw new Error('Veuillez saisir votre nom et prénoms.');
+        if (!name) throw new Error('Veuillez saisir votre nom et prénoms.');
         if (!phone || phone.length < 8) throw new Error('Veuillez saisir un numéro de téléphone valide.');
-        if (pin.length < 4) throw new Error('Le code PIN doit contenir au moins 4 chiffres.');
+        if (!/^\d{4}$/.test(pin)) throw new Error('Le code PIN doit contenir exactement 4 chiffres.');
 
-        const data = await apiCall({
-          action: 'register',
-          nomPrenom: nomPrenom,
-          telephone: phone,
-          pays: country,
-          pin: pin,
-          typeCompte: 'CLIENT'
-        });
-        toast(data.message || 'Inscription réussie.');
-        document.getElementById('loginPhone').value = phone;
-        document.getElementById('loginPin').value = pin;
-        switchAuthTab('login');
+        const data = await apiCall({ action: 'register', name: name, phone: phone, pin: pin, otp: otp });
+        session = { token: data.token, phone: phone, name: data.name || name, kycStatus: data.kycStatus || 'NONE' };
+        toast('Inscription réussie ! Bienvenue sur WôyôPay.');
+        await enterApp();
       } catch (e) { toast(e.message); }
     }
 
     async function doLogin() {
       try {
-        const rawPhone = document.getElementById('loginPhone').value;
+        const phone = formatPhoneByCountry(document.getElementById('loginPhone').value, 'CI');
         const pin = document.getElementById('loginPin').value.trim();
-        const phone = formatPhoneByCountry(rawPhone, 'CI');
-        const dash = await apiCall({ action: 'getDashboard', telephone: phone, pin: pin });
-        session = { telephone: phone, pin: pin, user: dash.user };
-        enterApp(dash);
+        if (!phone || phone.length < 8) throw new Error('Numéro invalide');
+        if (!/^\d{4}$/.test(pin)) throw new Error('Le code PIN doit contenir 4 chiffres.');
+
+        const data = await apiCall({ action: 'login', phone: phone, pin: pin });
+        session = { token: data.token, phone: phone, name: data.name || '', kycStatus: data.kycStatus || 'NONE' };
+        await enterApp();
       } catch (e) { toast(e.message); }
     }
 
-    function enterApp(dash) {
+    async function enterApp() {
       document.getElementById('authView').classList.add('hidden');
       document.getElementById('bottomNav').classList.remove('hidden');
       document.getElementById('btnLogout').classList.remove('hidden');
-      document.getElementById('recSourcePhone').value = dash.user.Telephone || '';
-      renderDashboard(dash);
+      document.getElementById('recSourcePhone').value = session.phone;
       showTab('home');
       openSection('recharge');
+      await refreshDash();
     }
 
     function logout() {
-      session = { telephone: '', pin: '', user: null };
+      session = { token: '', phone: '', name: '', kycStatus: 'NONE' };
       clearInterval(qrInterval);
       clearInterval(countdownInterval);
       document.getElementById('authView').classList.remove('hidden');
@@ -593,40 +499,42 @@
       document.getElementById('btnLogout').classList.add('hidden');
     }
 
-    function renderDashboard(dash) {
-      const u = dash.user;
-      session.user = u;
-      document.getElementById('headerUser').textContent = u.Nom_Prenom + ' • ' + u.Telephone;
-      document.getElementById('balanceDisplay').textContent = Number(u.Solde).toLocaleString('fr-FR') + ' FCFA';
-      document.getElementById('kycBadge').textContent = u.Statut_KYC;
+    async function refreshDash() {
+      const [bal, lim, hist] = await Promise.all([
+        apiCall({ action: 'balance', token: session.token, type: 'CLIENT' }),
+        apiCall({ action: 'limits', token: session.token, type: 'CLIENT' }),
+        apiCall({ action: 'history', token: session.token, type: 'CLIENT' })
+      ]);
 
-      const plafond = Number(u.Plafond_Effectif || u.Plafond_Mensuel || 500000);
-      const cumul = Number(u.Cumul_Mois || 0);
+      session.name = bal.name || session.name;
+      session.kycStatus = bal.kycStatus || session.kycStatus;
+
+      document.getElementById('headerUser').textContent = session.name + ' • ' + session.phone;
+      document.getElementById('balanceDisplay').textContent = Number(bal.balance || 0).toLocaleString('fr-FR') + ' FCFA';
+      document.getElementById('kycBadge').textContent = session.kycStatus;
+
+      const plafond = Number(lim.monthlyMax || bal.limit || 500000);
+      const cumul = Number(lim.used || 0);
       document.getElementById('plafondText').textContent = cumul.toLocaleString('fr-FR') + ' / ' + plafond.toLocaleString('fr-FR') + ' FCFA';
       document.getElementById('plafondBar').style.width = Math.min(100, (cumul / plafond) * 100) + '%';
 
       document.getElementById('profileInfo').innerHTML =
-        '<strong>Nom :</strong> ' + u.Nom_Prenom + '<br>' +
-        '<strong>Téléphone :</strong> ' + u.Telephone + '<br>' +
-        '<strong>Statut KYC :</strong> ' + u.Statut_KYC + '<br>' +
+        '<strong>Nom :</strong> ' + session.name + '<br>' +
+        '<strong>Téléphone :</strong> ' + session.phone + '<br>' +
+        '<strong>Statut KYC :</strong> ' + session.kycStatus + '<br>' +
         '<strong>Plafond mensuel :</strong> ' + plafond.toLocaleString('fr-FR') + ' FCFA';
 
       const listEl = document.getElementById('txList');
-      if (!dash.transactions || dash.transactions.length === 0) {
+      if (!hist.items || hist.items.length === 0) {
         listEl.innerHTML = '<span style="color:var(--muted); font-size:0.88rem;">Aucune transaction enregistrée.</span>';
       } else {
-        listEl.innerHTML = dash.transactions.map(tx =>
+        listEl.innerHTML = hist.items.map(tx =>
           '<div class="tx-item">' +
-            '<div><strong>' + tx.Type + '</strong><div style="font-size:0.78rem; color:var(--muted);">' + tx.Destinataire + '</div></div>' +
-            '<div style="text-align:right;"><strong>' + Number(tx.Montant).toLocaleString('fr-FR') + ' FCFA</strong><div style="font-size:0.75rem; color:var(--muted);">Frais: ' + Number(tx.Frais || 0).toLocaleString('fr-FR') + '</div></div>' +
+            '<div><strong>' + tx.Type + '</strong><div style="font-size:0.78rem; color:var(--muted);">' + (tx.ToName || tx.ToAcc || '') + '</div></div>' +
+            '<div style="text-align:right;"><strong>' + Number(tx.Amount).toLocaleString('fr-FR') + ' FCFA</strong><div style="font-size:0.75rem; color:var(--muted);">Frais: ' + Number(tx.Fee || 0).toLocaleString('fr-FR') + '</div></div>' +
           '</div>'
         ).join('');
       }
-    }
-
-    async function refreshDash() {
-      const dash = await apiCall({ action: 'getDashboard', telephone: session.telephone, pin: session.pin });
-      renderDashboard(dash);
     }
 
     function showTab(tab) {
@@ -637,11 +545,16 @@
     }
 
     function openSection(sec) {
-      ['recharge', 'transfer', 'qr', 'bills'].forEach(s => {
+      ['recharge', 'transfer', 'qr', 'paybiz'].forEach(s => {
         document.getElementById('sec-' + s).classList.toggle('hidden', s !== sec);
       });
       if (sec === 'qr') startQrLoop60s();
       if (sec === 'recharge') loadOperatorsInfo();
+    }
+
+    function toggleTransferChannel() {
+      const ch = document.getElementById('trChannel').value;
+      document.getElementById('trOpGroup').classList.toggle('hidden', ch !== 'JEKO_MOBILE');
     }
 
     function selectQuickAmount(montant, btn) {
@@ -657,7 +570,7 @@
 
     async function loadOperatorsInfo() {
       try {
-        const res = await apiCall({ action: 'getSebpayOperators', country: session.user.Pays || 'CI' });
+        const res = await apiCall({ action: 'operators', token: session.token });
         if (Array.isArray(res.operators)) {
           res.operators.forEach(op => {
             operatorsOtpMap[op.slug] = { required: !!op.otp_required, ussd: op.ussd_code || '*144*4*4#' };
@@ -678,81 +591,82 @@
         logo.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="16" fill="#ff7900"/><text x="40" y="48" font-size="26" font-weight="bold" fill="#fff" text-anchor="middle" font-family="sans-serif">OM</text></svg>');
       } else if (op === 'mtn') {
         logo.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="16" fill="#ffcc00"/><text x="40" y="48" font-size="22" font-weight="bold" fill="#000" text-anchor="middle" font-family="sans-serif">MTN</text></svg>');
-      } else {
+      } else if (op === 'moov') {
         logo.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="16" fill="#0066b3"/><text x="40" y="48" font-size="20" font-weight="bold" fill="#fff" text-anchor="middle" font-family="sans-serif">MOOV</text></svg>');
+      } else {
+        logo.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="16" fill="#132a20"/><text x="40" y="48" font-size="18" font-weight="bold" fill="#f5b800" text-anchor="middle" font-family="sans-serif">DJAMO</text></svg>');
       }
 
       const info = operatorsOtpMap[op] || { required: false, ussd: '' };
       const box = document.getElementById('ussdHint');
       box.classList.toggle('hidden', !info.required);
-      if (info.required) {
-        document.getElementById('ussdCodeText').textContent = info.ussd || '*144*4*4#';
-      }
+      if (info.required) document.getElementById('ussdCodeText').textContent = info.ussd || '*144*4*4#';
     }
 
     async function doRecharge() {
       try {
-        const sourcePhone = formatPhoneByCountry(document.getElementById('recSourcePhone').value, session.user.Pays || 'CI');
+        const payerPhone = formatPhoneByCountry(document.getElementById('recSourcePhone').value, 'CI');
         const res = await apiCall({
-          action: 'rechargeSebpay',
-          telephone: session.telephone,
-          pin: session.pin,
-          sourcePhone: sourcePhone,
-          amount: Number(document.getElementById('recAmount').value),
+          action: 'jeko_collect',
+          token: session.token,
           operator: document.getElementById('recOperator').value,
-          country: session.user.Pays || 'CI',
-          otpCode: document.getElementById('recOtp').value
+          payerPhone: payerPhone,
+          amount: Number(document.getElementById('recAmount').value),
+          idem: 'jk_in_' + Date.now()
         });
-        toast(res.message);
+        toast(res.message || 'Demande Jèko créée.');
+        if (res.redirectUrl) window.open(res.redirectUrl, '_blank');
         await refreshDash();
       } catch (e) { toast(e.message); }
     }
 
     async function doTransfer() {
       try {
-        const destPhone = formatPhoneByCountry(document.getElementById('trDest').value, session.user.Pays || 'CI');
-        const res = await apiCall({
-          action: 'transfer',
-          telephone: session.telephone,
-          pin: session.pin,
-          channel: document.getElementById('trChannel').value,
-          destinataire: destPhone,
-          qrToken: document.getElementById('trQrToken').value,
-          amount: Number(document.getElementById('trAmount').value)
-        });
-        toast('Transfert réussi (Frais : ' + Number(res.frais).toLocaleString('fr-FR') + ' FCFA).');
+        const channel = document.getElementById('trChannel').value;
+        const toPhone = formatPhoneByCountry(document.getElementById('trDest').value, 'CI');
+        const amount = Number(document.getElementById('trAmount').value);
+        const idem = 'tr_' + Date.now();
+
+        if (channel === 'WOYOPAY') {
+          const res = await apiCall({ action: 'transfer', token: session.token, to: toPhone, amount: amount, idem: idem });
+          toast('Transfert réussi (Frais : ' + Number(res.fee || 0).toLocaleString('fr-FR') + ' FCFA).');
+        } else {
+          const res = await apiCall({
+            action: 'jeko_transfer',
+            token: session.token,
+            operator: document.getElementById('trOperator').value,
+            recipientPhone: toPhone,
+            amount: amount,
+            idem: idem
+          });
+          toast(res.message || 'Reversement Jèko initié.');
+        }
         await refreshDash();
       } catch (e) { toast(e.message); }
     }
 
-    async function doPayBill() {
+    async function doPayBusiness() {
       try {
         const res = await apiCall({
-          action: 'payBill',
-          telephone: session.telephone,
-          pin: session.pin,
-          service: document.getElementById('billService').value,
-          reference: document.getElementById('billRef').value,
-          amount: Number(document.getElementById('billAmount').value)
+          action: 'pay_business',
+          token: session.token,
+          qr: document.getElementById('bizQrPayload').value.trim(),
+          amount: Number(document.getElementById('bizAmount').value),
+          idem: 'biz_' + Date.now()
         });
-        toast(res.message);
+        toast('Paiement effectué chez ' + (res.businessName || 'le commerçant') + '.');
         await refreshDash();
       } catch (e) { toast(e.message); }
     }
 
     async function refreshQr60s() {
       try {
-        const res = await apiCall({
-          action: 'generateQr',
-          telephone: session.telephone,
-          pin: session.pin,
-          typeQr: 'RECEPTION_CLIENT'
-        });
+        const res = await apiCall({ action: 'qr_generate', token: session.token, type: 'CLIENT' });
         const container = document.getElementById('qrcodeContainer');
         container.innerHTML = '';
-        new QRCode(container, { text: res.qrData, width: 180, height: 180 });
+        new QRCode(container, { text: res.qr, width: 180, height: 180 });
 
-        let left = res.expiresInSeconds || 60;
+        let left = res.expiresIn || 60;
         document.getElementById('qrTimer').textContent = 'Expire dans ' + left + 's';
         clearInterval(countdownInterval);
         countdownInterval = setInterval(() => {
@@ -786,12 +700,10 @@
           try {
             const codes = await detector.detect(vid);
             if (codes.length > 0) {
-              const parsed = JSON.parse(codes[0].rawValue);
-              document.getElementById('trDest').value = parsed.phone || '';
-              document.getElementById('trQrToken').value = parsed.token || '';
+              document.getElementById('bizQrPayload').value = codes[0].rawValue;
               vid.classList.add('hidden');
               stream.getTracks().forEach(t => t.stop());
-              toast('QR scanné : ' + (parsed.name || parsed.phone));
+              toast('QR commerce scanné.');
               return;
             }
           } catch (_) {}
@@ -799,7 +711,7 @@
         };
         scanLoop();
       } else {
-        toast('Caméra ouverte : saisissez le numéro ou collez le jeton QR.');
+        toast('Caméra ouverte : collez le code QR si le scan auto n’est pas supporté.');
       }
     }
 
@@ -825,13 +737,12 @@
     async function doSubmitKyc() {
       try {
         const res = await apiCall({
-          action: 'submitKyc',
-          telephone: session.telephone,
-          pin: session.pin,
-          nomSurPiece: document.getElementById('kycName').value,
-          photoIdBase64: capturedIdBase64
+          action: 'submit_kyc',
+          token: session.token,
+          docType: document.getElementById('kycDocType').value,
+          frontImage: capturedIdBase64
         });
-        toast(res.message);
+        toast(res.message || 'Demande KYC envoyée.');
         await refreshDash();
       } catch (e) { toast(e.message); }
     }
