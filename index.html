@@ -3,371 +3,665 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WôyôPay — Portefeuille Mobile</title>
+  <title>WôyôPay</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --primary: #132c1e;
-      --primary-hover: #1c3d2a;
+      --green: #143622;
+      --green-dark: #0e2618;
+      --gold: #f5b800;
       --bg: #eef2ef;
       --card: #ffffff;
-      --text: #111f17;
+      --text: #122118;
       --muted: #68736c;
-      --border: #dfe5e1;
-      --soft: #f4f6f5;
+      --border: #e3e8e5;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
 
-    header {
-      background: var(--primary);
-      color: #ffffff;
-      padding: 16px 18px;
-      display: flex;
-      justify-content: space-between;
+    .screen { display: none; min-height: 100vh; flex-direction: column; }
+    .screen.active { display: flex; }
+
+    /* ---------- ÉCRAN DE DÉVERROUILLAGE PIN ---------- */
+    .lock-screen {
+      background: #f7f9f8;
       align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      justify-content: space-between;
+      padding: 36px 24px 28px;
     }
-    .brand-box { display: flex; align-items: center; gap: 14px; }
-    .app-logo { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
-    .brand-title { font-size: 1.15rem; font-weight: 700; line-height: 1.2; }
-    .brand-sub { font-size: 0.85rem; color: #d5dfd9; line-height: 1.3; margin-top: 2px; }
-
-    .container { max-width: 480px; margin: 0 auto; padding: 16px 16px 88px; }
-    .card {
-      background: var(--card);
-      border-radius: 18px;
-      padding: 20px 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    .lock-top {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      align-items: center;
+      text-align: center;
+      margin-top: 12px;
     }
-    h2, h3 { margin: 0; font-size: 1.12rem; font-weight: 700; color: var(--text); }
-    .subtitle { margin: 0; font-size: 0.92rem; color: var(--muted); line-height: 1.45; }
-
-    .field-group { display: flex; flex-direction: column; gap: 6px; }
-    label { font-size: 0.9rem; font-weight: 500; color: #2b3830; }
-    input, select {
+    .w-badge {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      background: var(--green);
+      color: var(--gold);
+      font-size: 2.3rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(20, 54, 34, 0.16);
+    }
+    .lock-title { font-size: 1.5rem; font-weight: 800; margin: 18px 0 6px; }
+    .lock-phone { font-size: 0.95rem; color: var(--muted); font-weight: 600; }
+    .lock-sub { font-size: 0.95rem; color: var(--muted); margin: 12px 0 22px; line-height: 1.4; }
+    .pin-dots { display: flex; gap: 16px; margin-bottom: 10px; }
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #dce3df;
+      transition: background 0.15s, transform 0.15s;
+    }
+    .pin-dot.filled { background: var(--green); transform: scale(1.1); }
+    .keypad {
       width: 100%;
-      padding: 13px 14px;
-      border: 1px solid #cfd6d2;
-      border-radius: 12px;
+      max-width: 340px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px 18px;
+      margin-bottom: 12px;
+    }
+    .key-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 1.7rem;
+      font-weight: 500;
+      padding: 14px;
+      border-radius: 16px;
+      cursor: pointer;
+    }
+    .key-btn:active { background: #e5ebe7; }
+    .key-btn.small-key { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.5px; }
+
+    /* ---------- ÉCRAN D'INSCRIPTION ---------- */
+    .reg-hero {
+      background: linear-gradient(180deg, var(--green) 0%, var(--green-dark) 100%);
+      color: #ffffff;
+      padding: 36px 22px 64px;
+    }
+    .reg-brand {
+      font-size: 2.2rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .pay-pill {
+      background: var(--gold);
+      color: var(--text);
+      padding: 2px 10px;
+      border-radius: 8px;
+      font-weight: 800;
+    }
+    .reg-sub { font-size: 1.05rem; color: #dce7e0; margin: 0; line-height: 1.45; }
+    .reg-card-wrap { padding: 0 14px 28px; margin-top: -38px; }
+    .white-sheet {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 24px 18px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field label { font-size: 0.92rem; font-weight: 600; color: #2a382f; }
+    .field input, .field select {
+      width: 100%;
+      padding: 14px 15px;
+      border: 1.5px solid #cfd8d3;
+      border-radius: 14px;
       font-size: 1rem;
       background: #ffffff;
       color: var(--text);
       outline: none;
     }
-    input:focus, select:focus { border-color: var(--primary); }
-
-    button {
+    .field input:focus, .field select:focus { border-color: var(--green); }
+    .btn-primary {
       width: 100%;
-      padding: 14px 16px;
+      padding: 16px;
       border: none;
-      border-radius: 12px;
-      background: var(--primary);
+      border-radius: 16px;
+      background: var(--green);
       color: #ffffff;
-      font-weight: 600;
-      font-size: 0.96rem;
+      font-size: 1.05rem;
+      font-weight: 700;
       cursor: pointer;
     }
-    button:hover { background: var(--primary-hover); }
-    button.secondary { background: var(--soft); color: var(--text); border: 1px solid var(--border); }
-    button.btn-logout {
-      width: auto;
-      background: #ffffff;
-      color: var(--primary);
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-weight: 700;
-      font-size: 0.9rem;
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 0.98rem;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 6px;
     }
-    button.small { width: auto; padding: 9px 14px; font-size: 0.85rem; border-radius: 10px; }
 
-    .balance-top { display: flex; justify-content: space-between; align-items: center; }
-    .balance-label { font-size: 0.92rem; color: var(--muted); }
-    .balance { font-size: 2rem; font-weight: 800; color: var(--text); line-height: 1.1; }
-    .plafond-text { font-size: 0.9rem; color: var(--muted); }
-    .progress-bar { height: 8px; background: #e5eae7; border-radius: 999px; overflow: hidden; }
-    .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
-
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 2px; }
-    .grid-4 button {
-      padding: 13px 6px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      border-radius: 12px;
-      line-height: 1.25;
-      min-height: 54px;
+    /* ---------- ÉCRAN D'ACCUEIL ---------- */
+    .home-header {
+      background: linear-gradient(180deg, var(--green) 0%, var(--green-dark) 100%);
+      color: #ffffff;
+      padding: 18px 18px 46px;
+    }
+    .home-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .icon-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: none;
+      color: #ffffff;
+      font-size: 1.15rem;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      text-align: center;
     }
-
-    .operator-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 8px 12px;
-      border: 1px solid #cfd6d2;
-      border-radius: 12px;
-      background: #ffffff;
-    }
-    .operator-logo { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
-    .operator-box select { border: none; padding: 6px 4px; font-weight: 600; font-size: 1rem; }
-
-    .quick-amounts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .chip-amount {
-      padding: 10px 6px;
-      border: 1px solid #cfd6d2;
-      border-radius: 999px;
+    .phone-chip {
       background: #ffffff;
       color: var(--text);
-      font-size: 0.88rem;
-      font-weight: 600;
-    }
-    .chip-amount.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
-
-    .summary-pill {
-      background: var(--soft);
-      border-radius: 10px;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 700;
       font-size: 0.92rem;
-      color: var(--muted);
+    }
+    .balance-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .balance-big { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.5px; }
+    .eye-btn {
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-size: 1.25rem;
+      cursor: pointer;
+      padding: 4px;
     }
 
-    .tx-item {
-      border-bottom: 1px solid var(--border);
-      padding: 11px 0;
+    .home-body {
+      background: var(--bg);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      margin-top: -24px;
+      padding: 0 16px 32px;
+    }
+    .qr-card {
+      background: #ffffff;
+      border: 6px solid var(--gold);
+      border-radius: 26px;
+      padding: 18px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      position: relative;
+      margin-top: -12px;
+    }
+    .qr-wrap { position: relative; width: 196px; height: 196px; display: flex; align-items: center; justify-content: center; }
+    .qr-center-w {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--green);
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid #ffffff;
+    }
+    .qr-progress {
+      width: 100%;
+      height: 5px;
+      background: #e8ece9;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 14px;
+    }
+    .qr-progress-fill { height: 100%; background: var(--gold); width: 100%; transition: width 1s linear; }
+    .qr-footer-btn {
+      margin-top: 12px;
+      background: none;
+      border: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px 10px;
+      margin: 22px 0 18px;
+    }
+    .action-item {
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+    .action-tile {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+    }
+    .t-mint { background: #dff1e7; color: #15472b; }
+    .t-yellow { background: #fdf0c4; color: #5c4300; }
+    .t-pink { background: #f9dfe7; color: #632237; }
+    .t-lav { background: #e3e7f9; color: #243066; }
+    .t-sky { background: #e1eef3; color: #1a4757; }
+    .t-lilac { background: #ece4f5; color: #3c2659; }
+    .t-cream { background: #f6eed4; color: #574512; }
+    .t-peach { background: #f8e5dc; color: #5c2b18; }
+    .action-label { font-size: 0.88rem; font-weight: 600; text-align: center; line-height: 1.25; }
+
+    .history-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+    .history-title { font-size: 1.15rem; font-weight: 800; margin: 0 0 10px; }
+    .history-empty { color: var(--muted); font-size: 0.95rem; line-height: 1.45; margin: 0; }
+    .tx-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
       font-size: 0.9rem;
     }
-    .tx-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .tx-row:last-child { border-bottom: none; }
 
-    video, canvas { width: 100%; border-radius: 12px; background: #000; }
-    .qr-box { display: flex; flex-direction: column; align-items: center; padding: 16px; background: var(--soft); border-radius: 14px; }
+    /* ---------- ÉCRAN RÉGLAGES ---------- */
+    .settings-bar {
+      background: var(--green);
+      color: #ffffff;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .back-btn { background: none; border: none; color: #ffffff; font-size: 1.4rem; cursor: pointer; padding: 0 6px 0 0; }
+    .settings-body { padding: 18px 16px 36px; display: flex; flex-direction: column; gap: 18px; }
+    .sec-label { font-size: 0.92rem; font-weight: 700; color: var(--muted); margin: 0 0 8px 4px; }
+    .list-group {
+      background: #ffffff;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+    .list-row {
+      width: 100%;
+      background: #ffffff;
+      border: none;
+      border-bottom: 1px solid #eef2ef;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+    }
+    .list-row:last-child { border-bottom: none; }
+    .pill-info {
+      background: #eef3f0;
+      color: #4f5d54;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .settings-footer { text-align: center; color: var(--muted); font-size: 0.92rem; margin-top: 6px; }
+
+    /* ---------- MODALES SCANNER / MA CARTE / OPÉRATIONS ---------- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 22px;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+      max-height: 88vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; }
+    .modal-head h3 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .close-x { background: #f0f3f1; border: none; border-radius: 50%; width: 34px; height: 34px; font-weight: 800; cursor: pointer; }
+
+    .scan-modal {
+      position: fixed;
+      inset: 0;
+      background: #141715;
+      color: #ffffff;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 18px 26px;
+      z-index: 70;
+    }
+    .scan-modal.open { display: flex; }
+    .scan-frame {
+      width: 250px;
+      height: 250px;
+      border-radius: 28px;
+      border: 5px solid var(--gold);
+      background: #6f7370;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .scan-hint {
+      background: #232724;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      max-width: 340px;
+      margin: 18px auto 0;
+    }
+    .switch-pill {
+      background: #262b28;
+      border-radius: 999px;
+      padding: 5px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .switch-pill button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      background: transparent;
+      color: #cbd3ce;
+    }
+    .switch-pill button.active { background: #ffffff; color: var(--text); }
 
     .toast {
       position: fixed;
-      bottom: 74px;
+      bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
-      background: var(--primary);
+      background: var(--green);
       color: #ffffff;
-      padding: 10px 18px;
+      padding: 11px 18px;
       border-radius: 999px;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       z-index: 99;
       display: none;
       max-width: 90%;
       text-align: center;
     }
-
-    nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #ffffff;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 12px 8px;
-      z-index: 20;
-    }
-    nav button {
-      background: none;
-      color: var(--muted);
-      padding: 4px 16px;
-      font-size: 0.98rem;
-      font-weight: 600;
-      width: auto;
-    }
-    nav button:hover { background: none; }
-    nav button.active { color: var(--text); font-weight: 700; }
-
-    .hidden { display: none !important; }
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      background: #e4eee8;
-      color: var(--primary);
-      font-weight: 700;
-    }
-    .divider { border: none; border-top: 1px solid var(--border); margin: 2px 0; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand-box">
-      <img id="woyoLogo" class="app-logo" alt="Logo WôyôPay" />
-      <div>
-        <div class="brand-title">WôyôPay</div>
-        <div id="headerUser" class="brand-sub">Portefeuille Client</div>
-      </div>
-    </div>
-    <button id="btnLogout" class="btn-logout hidden" onclick="logout()">Déconnexion</button>
-  </header>
-
   <div id="toast" class="toast"></div>
 
-  <div class="container">
-    <!-- AUTH : CONNEXION / INSCRIPTION -->
-    <div id="authView" class="card">
-      <div style="display:flex; gap:10px;">
-        <button id="tabLogin" class="small" onclick="switchAuthTab('login')">Connexion</button>
-        <button id="tabRegister" class="small secondary" onclick="switchAuthTab('register')">Inscription</button>
-      </div>
-
-      <div id="loginForm" style="display:flex; flex-direction:column; gap:14px;">
-        <h3>Connexion WôyôPay</h3>
-        <div class="field-group">
-          <label>Numéro de téléphone</label>
-          <input id="loginPhone" type="tel" placeholder="0700000000" />
-        </div>
-        <div class="field-group">
-          <label>Code PIN (4 chiffres)</label>
-          <input id="loginPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" />
-        </div>
-        <button onclick="doLogin()">Se connecter</button>
-      </div>
-
-      <div id="registerForm" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
-        <h3>Créer un compte WôyôPay</h3>
-        <div class="field-group">
-          <label>Nom et prénoms (identiques à votre pièce)</label>
-          <input id="regName" type="text" placeholder="Ex. Kouassi Jean-Luc" />
-        </div>
-        <div class="field-group">
-          <label>Numéro de téléphone</label>
-          <input id="regPhone" type="tel" placeholder="0700000000" />
-        </div>
-        <div class="field-group">
-          <label>Pays</label>
-          <select id="regCountry">
-            <option value="CI">Côte d'Ivoire (CI)</option>
-            <option value="BF">Burkina Faso (BF)</option>
-            <option value="SN">Sénégal (SN)</option>
-            <option value="BJ">Bénin (BJ)</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <label>Code PIN (4 chiffres)</label>
-          <input id="regPin" type="password" inputmode="numeric" maxlength="4" placeholder="Ex. 1234" />
-        </div>
-        <div id="otpBox" class="field-group hidden">
-          <label>Code OTP reçu par SMS</label>
-          <div style="display:flex; gap:8px;">
-            <input id="regOtp" type="text" inputmode="numeric" maxlength="6" placeholder="123456" />
-            <button type="button" class="small secondary" onclick="requestSmsOtp()">Recevoir OTP</button>
-          </div>
-        </div>
-        <button type="button" class="secondary" onclick="requestCameraPermission(true)">Autoriser la caméra (QR & Pièce d'identité)</button>
-        <video id="regVideo" autoplay playsinline class="hidden"></video>
-        <button type="button" onclick="doRegister()">Finaliser l'inscription</button>
+  <!-- 1. ÉCRAN PIN / BON RETOUR -->
+  <section id="lockScreen" class="screen lock-screen active">
+    <div class="lock-top">
+      <div class="w-badge">W</div>
+      <h1 class="lock-title">Bon retour</h1>
+      <div id="lockPhoneLabel" class="lock-phone">•••• 0000</div>
+      <p class="lock-sub">Votre code secret est requis pour<br>déverrouiller</p>
+      <div class="pin-dots">
+        <span class="pin-dot" id="d0"></span>
+        <span class="pin-dot" id="d1"></span>
+        <span class="pin-dot" id="d2"></span>
+        <span class="pin-dot" id="d3"></span>
       </div>
     </div>
 
-    <!-- ACCUEIL -->
-    <div id="homeView" class="hidden">
-      <div class="card">
-        <div class="balance-top">
-          <span class="balance-label">Solde disponible</span>
-          <span id="kycBadge" class="badge">NONE</span>
+    <div class="keypad">
+      <button class="key-btn" onclick="pressPin('1')">1</button>
+      <button class="key-btn" onclick="pressPin('2')">2</button>
+      <button class="key-btn" onclick="pressPin('3')">3</button>
+      <button class="key-btn" onclick="pressPin('4')">4</button>
+      <button class="key-btn" onclick="pressPin('5')">5</button>
+      <button class="key-btn" onclick="pressPin('6')">6</button>
+      <button class="key-btn" onclick="pressPin('7')">7</button>
+      <button class="key-btn" onclick="pressPin('8')">8</button>
+      <button class="key-btn" onclick="pressPin('9')">9</button>
+      <button class="key-btn small-key" onclick="showScreen('registerScreen')">INSCRIPTION</button>
+      <button class="key-btn" onclick="pressPin('0')">0</button>
+      <button class="key-btn" onclick="backspacePin()">&#8592;</button>
+    </div>
+  </section>
+
+  <!-- 2. ÉCRAN INSCRIPTION -->
+  <section id="registerScreen" class="screen">
+    <div class="reg-hero">
+      <div class="reg-brand">
+        <span>Wôyô</span><span class="pay-pill">Pay</span>
+      </div>
+      <p class="reg-sub">Envoyez et recevez de l'argent partout en Afrique.</p>
+    </div>
+    <div class="reg-card-wrap">
+      <form class="white-sheet" onsubmit="handleRegister(event)">
+        <div class="field">
+          <label for="regName">Nom complet</label>
+          <input id="regName" type="text" placeholder="Ex. Kouassi Jean-Luc" required />
         </div>
-        <div id="balanceDisplay" class="balance">0 FCFA</div>
-        <div class="plafond-text">
-          Plafond mensuel : <strong id="plafondText">0 / 500 000 FCFA</strong>
+        <div class="field">
+          <label for="regPhone">Numéro de téléphone</label>
+          <input id="regPhone" type="tel" placeholder="0700000000" required />
         </div>
-        <div class="progress-bar"><div id="plafondBar" class="progress-fill"></div></div>
-        <div class="grid-4">
-          <button onclick="openSection('recharge')">Recharger</button>
-          <button onclick="openSection('transfer')">Transférer</button>
-          <button onclick="openSection('qr')">Mon QR<br>60s</button>
-          <button onclick="openSection('paybiz')">Payer Pro</button>
+        <div class="field">
+          <label for="regPin">Choisissez un PIN à 4 chiffres</label>
+          <input id="regPin" type="password" inputmode="numeric" maxlength="4" placeholder="1234" required />
         </div>
+        <button type="submit" class="btn-primary">Créer mon compte</button>
+        <button type="button" class="link-btn" onclick="showScreen('lockScreen')">J'ai déjà un compte</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 3. ÉCRAN ACCUEIL -->
+  <section id="homeScreen" class="screen">
+    <div class="home-header">
+      <div class="home-top-row">
+        <button class="icon-circle" onclick="showScreen('settingsScreen')" title="Réglages">&#9776;</button>
+        <div id="homePhoneChip" class="phone-chip">•••• 0000</div>
+      </div>
+      <div class="balance-row">
+        <span id="homeBalance" class="balance-big">0 F</span>
+        <button class="eye-btn" onclick="toggleBalanceMask()" title="Masquer/Afficher">&#128065;</button>
+      </div>
+    </div>
+
+    <div class="home-body">
+      <div class="qr-card">
+        <div class="qr-wrap">
+          <div id="homeQrBox"></div>
+          <div class="qr-center-w">W</div>
+        </div>
+        <div class="qr-progress"><div id="qrBar" class="qr-progress-fill"></div></div>
+        <button class="qr-footer-btn" onclick="openScanModal('scan')">&#9974; Scanner · Ma carte</button>
       </div>
 
-      <!-- RECHARGER -->
-      <div id="sec-recharge" class="card hidden">
-        <h3>Recharger mon compte WôyôPay</h3>
-        <p class="subtitle">Alimentez votre solde WôyôPay via Jèko Business.</p>
+      <div class="actions-grid">
+        <button class="action-item" onclick="openActionModal('transfer')">
+          <div class="action-tile t-mint">&#8599;</div>
+          <span class="action-label">Transfert</span>
+        </button>
+        <button class="action-item" onclick="openActionModal('momo')">
+          <div class="action-tile t-yellow">&#128241;</div>
+          <span class="action-label">Mobile<br>money</span>
+        </button>
+        <button class="action-item" onclick="openActionModal('pay')">
+          <div class="action-tile t-pink">&#128717;</div>
+          <span class="action-label">Payer</span>
+        </button>
+        <button class="action-item" onclick="showScreen('settingsScreen')">
+          <div class="action-tile t-lav">&#128100;</div>
+          <span class="action-label">Mon<br>compte</span>
+        </button>
 
-        <div class="field-group">
-          <label>Opérateur Mobile Money</label>
-          <div class="operator-box">
-            <img
-              id="opLogo"
-              class="operator-logo"
-              src="https://lh3.googleusercontent.com/d/1ua3M26xYVe5Lb4lkCPnWZ9oevkyxsBaf"
-              onerror="this.src='https://drive.google.com/uc?export=view&id=1ua3M26xYVe5Lb4lkCPnWZ9oevkyxsBaf'"
-              alt="Wave"
-            />
-            <select id="recOperator" onchange="onOperatorChange()">
-              <option value="wave">Wave</option>
-              <option value="orange">Orange Money</option>
-              <option value="mtn">MTN MoMo</option>
-              <option value="moov">Moov Africa</option>
-              <option value="djamo">Djamo</option>
-            </select>
+        <button class="action-item" onclick="toast('Crédit téléphonique : bientôt disponible')">
+          <div class="action-tile t-sky">&#128222;</div>
+          <span class="action-label">Crédit</span>
+        </button>
+        <button class="action-item" onclick="toast('Forfaits Internet : bientôt disponible')">
+          <div class="action-tile t-lilac">&#127760;</div>
+          <span class="action-label">Internet</span>
+        </button>
+        <button class="action-item" onclick="toast('Factures CIE : bientôt disponible')">
+          <div class="action-tile t-cream">&#9889;</div>
+          <span class="action-label">CIE</span>
+        </button>
+        <button class="action-item" onclick="toast('Canal+ / TV : bientôt disponible')">
+          <div class="action-tile t-peach">&#128250;</div>
+          <span class="action-label">Canal+ / TV</span>
+        </button>
+      </div>
+
+      <div class="history-card">
+        <h2 class="history-title">Historique</h2>
+        <div id="historyContent">
+          <p class="history-empty">Aucune opération pour le moment. Faites un dépôt chez un point de vente WôyôPay.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. ÉCRAN RÉGLAGES -->
+  <section id="settingsScreen" class="screen">
+    <div class="settings-bar">
+      <button class="back-btn" onclick="showScreen('homeScreen')">&#8249;</button>
+      <span>Réglages</span>
+    </div>
+    <div class="settings-body">
+      <div>
+        <div class="sec-label">Compte</div>
+        <div class="list-group">
+          <div class="list-row">
+            <span>&#128222; Mon numéro</span>
+            <span id="setPhonePill" class="pill-info">07 00 00 00 00</span>
           </div>
+          <button class="list-row" onclick="showLimitsInfo()">
+            <span>&#128202; Plafonds du compte</span>
+            <span id="setLimitPill" class="pill-info">500 000 F</span>
+          </button>
+          <button class="list-row" onclick="openActionModal('kyc')">
+            <span>&#8593; Déplafonner mon compte</span>
+            <span id="setKycPill" class="pill-info">NONE</span>
+          </button>
         </div>
-
-        <div class="field-group">
-          <label>Numéro Mobile Money à débiter</label>
-          <input id="recSourcePhone" type="tel" placeholder="0700000000" />
-        </div>
-
-        <div class="field-group">
-          <label>Montant à créditer sur WôyôPay (FCFA)</label>
-          <input id="recAmount" type="number" min="100" placeholder="0" oninput="updateRechargeSummary()" />
-        </div>
-
-        <div class="quick-amounts">
-          <button type="button" class="chip-amount" onclick="selectQuickAmount(1000, this)">1 000 F</button>
-          <button type="button" class="chip-amount" onclick="selectQuickAmount(5000, this)">5 000 F</button>
-          <button type="button" class="chip-amount" onclick="selectQuickAmount(10000, this)">10 000 F</button>
-          <button type="button" class="chip-amount" onclick="selectQuickAmount(25000, this)">25 000 F</button>
-          <button type="button" class="chip-amount" onclick="selectQuickAmount(50000, this)">50 000 F</button>
-          <button type="button" class="chip-amount" onclick="selectQuickAmount(100000, this)">100 000 F</button>
-        </div>
-
-        <div id="ussdHint" class="hidden" style="padding:12px 14px; background:#fff7ed; border-radius:12px; font-size:0.86rem; line-height:1.45;">
-          Composez <strong id="ussdCodeText">*144*4*4#</strong> si nécessaire pour générer votre code de validation opérateur.
-        </div>
-
-        <div class="summary-pill">
-          <span>Frais de rechargement</span>
-          <strong id="rechargeFeeText">0 FCFA</strong>
-        </div>
-
-        <button onclick="doRecharge()">Recharger mon compte</button>
       </div>
 
-      <!-- TRANSFÉRER -->
-      <div id="sec-transfer" class="card hidden">
-        <h3>Envoyer de l'argent</h3>
-        <div class="field-group">
-          <label>Destination</label>
-          <select id="trChannel" onchange="toggleTransferChannel()">
-            <option value="WOYOPAY">Compte WôyôPay (0,50%)</option>
-            <option value="JEKO_MOBILE">Wave / Orange / MTN / Moov / Djamo (3,00%)</option>
-          </select>
+      <div>
+        <div class="sec-label">Partager</div>
+        <div class="list-group">
+          <button class="list-row" onclick="toast('Partagez votre numéro WôyôPay à vos proches !')">
+            <span>&#8613; Inviter un ami à rejoindre WôyôPay</span>
+          </button>
         </div>
-        <div id="trOpGroup" class="field-group hidden">
-          <label>Opérateur destinataire</label>
-          <select id="trOperator">
+      </div>
+
+      <div>
+        <div class="sec-label">Support</div>
+        <div class="list-group">
+          <button class="list-row" onclick="toast('Service client : bientôt disponible')">
+            <span>&#128222; Contacter le service client</span>
+            <span class="pill-info">Bientôt</span>
+          </button>
+          <button class="list-row" onclick="toast('Carte des points de vente : bientôt disponible')">
+            <span>&#128205; Trouver un point de vente</span>
+            <span class="pill-info">Bientôt</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-label">Sécurité</div>
+        <div class="list-group">
+          <button class="list-row" onclick="toast('Modification du code secret disponible prochainement')">
+            <span>&#128274; Modifier mon code secret</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="list-group">
+        <button class="list-row" onclick="logoutSession()">
+          <span>&#10162; Se déconnecter</span>
+          <span id="setLogoutPill" class="pill-info">07 00 00 00 00</span>
+        </button>
+      </div>
+
+      <div class="settings-footer">WôyôPay · version 0.5</div>
+    </div>
+  </section>
+
+  <!-- 5. MODALE OPÉRATIONS (MOBILE MONEY / TRANSFERT / PAYER / KYC) -->
+  <div id="actionModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modalTitle">Opération</h3>
+        <button class="close-x" onclick="closeActionModal()">&times;</button>
+      </div>
+
+      <!-- Mobile Money (Jèko Collect) -->
+      <div id="formMomo" style="display:none; flex-direction:column; gap:12px;">
+        <div class="field">
+          <label>Opérateur</label>
+          <select id="momoOp">
             <option value="wave">Wave</option>
             <option value="orange">Orange Money</option>
             <option value="mtn">MTN MoMo</option>
@@ -375,107 +669,125 @@
             <option value="djamo">Djamo</option>
           </select>
         </div>
-        <div class="field-group">
-          <label>Numéro destinataire</label>
-          <input id="trDest" type="tel" placeholder="0700000000" />
+        <div class="field">
+          <label>Numéro Mobile Money</label>
+          <input id="momoPhone" type="tel" placeholder="0700000000" />
         </div>
-        <div class="field-group">
+        <div class="field">
           <label>Montant (FCFA)</label>
-          <input id="trAmount" type="number" min="100" placeholder="2000" />
+          <input id="momoAmount" type="number" min="100" placeholder="1000" />
         </div>
-        <button onclick="doTransfer()">Envoyer maintenant</button>
+        <button class="btn-primary" onclick="submitJekoCollect()">Recharger via Jèko</button>
       </div>
 
-      <!-- QR CODE 60s -->
-      <div id="sec-qr" class="card hidden">
-        <h3>Mon QR Code (renouvelé toutes les 60s)</h3>
-        <div class="qr-box">
-          <div id="qrcodeContainer"></div>
-          <div id="qrTimer" style="margin-top:12px; font-weight:700; color:var(--primary);">Expire dans 60s</div>
-        </div>
-        <button onclick="refreshQr60s()">Régénérer maintenant</button>
-      </div>
-
-      <!-- PAYER PRO -->
-      <div id="sec-paybiz" class="card hidden">
-        <h3>Payer un commerce (Business)</h3>
-        <p class="subtitle">0% de frais jusqu'à 60 000 FCFA, puis 1% au-delà.</p>
-        <button type="button" class="secondary" onclick="startQrScanner()">Scanner le QR du commerce</button>
-        <video id="scanVideo" autoplay playsinline class="hidden"></video>
-        <div class="field-group">
-          <label>Code QR du commerce</label>
-          <input id="bizQrPayload" type="text" placeholder="BUSINESS|..." />
-        </div>
-        <div class="field-group">
-          <label>Montant à payer (FCFA)</label>
-          <input id="bizAmount" type="number" min="100" placeholder="5000" />
-        </div>
-        <button onclick="doPayBusiness()">Payer le commerçant</button>
-      </div>
-
-      <!-- HISTORIQUE -->
-      <div class="card">
-        <h3>Historique des transactions</h3>
-        <div id="txList"><span class="subtitle">Aucune transaction pour le moment.</span></div>
-      </div>
-    </div>
-
-    <!-- PROFIL & KYC -->
-    <div id="profileView" class="hidden">
-      <div class="card">
-        <h3>Mon Profil & Déplafonnement</h3>
-        <div id="profileInfo" style="font-size:0.95rem; line-height:1.65;"></div>
-        <hr class="divider" />
-        <h3>Vérification d'identité (KYC)</h3>
-        <p class="subtitle">
-          Déposez votre pièce d'identité pour passer de 500 000 FCFA/mois jusqu'à 10 000 000 FCFA.
-        </p>
-        <div class="field-group">
-          <label>Type de pièce</label>
-          <select id="kycDocType">
-            <option value="CNI">Carte Nationale d'Identité (CNI)</option>
-            <option value="PASSPORT">Passeport</option>
-            <option value="ATTESTATION">Attestation d'identité</option>
+      <!-- Transfert WôyôPay ou Jèko Transfer -->
+      <div id="formTransfer" style="display:none; flex-direction:column; gap:12px;">
+        <div class="field">
+          <label>Type de transfert</label>
+          <select id="trType" onchange="toggleTrOp()">
+            <option value="WOYOPAY">Compte WôyôPay (0,50%)</option>
+            <option value="JEKO_MOBILE">Mobile Money via Jèko (3,00%)</option>
           </select>
         </div>
-        <button type="button" class="secondary" onclick="captureIdPhoto()">Prendre photo de la pièce (Caméra)</button>
-        <video id="kycVideo" autoplay playsinline class="hidden"></video>
-        <canvas id="kycCanvas" class="hidden"></canvas>
-        <button type="button" onclick="doSubmitKyc()">Soumettre pour vérification</button>
+        <div id="trOpField" class="field" style="display:none;">
+          <label>Opérateur destinataire</label>
+          <select id="trOp">
+            <option value="wave">Wave</option>
+            <option value="orange">Orange Money</option>
+            <option value="mtn">MTN MoMo</option>
+            <option value="moov">Moov Africa</option>
+            <option value="djamo">Djamo</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Numéro destinataire</label>
+          <input id="trPhone" type="tel" placeholder="0700000000" />
+        </div>
+        <div class="field">
+          <label>Montant (FCFA)</label>
+          <input id="trAmt" type="number" min="100" placeholder="2000" />
+        </div>
+        <button class="btn-primary" onclick="submitTransfer()">Envoyer</button>
+      </div>
+
+      <!-- Payer commerce -->
+      <div id="formPay" style="display:none; flex-direction:column; gap:12px;">
+        <div class="field">
+          <label>Code QR commerçant</label>
+          <input id="payQrInput" type="text" placeholder="BUSINESS|..." />
+        </div>
+        <div class="field">
+          <label>Montant (FCFA)</label>
+          <input id="payAmtInput" type="number" min="100" placeholder="5000" />
+        </div>
+        <button class="btn-primary" onclick="submitPayBusiness()">Payer</button>
+      </div>
+
+      <!-- KYC -->
+      <div id="formKyc" style="display:none; flex-direction:column; gap:12px;">
+        <div class="field">
+          <label>Type de pièce d'identité</label>
+          <select id="kycDoc">
+            <option value="CNI">CNI</option>
+            <option value="PASSPORT">Passeport</option>
+            <option value="ATTESTATION">Attestation</option>
+          </select>
+        </div>
+        <button type="button" class="link-btn" onclick="openScanModal('scan')">Ouvrir la caméra</button>
+        <button class="btn-primary" onclick="submitKyc()">Envoyer la demande</button>
       </div>
     </div>
   </div>
 
-  <nav id="bottomNav" class="hidden">
-    <button id="navHome" class="active" onclick="showTab('home')">Accueil</button>
-    <button id="navProfile" onclick="showTab('profile')">Profil & KYC</button>
-  </nav>
+  <!-- 6. MODALE SCANNER / MA CARTE -->
+  <div id="scanModal" class="scan-modal">
+    <div>
+      <button class="back-btn" style="font-size:1.7rem;" onclick="closeScanModal()">&times;</button>
+    </div>
+
+    <div id="scanTabBody">
+      <div class="scan-frame">
+        <video id="camVideo" autoplay playsinline style="width:100%; height:100%; object-fit:cover; display:none;"></video>
+        <span id="playPlaceholder" style="font-size:4.5rem; color:#111;">&#9654;</span>
+      </div>
+      <div class="scan-hint">Autorisez l'appareil photo pour scanner un QR code.</div>
+    </div>
+
+    <div id="cardTabBody" style="display:none; flex-direction:column; align-items:center;">
+      <div style="background:linear-gradient(160deg,#163b25,#0e2417); border-radius:26px; padding:22px; width:100%; max-width:330px; box-shadow:0 12px 30px rgba(0,0,0,0.45);">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+          <span style="color:var(--gold); font-weight:900; font-size:1.4rem;">W</span>
+          <strong style="font-size:1.25rem;">WôyôPay</strong>
+        </div>
+        <div style="background:#ffffff; padding:14px; border-radius:20px; display:flex; justify-content:center;">
+          <div id="modalCardQr"></div>
+        </div>
+        <div id="cardLast4" style="text-align:center; font-weight:800; font-size:1.2rem; margin-top:14px;">•••• 0000</div>
+        <div class="qr-progress"><div id="cardBar" class="qr-progress-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="switch-pill">
+      <button id="pillScan" class="active" onclick="switchScanTab('scan')">Scanner un code</button>
+      <button id="pillCard" onclick="switchScanTab('card')">Ma carte</button>
+    </div>
+  </div>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbxbTrJ_qGwZchnaG6tM4cJcyHvHG7pChCmPYLVr56KA2FIToL5PbVeBinsY3QS6m0S4uA/exec';
-    const WAVE_LOGO_PRIMARY = 'https://lh3.googleusercontent.com/d/1ua3M26xYVe5Lb4lkCPnWZ9oevkyxsBaf';
-    const WAVE_LOGO_FALLBACK = 'https://drive.google.com/uc?export=view&id=1ua3M26xYVe5Lb4lkCPnWZ9oevkyxsBaf';
-    const WOYO_LOGO_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">' +
-      '<rect width="120" height="120" rx="26" fill="#132c1e"/>' +
-      '<path d="M46 34 L60 20 L74 34" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<path d="M24 46 L42 94 L60 62 L78 94 L96 46" fill="none" stroke="#f5b800" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '</svg>'
-    );
 
-    document.getElementById('woyoLogo').src = WOYO_LOGO_SVG;
-
-    let session = { token: '', phone: '', name: '', kycStatus: 'NONE' };
-    let qrInterval = null;
-    let countdownInterval = null;
-    let capturedIdBase64 = '';
-
-    const operatorsOtpMap = {
-      wave:   { required: false, ussd: '' },
-      orange: { required: true,  ussd: '*144*4*4#' },
-      mtn:    { required: false, ussd: '' },
-      moov:   { required: false, ussd: '' },
-      djamo:  { required: false, ussd: '' }
+    let pinBuffer = '';
+    let maskBalance = false;
+    let qrSecLeft = 60;
+    let qrTicker = null;
+    let camStream = null;
+    let session = {
+      token: '',
+      phone: localStorage.getItem('woyo_last_phone') || '2250700000000',
+      name: '',
+      balance: 0,
+      limit: 500000,
+      kyc: 'NONE'
     };
 
     function toast(msg) {
@@ -483,367 +795,338 @@
       el.textContent = msg;
       el.style.display = 'block';
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.style.display = 'none', 4500);
+      el._t = setTimeout(() => { el.style.display = 'none'; }, 4200);
     }
 
-    function formatPhoneByCountry(rawPhone, country) {
-      let digits = String(rawPhone || '').replace(/\D/g, '');
-      if (!digits) return '';
-      const ccMap = { CI: '225', BF: '226', SN: '221', BJ: '229' };
-      const cc = ccMap[String(country || 'CI').toUpperCase()] || '225';
-      if (digits.length === 10 && digits.startsWith('0')) return cc + digits;
-      if (digits.length === 8) return cc + digits;
-      return digits;
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (id === 'homeScreen') startQrCycle();
+      else stopQrCycle();
     }
 
-    async function apiCall(payload) {
+    function cleanPhoneLocal(raw) {
+      let d = String(raw || '').replace(/\D/g, '');
+      if (!d) return '';
+      if (d.length === 10 && d.startsWith('0')) return '225' + d;
+      if (d.length === 8) return '225' + d;
+      return d;
+    }
+
+    function last4(ph) {
+      const d = String(ph || '').replace(/\D/g, '');
+      return d.slice(-4).padStart(4, '0');
+    }
+
+    function formatSpaced(ph) {
+      const d = String(ph || '').replace(/\D/g, '');
+      return d.replace(/(\d{2})(?=\d)/g, '$1 ').trim() || '07 00 00 00 00';
+    }
+
+    function updatePhoneLabels() {
+      const l4 = last4(session.phone);
+      document.getElementById('lockPhoneLabel').textContent = '•••• ' + l4;
+      document.getElementById('homePhoneChip').textContent = '•••• ' + l4;
+      document.getElementById('cardLast4').textContent = '•••• ' + l4;
+      document.getElementById('setPhonePill').textContent = formatSpaced(session.phone);
+      document.getElementById('setLogoutPill').textContent = formatSpaced(session.phone);
+    }
+    updatePhoneLabels();
+
+    async function api(payload) {
       const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
-      const text = await res.text();
+      const txt = await res.text();
       let data;
-      try { data = JSON.parse(text); } catch (_) { throw new Error('Réponse serveur invalide.'); }
+      try { data = JSON.parse(txt); } catch (_) { throw new Error('Réponse serveur invalide'); }
       if (!data.ok) throw new Error(data.error || 'Erreur serveur');
       return data;
     }
 
-    (async function initConfig() {
-      try {
-        const cfg = await apiCall({ action: 'config' });
-        if (cfg.otpRequired) document.getElementById('otpBox').classList.remove('hidden');
-      } catch (_) {}
-    })();
-
-    function switchAuthTab(tab) {
-      document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
-      document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
-      document.getElementById('tabLogin').classList.toggle('secondary', tab !== 'login');
-      document.getElementById('tabRegister').classList.toggle('secondary', tab !== 'register');
+    /* ---------- PIN LOCK ---------- */
+    function renderDots() {
+      for (let i = 0; i < 4; i++) {
+        document.getElementById('d' + i).classList.toggle('filled', i < pinBuffer.length);
+      }
     }
-
-    async function requestCameraPermission(showPreview) {
+    function pressPin(digit) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += digit;
+      renderDots();
+      if (pinBuffer.length === 4) submitPinLogin();
+    }
+    function backspacePin() {
+      pinBuffer = pinBuffer.slice(0, -1);
+      renderDots();
+    }
+    async function submitPinLogin() {
+      const pin = pinBuffer;
+      pinBuffer = '';
+      renderDots();
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-        if (showPreview) {
-          const vid = document.getElementById('regVideo');
-          vid.srcObject = stream;
-          vid.classList.remove('hidden');
-        }
-        toast('Autorisation caméra accordée.');
-        return stream;
+        const ph = cleanPhoneLocal(session.phone);
+        if (!ph) throw new Error('Aucun numéro enregistré');
+        const data = await api({ action: 'login', phone: ph, pin: pin });
+        session.token = data.token;
+        session.phone = ph;
+        session.name = data.name || '';
+        session.kyc = data.kycStatus || 'NONE';
+        localStorage.setItem('woyo_last_phone', ph);
+        updatePhoneLabels();
+        showScreen('homeScreen');
+        await refreshHome();
       } catch (e) {
-        toast('Caméra non autorisée ou indisponible.');
-        return null;
+        toast(e.message);
       }
     }
 
-    async function requestSmsOtp() {
-      try {
-        const country = document.getElementById('regCountry').value;
-        const phone = formatPhoneByCountry(document.getElementById('regPhone').value, country);
-        if (!phone || phone.length < 8) throw new Error('Saisissez un numéro valide avant de demander le code.');
-        const res = await apiCall({ action: 'request_otp', phone: phone });
-        toast(res.message || 'Code OTP envoyé par SMS.');
-      } catch (e) { toast(e.message); }
-    }
-
-    async function doRegister() {
+    /* ---------- INSCRIPTION ---------- */
+    async function handleRegister(ev) {
+      ev.preventDefault();
       try {
         const name = document.getElementById('regName').value.trim();
-        const country = document.getElementById('regCountry').value;
-        const phone = formatPhoneByCountry(document.getElementById('regPhone').value, country);
+        const phone = cleanPhoneLocal(document.getElementById('regPhone').value);
         const pin = document.getElementById('regPin').value.trim();
-        const otp = document.getElementById('regOtp').value.trim();
-
-        if (!name) throw new Error('Veuillez saisir votre nom et prénoms.');
-        if (!phone || phone.length < 8) throw new Error('Veuillez saisir un numéro de téléphone valide.');
-        if (!/^\d{4}$/.test(pin)) throw new Error('Le code PIN doit contenir exactement 4 chiffres.');
-
-        const data = await apiCall({ action: 'register', name: name, phone: phone, pin: pin, otp: otp });
-        session = { token: data.token, phone: phone, name: data.name || name, kycStatus: data.kycStatus || 'NONE' };
-        toast('Inscription réussie ! Bienvenue sur WôyôPay.');
-        await enterApp();
-      } catch (e) { toast(e.message); }
+        if (!name || !phone || !/^\d{4}$/.test(pin)) {
+          throw new Error('Renseignez votre nom, numéro et un PIN à 4 chiffres');
+        }
+        const data = await api({ action: 'register', name: name, phone: phone, pin: pin });
+        session.token = data.token;
+        session.phone = phone;
+        session.name = name;
+        session.kyc = data.kycStatus || 'NONE';
+        localStorage.setItem('woyo_last_phone', phone);
+        updatePhoneLabels();
+        toast('Compte créé avec succès');
+        showScreen('homeScreen');
+        await refreshHome();
+      } catch (e) {
+        toast(e.message);
+      }
     }
 
-    async function doLogin() {
-      try {
-        const phone = formatPhoneByCountry(document.getElementById('loginPhone').value, 'CI');
-        const pin = document.getElementById('loginPin').value.trim();
-        if (!phone || phone.length < 8) throw new Error('Numéro invalide');
-        if (!/^\d{4}$/.test(pin)) throw new Error('Le code PIN doit contenir 4 chiffres.');
-
-        const data = await apiCall({ action: 'login', phone: phone, pin: pin });
-        session = { token: data.token, phone: phone, name: data.name || '', kycStatus: data.kycStatus || 'NONE' };
-        await enterApp();
-      } catch (e) { toast(e.message); }
+    /* ---------- ACCUEIL & QR ---------- */
+    function toggleBalanceMask() {
+      maskBalance = !maskBalance;
+      renderBalance();
+    }
+    function renderBalance() {
+      const el = document.getElementById('homeBalance');
+      el.textContent = maskBalance ? '•••• F' : Number(session.balance || 0).toLocaleString('fr-FR') + ' F';
     }
 
-    async function enterApp() {
-      document.getElementById('authView').classList.add('hidden');
-      document.getElementById('bottomNav').classList.remove('hidden');
-      document.getElementById('btnLogout').classList.remove('hidden');
-      document.getElementById('recSourcePhone').value = session.phone;
-      showTab('home');
-      openSection('recharge');
-      await refreshDash();
-    }
-
-    function logout() {
-      session = { token: '', phone: '', name: '', kycStatus: 'NONE' };
-      clearInterval(qrInterval);
-      clearInterval(countdownInterval);
-      document.getElementById('authView').classList.remove('hidden');
-      document.getElementById('homeView').classList.add('hidden');
-      document.getElementById('profileView').classList.add('hidden');
-      document.getElementById('bottomNav').classList.add('hidden');
-      document.getElementById('btnLogout').classList.add('hidden');
-    }
-
-    async function refreshDash() {
-      const [bal, lim, hist] = await Promise.all([
-        apiCall({ action: 'balance', token: session.token, type: 'CLIENT' }),
-        apiCall({ action: 'limits', token: session.token, type: 'CLIENT' }),
-        apiCall({ action: 'history', token: session.token, type: 'CLIENT' })
+    async function refreshHome() {
+      if (!session.token) return;
+      const [bal, hist] = await Promise.all([
+        api({ action: 'balance', token: session.token, type: 'CLIENT' }),
+        api({ action: 'history', token: session.token, type: 'CLIENT' })
       ]);
+      session.balance = Number(bal.balance || 0);
+      session.limit = Number(bal.limit || 500000);
+      session.kyc = bal.kycStatus || session.kyc;
+      renderBalance();
+      document.getElementById('setLimitPill').textContent = session.limit.toLocaleString('fr-FR') + ' F';
+      document.getElementById('setKycPill').textContent = session.kyc;
 
-      session.name = bal.name || session.name;
-      session.kycStatus = bal.kycStatus || session.kycStatus;
-
-      document.getElementById('headerUser').innerHTML = session.name + ' &bull;<br>' + session.phone;
-      document.getElementById('balanceDisplay').textContent = Number(bal.balance || 0).toLocaleString('fr-FR') + ' FCFA';
-      document.getElementById('kycBadge').textContent = session.kycStatus;
-
-      const plafond = Number(lim.monthlyMax || bal.limit || 500000);
-      const cumul = Number(lim.used || 0);
-      document.getElementById('plafondText').textContent = cumul.toLocaleString('fr-FR') + ' / ' + plafond.toLocaleString('fr-FR') + ' FCFA';
-      document.getElementById('plafondBar').style.width = Math.min(100, (cumul / plafond) * 100) + '%';
-
-      document.getElementById('profileInfo').innerHTML =
-        '<strong>Nom :</strong> ' + session.name + '<br>' +
-        '<strong>Téléphone :</strong> ' + session.phone + '<br>' +
-        '<strong>Statut KYC :</strong> ' + session.kycStatus + '<br>' +
-        '<strong>Plafond mensuel :</strong> ' + plafond.toLocaleString('fr-FR') + ' FCFA';
-
-      const listEl = document.getElementById('txList');
-      if (!hist.items || hist.items.length === 0) {
-        listEl.innerHTML = '<span class="subtitle">Aucune transaction enregistrée.</span>';
+      const hBox = document.getElementById('historyContent');
+      if (!hist.items || !hist.items.length) {
+        hBox.innerHTML = '<p class="history-empty">Aucune opération pour le moment. Faites un dépôt chez un point de vente WôyôPay.</p>';
       } else {
-        listEl.innerHTML = hist.items.map(tx =>
-          '<div class="tx-item">' +
-            '<div><strong>' + tx.Type + '</strong><div class="subtitle">' + (tx.ToName || tx.ToAcc || '') + '</div></div>' +
-            '<div style="text-align:right;"><strong>' + Number(tx.Amount).toLocaleString('fr-FR') + ' FCFA</strong><div class="subtitle">Frais: ' + Number(tx.Fee || 0).toLocaleString('fr-FR') + '</div></div>' +
+        hBox.innerHTML = hist.items.map(t =>
+          '<div class="tx-row">' +
+            '<div><strong>' + t.Type + '</strong><div style="font-size:0.8rem;color:#68736c;">' + (t.ToName || t.ToAcc || '') + '</div></div>' +
+            '<div style="text-align:right;"><strong>' + Number(t.Amount).toLocaleString('fr-FR') + ' F</strong></div>' +
           '</div>'
         ).join('');
       }
     }
 
-    function showTab(tab) {
-      document.getElementById('homeView').classList.toggle('hidden', tab !== 'home');
-      document.getElementById('profileView').classList.toggle('hidden', tab !== 'profile');
-      document.getElementById('navHome').classList.toggle('active', tab === 'home');
-      document.getElementById('navProfile').classList.toggle('active', tab === 'profile');
-    }
-
-    function openSection(sec) {
-      ['recharge', 'transfer', 'qr', 'paybiz'].forEach(s => {
-        document.getElementById('sec-' + s).classList.toggle('hidden', s !== sec);
-      });
-      if (sec === 'qr') startQrLoop60s();
-      if (sec === 'recharge') loadOperatorsInfo();
-    }
-
-    function toggleTransferChannel() {
-      const ch = document.getElementById('trChannel').value;
-      document.getElementById('trOpGroup').classList.toggle('hidden', ch !== 'JEKO_MOBILE');
-    }
-
-    function selectQuickAmount(montant, btn) {
-      document.getElementById('recAmount').value = montant;
-      document.querySelectorAll('.chip-amount').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      updateRechargeSummary();
-    }
-
-    function updateRechargeSummary() {
-      document.getElementById('rechargeFeeText').textContent = '0 FCFA';
-    }
-
-    async function loadOperatorsInfo() {
+    async function generateQrVisuals() {
+      if (!session.token) return;
       try {
-        const res = await apiCall({ action: 'operators', token: session.token });
-        if (Array.isArray(res.operators)) {
-          res.operators.forEach(op => {
-            operatorsOtpMap[op.slug] = { required: !!op.otp_required, ussd: op.ussd_code || '*144*4*4#' };
-          });
-        }
+        const res = await api({ action: 'qr_generate', token: session.token, type: 'CLIENT' });
+        const box1 = document.getElementById('homeQrBox');
+        const box2 = document.getElementById('modalCardQr');
+        box1.innerHTML = '';
+        box2.innerHTML = '';
+        new QRCode(box1, { text: res.qr, width: 184, height: 184 });
+        new QRCode(box2, { text: res.qr, width: 196, height: 196 });
+        qrSecLeft = Number(res.expiresIn || 60);
       } catch (_) {}
-      onOperatorChange();
     }
 
-    function onOperatorChange() {
-      const op = document.getElementById('recOperator').value;
-      const logo = document.getElementById('opLogo');
+    function startQrCycle() {
+      stopQrCycle();
+      generateQrVisuals();
+      qrTicker = setInterval(() => {
+        qrSecLeft--;
+        const pct = Math.max(0, (qrSecLeft / 60) * 100);
+        document.getElementById('qrBar').style.width = pct + '%';
+        document.getElementById('cardBar').style.width = pct + '%';
+        if (qrSecLeft <= 0) generateQrVisuals();
+      }, 1000);
+    }
 
-      if (op === 'wave') {
-        logo.src = WAVE_LOGO_PRIMARY;
-        logo.onerror = () => { logo.src = WAVE_LOGO_FALLBACK; };
-      } else if (op === 'orange') {
-        logo.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="16" fill="#ff7900"/><text x="40" y="48" font-size="26" font-weight="bold" fill="#fff" text-anchor="middle" font-family="sans-serif">OM</text></svg>');
-      } else if (op === 'mtn') {
-        logo.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="16" fill="#ffcc00"/><text x="40" y="48" font-size="22" font-weight="bold" fill="#000" text-anchor="middle" font-family="sans-serif">MTN</text></svg>');
-      } else if (op === 'moov') {
-        logo.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="16" fill="#0066b3"/><text x="40" y="48" font-size="20" font-weight="bold" fill="#fff" text-anchor="middle" font-family="sans-serif">MOOV</text></svg>');
-      } else {
-        logo.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="16" fill="#132c1e"/><text x="40" y="48" font-size="18" font-weight="bold" fill="#f5b800" text-anchor="middle" font-family="sans-serif">DJAMO</text></svg>');
+    function stopQrCycle() {
+      clearInterval(qrTicker);
+      qrTicker = null;
+    }
+
+    /* ---------- ACTIONS JÈKO & WÔYÔPAY ---------- */
+    function openActionModal(mode) {
+      if (!session.token && mode !== 'kyc') {
+        showScreen('lockScreen');
+        toast('Déverrouillez votre compte d’abord');
+        return;
       }
-
-      const info = operatorsOtpMap[op] || { required: false, ussd: '' };
-      const box = document.getElementById('ussdHint');
-      box.classList.toggle('hidden', !info.required);
-      if (info.required) document.getElementById('ussdCodeText').textContent = info.ussd || '*144*4*4#';
+      ['formMomo', 'formTransfer', 'formPay', 'formKyc'].forEach(f => {
+        document.getElementById(f).style.display = 'none';
+      });
+      if (mode === 'momo') {
+        document.getElementById('modalTitle').textContent = 'Mobile money (Jèko)';
+        document.getElementById('formMomo').style.display = 'flex';
+        document.getElementById('momoPhone').value = session.phone;
+      } else if (mode === 'transfer') {
+        document.getElementById('modalTitle').textContent = 'Transfert';
+        document.getElementById('formTransfer').style.display = 'flex';
+      } else if (mode === 'pay') {
+        document.getElementById('modalTitle').textContent = 'Payer un commerce';
+        document.getElementById('formPay').style.display = 'flex';
+      } else if (mode === 'kyc') {
+        document.getElementById('modalTitle').textContent = 'Déplafonner mon compte';
+        document.getElementById('formKyc').style.display = 'flex';
+      }
+      document.getElementById('actionModal').classList.add('open');
     }
 
-    async function doRecharge() {
+    function closeActionModal() {
+      document.getElementById('actionModal').classList.remove('open');
+    }
+
+    function toggleTrOp() {
+      const isJeko = document.getElementById('trType').value === 'JEKO_MOBILE';
+      document.getElementById('trOpField').style.display = isJeko ? 'flex' : 'none';
+    }
+
+    async function submitJekoCollect() {
       try {
-        const payerPhone = formatPhoneByCountry(document.getElementById('recSourcePhone').value, 'CI');
-        const res = await apiCall({
+        const res = await api({
           action: 'jeko_collect',
           token: session.token,
-          operator: document.getElementById('recOperator').value,
-          payerPhone: payerPhone,
-          amount: Number(document.getElementById('recAmount').value),
+          operator: document.getElementById('momoOp').value,
+          payerPhone: cleanPhoneLocal(document.getElementById('momoPhone').value),
+          amount: Number(document.getElementById('momoAmount').value),
           idem: 'jk_in_' + Date.now()
         });
-        toast(res.message || 'Demande Jèko créée.');
+        toast(res.message || 'Demande Jèko envoyée');
         if (res.redirectUrl) window.open(res.redirectUrl, '_blank');
-        await refreshDash();
-      } catch (e) { toast(e.message); }
+        closeActionModal();
+        await refreshHome();
+      } catch (e) {
+        toast(e.message);
+      }
     }
 
-    async function doTransfer() {
+    async function submitTransfer() {
       try {
-        const channel = document.getElementById('trChannel').value;
-        const toPhone = formatPhoneByCountry(document.getElementById('trDest').value, 'CI');
-        const amount = Number(document.getElementById('trAmount').value);
+        const type = document.getElementById('trType').value;
+        const to = cleanPhoneLocal(document.getElementById('trPhone').value);
+        const amount = Number(document.getElementById('trAmt').value);
         const idem = 'tr_' + Date.now();
-
-        if (channel === 'WOYOPAY') {
-          const res = await apiCall({ action: 'transfer', token: session.token, to: toPhone, amount: amount, idem: idem });
-          toast('Transfert réussi (Frais : ' + Number(res.fee || 0).toLocaleString('fr-FR') + ' FCFA).');
+        if (type === 'WOYOPAY') {
+          await api({ action: 'transfer', token: session.token, to: to, amount: amount, idem: idem });
+          toast('Transfert WôyôPay effectué');
         } else {
-          const res = await apiCall({
+          const res = await api({
             action: 'jeko_transfer',
             token: session.token,
-            operator: document.getElementById('trOperator').value,
-            recipientPhone: toPhone,
+            operator: document.getElementById('trOp').value,
+            recipientPhone: to,
             amount: amount,
             idem: idem
           });
-          toast(res.message || 'Reversement Jèko initié.');
+          toast(res.message || 'Reversement Jèko initié');
         }
-        await refreshDash();
-      } catch (e) { toast(e.message); }
-    }
-
-    async function doPayBusiness() {
-      try {
-        const res = await apiCall({
-          action: 'pay_business',
-          token: session.token,
-          qr: document.getElementById('bizQrPayload').value.trim(),
-          amount: Number(document.getElementById('bizAmount').value),
-          idem: 'biz_' + Date.now()
-        });
-        toast('Paiement effectué chez ' + (res.businessName || 'le commerçant') + '.');
-        await refreshDash();
-      } catch (e) { toast(e.message); }
-    }
-
-    async function refreshQr60s() {
-      try {
-        const res = await apiCall({ action: 'qr_generate', token: session.token, type: 'CLIENT' });
-        const container = document.getElementById('qrcodeContainer');
-        container.innerHTML = '';
-        new QRCode(container, { text: res.qr, width: 180, height: 180 });
-
-        let left = res.expiresIn || 60;
-        document.getElementById('qrTimer').textContent = 'Expire dans ' + left + 's';
-        clearInterval(countdownInterval);
-        countdownInterval = setInterval(() => {
-          left--;
-          if (left <= 0) {
-            clearInterval(countdownInterval);
-            document.getElementById('qrTimer').textContent = 'Actualisation...';
-          } else {
-            document.getElementById('qrTimer').textContent = 'Expire dans ' + left + 's';
-          }
-        }, 1000);
-      } catch (e) { toast(e.message); }
-    }
-
-    function startQrLoop60s() {
-      clearInterval(qrInterval);
-      refreshQr60s();
-      qrInterval = setInterval(refreshQr60s, 60000);
-    }
-
-    async function startQrScanner() {
-      const stream = await requestCameraPermission(false);
-      if (!stream) return;
-      const vid = document.getElementById('scanVideo');
-      vid.srcObject = stream;
-      vid.classList.remove('hidden');
-      if ('BarcodeDetector' in window) {
-        const detector = new BarcodeDetector({ formats: ['qr_code'] });
-        const scanLoop = async () => {
-          if (vid.classList.contains('hidden')) return;
-          try {
-            const codes = await detector.detect(vid);
-            if (codes.length > 0) {
-              document.getElementById('bizQrPayload').value = codes[0].rawValue;
-              vid.classList.add('hidden');
-              stream.getTracks().forEach(t => t.stop());
-              toast('QR commerce scanné.');
-              return;
-            }
-          } catch (_) {}
-          requestAnimationFrame(scanLoop);
-        };
-        scanLoop();
-      } else {
-        toast('Caméra ouverte : collez le code QR si le scan auto n’est pas supporté.');
+        closeActionModal();
+        await refreshHome();
+      } catch (e) {
+        toast(e.message);
       }
     }
 
-    async function captureIdPhoto() {
-      const stream = await requestCameraPermission(false);
-      if (!stream) return;
-      const vid = document.getElementById('kycVideo');
-      const canvas = document.getElementById('kycCanvas');
-      vid.srcObject = stream;
-      vid.classList.remove('hidden');
-      setTimeout(() => {
-        canvas.width = vid.videoWidth || 640;
-        canvas.height = vid.videoHeight || 480;
-        canvas.getContext('2d').drawImage(vid, 0, 0, canvas.width, canvas.height);
-        capturedIdBase64 = canvas.toDataURL('image/jpeg', 0.7);
-        canvas.classList.remove('hidden');
-        vid.classList.add('hidden');
-        stream.getTracks().forEach(t => t.stop());
-        toast('Photo de la pièce capturée.');
-      }, 1500);
+    async function submitPayBusiness() {
+      try {
+        await api({
+          action: 'pay_business',
+          token: session.token,
+          qr: document.getElementById('payQrInput').value.trim(),
+          amount: Number(document.getElementById('payAmtInput').value),
+          idem: 'pay_' + Date.now()
+        });
+        toast('Paiement effectué');
+        closeActionModal();
+        await refreshHome();
+      } catch (e) {
+        toast(e.message);
+      }
     }
 
-    async function doSubmitKyc() {
+    async function submitKyc() {
       try {
-        const res = await apiCall({
+        const res = await api({
           action: 'submit_kyc',
           token: session.token,
-          docType: document.getElementById('kycDocType').value,
-          frontImage: capturedIdBase64
+          docType: document.getElementById('kycDoc').value
         });
-        toast(res.message || 'Demande KYC envoyée.');
-        await refreshDash();
-      } catch (e) { toast(e.message); }
+        toast(res.message || 'Demande KYC envoyée');
+        closeActionModal();
+        await refreshHome();
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    function showLimitsInfo() {
+      toast('Plafond mensuel actuel : ' + Number(session.limit || 500000).toLocaleString('fr-FR') + ' FCFA');
+    }
+
+    function logoutSession() {
+      session.token = '';
+      showScreen('lockScreen');
+    }
+
+    /* ---------- SCANNER / MA CARTE ---------- */
+    async function openScanModal(tab) {
+      document.getElementById('scanModal').classList.add('open');
+      switchScanTab(tab || 'scan');
+    }
+
+    function closeScanModal() {
+      document.getElementById('scanModal').classList.remove('open');
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+      }
+    }
+
+    async function switchScanTab(tab) {
+      const isScan = tab === 'scan';
+      document.getElementById('pillScan').classList.toggle('active', isScan);
+      document.getElementById('pillCard').classList.toggle('active', !isScan);
+      document.getElementById('scanTabBody').style.display = isScan ? 'block' : 'none';
+      document.getElementById('cardTabBody').style.display = isScan ? 'none' : 'flex';
+
+      if (isScan && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          const vid = document.getElementById('camVideo');
+          vid.srcObject = camStream;
+          vid.style.display = 'block';
+          document.getElementById('playPlaceholder').style.display = 'none';
+        } catch (_) {}
+      } else if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+      }
     }
   </script>
 </body>
