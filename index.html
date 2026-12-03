@@ -22,13 +22,25 @@
     header {
       background: var(--primary);
       color: #ffffff;
-      padding: 18px 16px;
+      padding: 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       position: sticky;
       top: 0;
       z-index: 20;
+    }
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .app-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      object-fit: cover;
+      flex-shrink: 0;
     }
     .container { max-width: 480px; margin: 0 auto; padding: 18px 16px 90px; }
     .card {
@@ -78,7 +90,6 @@
     .progress-bar { height: 9px; background: #e6ece9; border-radius: 999px; overflow: hidden; }
     .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
 
-    /* Sélecteur Opérateur & Montants rapides */
     .operator-box {
       display: flex;
       align-items: center;
@@ -199,9 +210,12 @@
 </head>
 <body>
   <header>
-    <div>
-      <strong style="font-size:1.1rem;">WôyôPay</strong>
-      <div id="headerUser" style="font-size:0.8rem; opacity:0.85; margin-top:2px;">Portefeuille Client</div>
+    <div class="brand-box">
+      <img id="woyoLogo" class="app-logo" alt="Logo WôyôPay" />
+      <div>
+        <strong style="font-size:1.1rem;">WôyôPay</strong>
+        <div id="headerUser" style="font-size:0.8rem; opacity:0.85; margin-top:2px;">Portefeuille Client</div>
+      </div>
     </div>
     <button id="btnLogout" class="small secondary hidden" onclick="logout()">Déconnexion</button>
   </header>
@@ -233,7 +247,7 @@
         <h3>Créer un compte WôyôPay</h3>
         <div class="field-group">
           <label>Nom et prénoms (identiques à votre pièce)</label>
-          <input id="regName" type="text" placeholder="Ex. Kouassi Jean" />
+          <input id="regName" type="text" placeholder="Ex. Nacky Griki Stephane Arnold" />
         </div>
         <div class="field-group">
           <label>Numéro de téléphone</label>
@@ -435,6 +449,15 @@
     const API_URL = 'https://script.google.com/macros/s/AKfycbwiKMLyizZ8MivhCSxFJ-5HGwr8OWQ-cRY5bD3U9U9Zm8HWlIEXvMXMuJ7BuRfHSjzT/exec';
     const WAVE_LOGO_PRIMARY = 'https://lh3.googleusercontent.com/d/1ua3M26xYVe5Lb4lkCPnWZ9oevkyxsBaf';
     const WAVE_LOGO_FALLBACK = 'https://drive.google.com/uc?export=view&id=1ua3M26xYVe5Lb4lkCPnWZ9oevkyxsBaf';
+    const WOYO_LOGO_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">' +
+      '<rect width="120" height="120" rx="28" fill="#132a20"/>' +
+      '<path d="M46 34 L60 20 L74 34" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M24 46 L42 94 L60 62 L78 94 L96 46" fill="none" stroke="#f5b800" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>'
+    );
+
+    document.getElementById('woyoLogo').src = WOYO_LOGO_SVG;
 
     let session = { telephone: '', pin: '', user: null };
     let qrInterval = null;
@@ -453,7 +476,21 @@
       el.textContent = msg;
       el.style.display = 'block';
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.style.display = 'none', 3500);
+      el._t = setTimeout(() => el.style.display = 'none', 4000);
+    }
+
+    function formatPhoneByCountry(rawPhone, country) {
+      let digits = String(rawPhone || '').replace(/[^\d]/g, '');
+      if (!digits) return '';
+      const ccMap = { CI: '225', BF: '226', SN: '221', BJ: '229' };
+      const cc = ccMap[String(country || 'CI').toUpperCase()] || '225';
+      if (digits.length === 10 && digits.startsWith('0')) {
+        return cc + digits;
+      }
+      if (digits.length === 8) {
+        return cc + digits;
+      }
+      return digits;
     }
 
     async function apiCall(payload) {
@@ -464,7 +501,13 @@
         method: 'POST',
         body: JSON.stringify(payload)
       });
-      const data = await res.json();
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (_) {
+        throw new Error('Réponse invalide du serveur (vérifiez l’accès du déploiement Apps Script).');
+      }
       if (!data.ok) throw new Error(data.error || 'Erreur serveur');
       return data;
     }
@@ -474,7 +517,6 @@
       document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
       document.getElementById('tabLogin').classList.toggle('secondary', tab !== 'login');
       document.getElementById('tabRegister').classList.toggle('secondary', tab !== 'register');
-      if (tab === 'register') requestCameraPermission(true);
     }
 
     async function requestCameraPermission(showPreview) {
@@ -495,26 +537,35 @@
 
     async function doRegister() {
       try {
-        await requestCameraPermission(false);
+        const nomPrenom = document.getElementById('regName').value.trim();
+        const country = document.getElementById('regCountry').value;
+        const phone = formatPhoneByCountry(document.getElementById('regPhone').value, country);
+        const pin = document.getElementById('regPin').value.trim();
+
+        if (!nomPrenom) throw new Error('Veuillez saisir votre nom et prénoms.');
+        if (!phone || phone.length < 8) throw new Error('Veuillez saisir un numéro de téléphone valide.');
+        if (pin.length < 4) throw new Error('Le code PIN doit contenir au moins 4 chiffres.');
+
         const data = await apiCall({
           action: 'register',
-          nomPrenom: document.getElementById('regName').value,
-          telephone: document.getElementById('regPhone').value,
-          pays: document.getElementById('regCountry').value,
-          pin: document.getElementById('regPin').value,
+          nomPrenom: nomPrenom,
+          telephone: phone,
+          pays: country,
+          pin: pin,
           typeCompte: 'CLIENT'
         });
-        toast(data.message);
-        document.getElementById('loginPhone').value = document.getElementById('regPhone').value;
-        document.getElementById('loginPin').value = document.getElementById('regPin').value;
+        toast(data.message || 'Inscription réussie.');
+        document.getElementById('loginPhone').value = phone;
+        document.getElementById('loginPin').value = pin;
         switchAuthTab('login');
       } catch (e) { toast(e.message); }
     }
 
     async function doLogin() {
       try {
-        const phone = document.getElementById('loginPhone').value;
-        const pin = document.getElementById('loginPin').value;
+        const rawPhone = document.getElementById('loginPhone').value;
+        const pin = document.getElementById('loginPin').value.trim();
+        const phone = formatPhoneByCountry(rawPhone, 'CI');
         const dash = await apiCall({ action: 'getDashboard', telephone: phone, pin: pin });
         session = { telephone: phone, pin: pin, user: dash.user };
         enterApp(dash);
@@ -641,11 +692,12 @@
 
     async function doRecharge() {
       try {
+        const sourcePhone = formatPhoneByCountry(document.getElementById('recSourcePhone').value, session.user.Pays || 'CI');
         const res = await apiCall({
           action: 'rechargeSebpay',
           telephone: session.telephone,
           pin: session.pin,
-          sourcePhone: document.getElementById('recSourcePhone').value,
+          sourcePhone: sourcePhone,
           amount: Number(document.getElementById('recAmount').value),
           operator: document.getElementById('recOperator').value,
           country: session.user.Pays || 'CI',
@@ -658,12 +710,13 @@
 
     async function doTransfer() {
       try {
+        const destPhone = formatPhoneByCountry(document.getElementById('trDest').value, session.user.Pays || 'CI');
         const res = await apiCall({
           action: 'transfer',
           telephone: session.telephone,
           pin: session.pin,
           channel: document.getElementById('trChannel').value,
-          destinataire: document.getElementById('trDest').value,
+          destinataire: destPhone,
           qrToken: document.getElementById('trQrToken').value,
           amount: Number(document.getElementById('trAmount').value)
         });
