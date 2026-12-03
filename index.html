@@ -1,1604 +1,787 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#10261e">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<title>WôyôPay</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<style>
-:root{--ink:#10261e;--ink2:#1c4a37;--gold:#f5b700;--bg:#f2f4ef;--mut:#6b776f;--in:#0e7a4b;--out:#c0392b;--line:#e4e8e1}
-*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--ink);min-height:100vh}
-[hidden]{display:none!important}
-button{font:inherit;cursor:pointer;color:inherit}
-svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.scr{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh}
-.bar{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;background:var(--ink);color:#fff;position:sticky;top:0;z-index:5}
-.bar button{background:none;border:0;color:#fff;font-size:28px;line-height:1;padding:0 8px}.bar b{font-size:18px;flex:1}
-.bar .add-btn{background:rgba(255,255,255,.16);border:0;color:#fff;font-size:14px;font-weight:700;padding:8px 13px;border-radius:20px;display:inline-flex;align-items:center;gap:6px}
-.v{padding:16px}
-.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
-label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
-input{width:100%;padding:15px;font-size:17px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
-input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
-.b{width:100%;margin-top:16px;padding:16px;border:0;border-radius:16px;background:var(--ink);color:#fff;font-size:17px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.b.sec-b{background:#eef2ee;color:var(--ink)}
-.l{width:100%;margin-top:8px;padding:12px;border:0;background:none;font-size:16px;text-decoration:underline}
-.pv{margin-top:12px;padding:10px 12px;background:#f1f4ee;border-radius:12px;font-size:14px;color:var(--mut)}
-.mut{color:var(--mut);font-size:14px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
-.up{margin:0!important;aspect-ratio:1.4;border:2px dashed #b9c7bf;border-radius:16px;background:#fff;display:grid!important;place-items:center;text-align:center;color:var(--ink)!important;font-weight:700;overflow:hidden;cursor:pointer;font-size:15px!important;line-height:1.6}
-.up img{width:100%;height:100%;object-fit:cover}.up svg{font-size:26px}
-.chp{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.chp button{border:1.5px solid var(--line);background:#fff;padding:9px 14px;border-radius:20px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}.chp button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.st{display:flex;gap:12px;align-items:flex-start}.st i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:20px;flex:none}
-.lg{position:relative;display:grid;place-items:center;border-radius:12px;color:#fff;font-weight:800;overflow:hidden;flex:none}
-.lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:3px}
-/* Connexion */
-.hd{background:linear-gradient(160deg,var(--ink),var(--ink2));padding:calc(40px + env(safe-area-inset-top)) 20px 70px;border-radius:0 0 28px 28px}
-.logo{font-size:38px;font-weight:800;color:#fff;letter-spacing:-1px}.logo span{background:var(--gold);color:var(--ink);padding:0 8px;border-radius:9px;margin-left:3px}
-.hd p{color:#b9cbc2;margin-top:8px}
-.au{margin:-44px 16px 0}
-/* Verrouillage */
-#v-lock{background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom))}
-#v-lock h2{margin-top:14px;font-size:20px}
-#v-lock p{text-align:center;color:var(--mut);margin-top:6px;max-width:280px}
-.dots{display:flex;gap:18px;margin:22px 0 6px;position:relative}
-.dots i{width:16px;height:16px;border-radius:50%;background:#d9e6df;transition:.15s}.dots i.on{background:var(--ink);transform:scale(1.15)}
-.dots.err{animation:sh .35s}@keyframes sh{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
-.kp{display:grid;grid-template-columns:repeat(3,1fr);width:100%;max-width:340px;margin-top:12px}
-.kp button{background:none;border:0;height:clamp(50px,7.5dvh,64px);font-size:28px;font-weight:600;border-radius:16px;display:grid;place-items:center}
-.kp button:active{background:#eef1ec}.kp .s{font-size:13px;font-weight:700}.kp svg.i{font-size:30px}
-.switch-acc{margin-top:10px;background:#f2f4ef;border:1px solid var(--line);color:var(--ink);padding:10px 18px;border-radius:20px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
-/* Accueil */
-.top{background:linear-gradient(160deg,var(--ink),var(--ink2));color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 112px;text-align:center;border-radius:0 0 30px 30px}
-.tr{display:flex;justify-content:space-between;align-items:center}
-.tr-r{display:flex;align-items:center;gap:8px;position:relative}
-.circ{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);border:0;color:#fff;font-size:20px;display:grid;place-items:center;position:relative}
-.badge-dot{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--ink2)}
-.chip{background:#fff;color:var(--ink);border-radius:20px;padding:7px 13px;font-weight:700;font-size:14px}
-.bal{font-size:46px;font-weight:800;letter-spacing:-1px;margin-top:12px;display:flex;justify-content:center;align-items:center;gap:10px}
-.bal small{font-size:24px}.bal button{background:none;border:0;font-size:24px;opacity:.85;display:grid;place-items:center}
-.qc{margin:-96px 18px 0;background:var(--gold);background-image:radial-gradient(circle at 12% 18%,rgba(255,255,255,.35) 0 22px,transparent 23px),radial-gradient(circle at 92% 80%,rgba(16,38,30,.12) 0 34px,transparent 35px);border-radius:28px;padding:14px;box-shadow:0 10px 26px rgba(16,38,30,.18)}
-.qp{background:#fff;border-radius:20px;padding:14px 12px 8px;text-align:center}
-.qbox{min-height:216px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mut);cursor:pointer}
-.pg{height:4px;background:#e9ece6;border-radius:4px;margin:8px 14px 4px;overflow:hidden}.pg i{display:block;height:100%;width:100%;background:var(--gold);transition:width 1s linear}
-.sb{border:0;background:none;font-weight:700;padding:8px;font-size:16px;display:inline-flex;gap:8px;align-items:center}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px;padding:22px 16px 14px}
-.tile{background:none;border:0;font-size:13px;font-weight:600;text-align:center}
-.tile i{display:grid;place-items:center;width:62px;height:62px;border-radius:20px;margin:0 auto 6px;font-size:28px;color:var(--ink)}
-.soon{opacity:.55}
-/* Bande défilante d'informations WôyôPay */
-.ann-wrap{padding:4px 14px 14px}
-.ann-rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none;padding:2px 2px 6px}
-.ann-rail::-webkit-scrollbar{display:none}
-.ann-card{flex:0 0 88%;scroll-snap-align:start;border-radius:22px;padding:16px;position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid rgba(16,38,30,.06);box-shadow:0 6px 18px rgba(16,38,30,.06);text-align:left;cursor:pointer}
-.ann-txt{flex:1;min-width:0;padding-right:18px}
-.ann-badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:3px 9px;border-radius:10px;background:rgba(255,255,255,.72);color:var(--ink);margin-bottom:6px}
-.ann-card h4{font-size:17px;font-weight:800;line-height:1.25;color:var(--ink)}
-.ann-card p{font-size:13px;line-height:1.38;color:#2c3d35;margin-top:5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.ann-ico{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;font-size:26px;background:rgba(255,255,255,.78);flex:none}
-.ann-close{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.65);color:var(--ink);font-size:16px;font-weight:700;display:grid;place-items:center;z-index:2}
-.ann-dots{display:flex;justify-content:center;gap:6px;margin-top:4px}
-.ann-dots i{width:6px;height:6px;border-radius:50%;background:#c9d3cd;display:block;transition:.2s}
-.ann-dots i.on{width:18px;border-radius:6px;background:var(--ink2)}
-.hist{background:#fff;border-radius:24px 24px 0 0;padding:14px 18px 30px;min-height:280px;border-top:1px solid var(--line)}
-.hist-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.hist-hd h3{font-size:16px;color:var(--mut)}
-.hist-hd button{background:none;border:0;color:var(--ink2);font-size:14px;font-weight:700;padding:4px 8px;border-radius:10px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 4px;border-bottom:1px solid var(--line);width:100%;background:none;border-top:0;border-left:0;border-right:0;text-align:left}
-.row:active{background:#f7f9f6}
-.row b{font-size:15px;display:block;line-height:1.3}.row small{display:block;color:var(--mut);font-size:13px;margin-top:3px}
-.row .a{font-weight:800;white-space:nowrap;font-size:15px}.pos{color:var(--in)}.neg{color:var(--ink)}
-/* Coffres */
-.v-tot{text-align:center;padding:18px 12px 14px}
-.v-tot span{font-size:12px;font-weight:700;letter-spacing:.8px;color:var(--mut);text-transform:uppercase}
-.v-tot .v-bal{font-size:38px;font-weight:800;margin-top:6px;display:flex;justify-content:center;align-items:center;gap:10px}
-.v-tot .v-bal button{background:none;border:0;font-size:22px;color:var(--mut);display:grid;place-items:center}
-.prot{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:14px}
-.prot-l{display:flex;align-items:center;gap:12px;font-weight:600;font-size:16px}
-.sw{width:50px;height:28px;border-radius:20px;background:#d6ddd8;border:0;position:relative;transition:.2s;flex:none}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.sw.on{background:var(--ink)}.sw.on::after{left:25px}
-.vcard{display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px;width:100%;padding:0;text-align:left}
-.vcard:active{transform:scale(.99)}
-.vico{width:84px;height:84px;display:grid;place-items:center;font-size:32px;flex:none}
-.vinfo{flex:1;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.vinfo b{font-size:17px;line-height:1.25}.vinfo span{font-weight:800;font-size:17px;white-space:nowrap}
-.v-hero{border-radius:22px;padding:22px 18px;text-align:center;margin-bottom:14px}
-.v-hero .vi{width:64px;height:64px;border-radius:20px;margin:0 auto 10px;display:grid;place-items:center;font-size:30px;background:rgba(255,255,255,.75)}
-.v-hero b{font-size:20px;display:block}.v-hero .vb{font-size:34px;font-weight:800;margin-top:6px}
-/* Listes */
-.sec{font-size:14px;font-weight:700;color:var(--mut);margin:18px 4px 8px}
-.set{background:#fff;border-radius:18px;overflow:hidden}
-.set button,.ct{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:17px}
-.set button:last-child,.ct:last-child{border:0}.set button>svg.i{font-size:22px;width:28px}
-.set em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut);background:#eef1ec;padding:3px 8px;border-radius:10px}
-.ct small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
-.av{width:44px;height:44px;border-radius:50%;background:#e4ece7;display:grid;place-items:center;font-weight:800;color:var(--ink2);flex:none}
-.ac{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--gold);display:grid;place-items:center;font-size:22px;flex:none}
-.kv{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}.kv span{color:var(--mut)}.kv b{text-align:right;word-break:break-word}.kv:last-of-type{border:0}
-.pick{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-size:17px;text-align:left}
-.pick b{flex:1}
-.who{display:flex;align-items:center;gap:12px;margin-bottom:6px}.who b{font-size:18px}
-.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;padding:14px 8px}
-.gi{background:none;border:0;text-align:center;font-size:13px;font-weight:600}.gi .lg{width:56px;height:56px;margin:0 auto 6px;border-radius:16px;font-size:22px}
-/* Scanner / Ma carte */
-.full{position:fixed;inset:0;max-width:none;z-index:8;background:#0b0f0d;color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
-.full.lt{background:#fff;color:var(--ink)}
-.x{align-self:flex-start;background:none;border:0;font-size:30px;padding:6px;display:grid;place-items:center}
-.sc{flex:1;width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
-video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;background:#111;border:3px solid var(--gold)}
-.hint{background:#1b221f;border-radius:10px;padding:12px 16px;font-size:15px;text-align:center}
-.seg{display:flex;width:100%;max-width:420px;background:rgba(127,127,127,.2);border-radius:30px;padding:5px}
-.seg button{flex:1;border:0;background:none;padding:15px;border-radius:26px;font-size:16px}
-.seg button.on{background:#fff;color:var(--ink);font-weight:700}
-.mc{width:min(86vw,340px);background:linear-gradient(160deg,var(--ink),var(--ink2));border-radius:30px;padding:22px;color:#fff;box-shadow:0 14px 34px rgba(16,38,30,.3)}
-.mc .h{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;margin-bottom:16px}
-.mc .qw{background:#fff;border-radius:20px;padding:12px;display:grid;place-items:center;min-height:240px}
-.mc .nm{margin-top:14px;text-align:center;font-weight:700;letter-spacing:1px}
-.mc .pg{background:rgba(255,255,255,.2);margin:12px 0 0}
-/* Notifications professionnelles / feuilles */
-#toast{position:fixed;left:14px;right:14px;top:calc(12px + env(safe-area-inset-top));max-width:452px;margin:0 auto;background:#fff;color:var(--ink);padding:13px 15px;border-radius:18px;font-size:14px;line-height:1.38;z-index:30;display:flex;align-items:flex-start;gap:12px;box-shadow:0 14px 36px rgba(16,38,30,.24);border:1px solid var(--line);border-left:5px solid var(--ink2);animation:tin .25s ease}
-@keyframes tin{from{transform:translateY(-24px);opacity:0}}
-#toast i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:18px;flex:none;margin-top:1px}
-#toast.ok{border-left-color:var(--in)}#toast.ok i{background:var(--in)}
-#toast.err{border-left-color:var(--out)}#toast.err i{background:var(--out)}
-#toast.info{border-left-color:var(--ink2)}#toast.info i{background:var(--ink2)}
-.t-body{flex:1;min-width:0}.t-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.t-title{font-weight:800;font-size:15px;color:var(--ink)}.t-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:#eef2ee;color:var(--ink2);white-space:nowrap}.t-msg{color:var(--mut);margin-top:3px;font-size:13px}
-.notif-item{padding:13px 4px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}.notif-item:last-child{border:0}
-.notif-ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:17px;flex:none}
-#ov{position:fixed;inset:0;background:rgba(10,20,15,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
-#sh{background:#fff;width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease;max-height:85vh;overflow:auto}
-@keyframes up{from{transform:translateY(40px);opacity:0}}
-#sh h3{font-size:19px;margin-bottom:8px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WôyôPay — Portefeuille Mobile</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --primary: #132a20;
+      --primary-light: #1e3f31;
+      --accent: #1dc8f2;
+      --bg: #f5f7f6;
+      --card: #ffffff;
+      --text: #11221b;
+      --muted: #5c6b64;
+      --border: #e2e8e5;
+      --pill-bg: #f3f5f4;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 18px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .container { max-width: 480px; margin: 0 auto; padding: 18px 16px 90px; }
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 22px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    h2, h3 { margin: 0; font-size: 1.08rem; color: var(--text); }
+    .subtitle { margin: 0; font-size: 0.9rem; color: var(--muted); line-height: 1.45; }
+    .field-group { display: flex; flex-direction: column; gap: 7px; }
+    label { font-size: 0.85rem; font-weight: 600; color: #46544e; }
+    input, select {
+      width: 100%;
+      padding: 14px 15px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 500;
+      background: #ffffff;
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    button {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    button:active { opacity: 0.9; }
+    button.secondary { background: var(--pill-bg); color: var(--text); font-weight: 600; }
+    button.small { width: auto; padding: 8px 14px; font-size: 0.82rem; border-radius: 10px; }
+    .balance { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.5px; color: var(--primary); }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .grid-4 button { padding: 12px 4px; font-size: 0.8rem; border-radius: 12px; }
+    .progress-bar { height: 9px; background: #e6ece9; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+
+    /* Sélecteur Opérateur & Montants rapides */
+    .operator-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: #ffffff;
+    }
+    .operator-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #1dc8f2;
+      flex-shrink: 0;
+    }
+    .operator-box select {
+      border: none;
+      padding: 4px 0;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .quick-amounts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .chip-amount {
+      padding: 10px 6px;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      background: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .chip-amount.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .summary-pill {
+      background: var(--pill-bg);
+      border-radius: 12px;
+      padding: 13px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: #46544e;
+    }
+    .tx-item {
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+    .tx-item:last-child { border-bottom: none; padding-bottom: 0; }
+    video, canvas { width: 100%; border-radius: 14px; background: #000; }
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px;
+      background: var(--pill-bg);
+      border-radius: 16px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      z-index: 99;
+      display: none;
+      max-width: 90%;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+    }
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 4px;
+      z-index: 20;
+    }
+    nav button {
+      background: none;
+      color: var(--muted);
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      width: auto;
+    }
+    nav button.active { color: var(--primary); font-weight: 800; }
+    .hidden { display: none !important; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      background: #e6f4ee;
+      color: var(--primary);
+      font-weight: 700;
+    }
+  </style>
 </head>
 <body>
-<header id="top" class="bar" hidden><button onclick="back()" aria-label="Retour">‹</button><b id="title"></b><button id="topAct" class="add-btn" hidden></button></header>
-
-<!-- Connexion / inscription -->
-<section id="v-auth" class="scr" hidden>
-  <div class="hd"><div class="logo">Wôyô<span>Pay</span></div><p>Envoyez et recevez de l’argent partout en Afrique.</p></div>
-  <div class="au">
-    <div class="card" id="loginBox">
-      <label for="lp">Numéro de téléphone</label>
-      <input id="lp" type="tel" inputmode="numeric" placeholder="0700000000" autocomplete="tel">
-      <label for="lpin">Code PIN à 4 chiffres</label>
-      <input id="lpin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password">
-      <button class="b" onclick="login()">Se connecter</button>
-      <button class="l" onclick="swap(true)">Créer un compte</button>
+  <header>
+    <div>
+      <strong style="font-size:1.1rem;">WôyôPay</strong>
+      <div id="headerUser" style="font-size:0.8rem; opacity:0.85; margin-top:2px;">Portefeuille Client</div>
     </div>
-    <div class="card" id="regBox" hidden>
-      <label for="rn">Nom complet</label><input id="rn" autocomplete="name">
-      <label for="rp">Numéro de téléphone</label><input id="rp" type="tel" inputmode="numeric" placeholder="0700000000">
-      <div id="reg2" hidden>
-        <div id="rotpb"><label for="ro">Code reçu par SMS</label><input id="ro" inputmode="numeric" maxlength="6"></div>
-        <label for="rpin">Choisissez un PIN à 4 chiffres</label><input id="rpin" type="password" inputmode="numeric" maxlength="4">
+    <button id="btnLogout" class="small secondary hidden" onclick="logout()">Déconnexion</button>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <div class="container">
+    <!-- AUTH : CONNEXION / INSCRIPTION -->
+    <div id="authView" class="card">
+      <div style="display:flex; gap:10px;">
+        <button id="tabLogin" class="small" onclick="switchAuthTab('login')">Connexion</button>
+        <button id="tabRegister" class="small secondary" onclick="switchAuthTab('register')">Inscription</button>
       </div>
-      <button class="b" id="rb" onclick="reg()">Créer mon compte</button>
-      <button class="l" onclick="swap(false)">J’ai déjà un compte</button>
-    </div>
-  </div>
-</section>
 
-<!-- Verrouillage -->
-<section id="v-lock" class="scr" hidden>
-  <div id="lgo"></div>
-  <h2>Bon retour</h2>
-  <p class="mut" id="lnum"></p>
-  <p>Votre code secret est requis pour déverrouiller</p>
-  <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
-  <div class="kp" id="kp"></div>
-  <button class="switch-acc" onclick="switchAccount()"><span id="iswitch"></span>Changer de compte</button>
-</section>
+      <div id="loginForm" style="display:flex; flex-direction:column; gap:14px;">
+        <h3>Connexion WôyôPay</h3>
+        <div class="field-group">
+          <label>Numéro de téléphone</label>
+          <input id="loginPhone" type="tel" placeholder="0173110743" />
+        </div>
+        <div class="field-group">
+          <label>Code PIN</label>
+          <input id="loginPin" type="password" maxlength="6" placeholder="••••" />
+        </div>
+        <button onclick="doLogin()">Se connecter</button>
+      </div>
 
-<!-- Accueil -->
-<section id="v-home" class="scr" hidden>
-  <div class="top">
-    <div class="tr">
-      <button class="circ" onclick="go('set','Réglages')" aria-label="Réglages" id="igear"></button>
-      <span class="chip" id="chip"></span>
-      <div class="tr-r">
-        <button class="circ" onclick="openNotifsSheet()" aria-label="Notifications" id="ibell"></button>
+      <div id="registerForm" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+        <h3>Créer un compte WôyôPay</h3>
+        <div class="field-group">
+          <label>Nom et prénoms (identiques à votre pièce)</label>
+          <input id="regName" type="text" placeholder="Ex. Kouassi Jean" />
+        </div>
+        <div class="field-group">
+          <label>Numéro de téléphone</label>
+          <input id="regPhone" type="tel" placeholder="0173110743" />
+        </div>
+        <div class="field-group">
+          <label>Pays</label>
+          <select id="regCountry">
+            <option value="CI">Côte d'Ivoire (CI)</option>
+            <option value="BF">Burkina Faso (BF)</option>
+            <option value="SN">Sénégal (SN)</option>
+            <option value="BJ">Bénin (BJ)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Code PIN</label>
+          <input id="regPin" type="password" maxlength="6" placeholder="4 à 6 chiffres" />
+        </div>
+        <button class="secondary" onclick="requestCameraPermission(true)">Autoriser la caméra (QR & Pièce d'identité)</button>
+        <video id="regVideo" autoplay playsinline class="hidden"></video>
+        <button onclick="doRegister()">Finaliser l'inscription</button>
       </div>
     </div>
-    <div class="bal"><span id="bal">…</span><button onclick="toggle()" aria-label="Afficher ou masquer le solde" id="eye"></button></div>
-  </div>
-  <div class="qc"><div class="qp">
-    <div class="qbox" id="qrbox" onclick="openCard()">Chargement…</div>
-    <div class="pg"><i id="pg"></i></div>
-    <button class="sb" onclick="go('scan')"><span id="iscan"></span>Scanner · Ma carte</button>
-  </div></div>
-  <div class="tiles" id="tiles"></div>
-  <div class="ann-wrap" id="annWrap" hidden>
-    <div class="ann-rail" id="annRail"></div>
-    <div class="ann-dots" id="annDots"></div>
-  </div>
-  <div class="hist">
-    <div class="hist-hd"><h3>Historique</h3><button onclick="go('txs','Transactions')">Tout voir ›</button></div>
-    <div id="hl"></div>
-  </div>
-</section>
 
-<!-- Transactions (recherche + filtres) -->
-<section id="v-txs" class="scr v" hidden>
-  <input id="txq" type="search" placeholder="Rechercher par nom, numéro ou montant" oninput="renderTxs()" autocomplete="off">
-  <div class="chp" id="txf" style="margin:12px 0"></div>
-  <div class="card" style="padding:4px 14px" id="txl"></div>
-</section>
+    <!-- ACCUEIL -->
+    <div id="homeView" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.86rem; color:var(--muted); font-weight:600;">Solde disponible</span>
+          <span id="kycBadge" class="badge">NON VÉRIFIÉ</span>
+        </div>
+        <div id="balanceDisplay" class="balance">0 FCFA</div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div style="font-size:0.82rem; color:var(--muted);">
+            Plafond mensuel : <strong id="plafondText" style="color:var(--text);">0 / 500 000 FCFA</strong>
+          </div>
+          <div class="progress-bar"><div id="plafondBar" class="progress-fill"></div></div>
+        </div>
 
-<!-- Coffres -->
-<section id="v-vaults" class="scr v" hidden>
-  <div class="v-tot">
-    <span>Solde total des coffres</span>
-    <div class="v-bal"><span id="vtot">0 F</span><button onclick="toggleV()" aria-label="Afficher ou masquer le solde des coffres" id="veye"></button></div>
-  </div>
-  <div class="prot">
-    <div class="prot-l"><span id="ishield" style="font-size:22px;color:var(--ink);display:grid"></span><span>Protéger vos Coffres</span></div>
-    <button class="sw" id="vsw" onclick="toggleVaultLock()" aria-label="Protéger vos Coffres"></button>
-  </div>
-  <div id="vlist"></div>
-</section>
-
-<!-- Détail d'un coffre -->
-<section id="v-vault" class="scr v" hidden>
-  <div class="v-hero" id="vhero"></div>
-  <div class="two">
-    <button class="b" style="margin-top:0" onclick="vaultMove('in')">+ Déposer</button>
-    <button class="b sec-b" style="margin-top:0" onclick="vaultMove('out')">− Retirer</button>
-  </div>
-  <div class="sec">Opérations du coffre</div>
-  <div class="card" style="padding:4px 14px" id="vhl"></div>
-  <button class="l" id="vdel" style="color:var(--out)" onclick="delVault()">Supprimer ce coffre</button>
-</section>
-
-<!-- Transfert : choix du destinataire -->
-<section id="v-send" class="scr v" hidden>
-  <input id="sq" type="text" inputmode="text" enterkeyhint="search" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="À : numéro ou nom" oninput="sendSoon()">
-  <div id="sl" style="margin-top:12px"></div>
-</section>
-
-<!-- Transfert : montant -->
-<section id="v-amt" class="scr v" hidden><div class="card">
-  <div class="who"><span class="av" id="ata"></span><div><b id="atn"></b><div class="mut" id="atp"></div></div></div>
-  <label for="sa">Montant en FCFA</label>
-  <input id="sa" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" oninput="dig(this);pv('sa','sf',0.0095)">
-  <div class="pv" id="sf">Frais : 0,95 %</div>
-  <button class="b" onclick="send()">Envoyer</button>
-</div></section>
-
-<!-- Vers mobile money -->
-<section id="v-mm" class="scr v" hidden><div class="card">
-  <label>Réseau du bénéficiaire</label>
-  <button class="pick" onclick="pickOp()"><span id="mol"></span><b id="mon"></b><span id="ich"></span></button>
-  <label for="mn">Nom du bénéficiaire</label><input id="mn" autocomplete="off">
-  <label for="mp">Numéro du bénéficiaire</label><input id="mp" type="tel" inputmode="numeric" placeholder="0700000000">
-  <label for="ma">Montant reçu par le bénéficiaire (FCFA)</label>
-  <input id="ma" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" oninput="dig(this);pv('ma','mf',0.03)">
-  <div class="pv" id="mf">Frais : 3 %</div>
-  <button class="b" onclick="mm()">Envoyer</button>
-</div></section>
-
-<!-- Recharger mon compte WôyôPay par mobile money -->
-<section id="v-topup" class="scr v" hidden><div class="card">
-  <p class="mut" style="margin-bottom:4px">Alimentez votre solde WôyôPay depuis votre Mobile Money (1,5 % Jèko + 0,5 % marge WôyôPay).</p>
-  <label>Opérateur Mobile Money</label>
-  <button class="pick" onclick="pickOp()"><span id="tol"></span><b id="ton"></b><span id="tich"></span></button>
-  <label for="tp">Numéro Mobile Money à débiter</label>
-  <input id="tp" type="tel" inputmode="numeric" placeholder="0700000000">
-  <label for="ta">Montant à créditer sur WôyôPay (FCFA)</label>
-  <input id="ta" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" oninput="dig(this);updateTopupPv()">
-  <div class="chp" style="margin-top:10px">
-    <button type="button" onclick="$('ta').value='1000';updateTopupPv()">1 000 F</button>
-    <button type="button" onclick="$('ta').value='5000';updateTopupPv()">5 000 F</button>
-    <button type="button" onclick="$('ta').value='10000';updateTopupPv()">10 000 F</button>
-    <button type="button" onclick="$('ta').value='25000';updateTopupPv()">25 000 F</button>
-    <button type="button" onclick="$('ta').value='50000';updateTopupPv()">50 000 F</button>
-  </div>
-  <div class="pv" id="tf">Frais : 2,0 % (1,5 % Jèko + 0,5 % marge WôyôPay)</div>
-  <button class="b" onclick="topup()">Recharger mon compte</button>
-</div></section>
-
-<!-- Scanner / Ma carte -->
-<section id="v-scan" class="scr full" hidden>
-  <button class="x" onclick="go('home')" aria-label="Fermer" id="ix"></button>
-  <div class="sc" id="sc-s">
-    <video id="vid" playsinline muted></video>
-    <div class="hint" id="sst">Scanner un code QR pour payer ou envoyer</div>
-  </div>
-  <div class="sc" id="sc-c" hidden>
-    <div class="mc">
-      <div class="h"><span id="mlg"></span>WôyôPay</div>
-      <div class="qw" id="cqr">Chargement…</div>
-      <div class="nm" id="cnm"></div>
-      <div class="pg"><i id="cpg"></i></div>
-    </div>
-  </div>
-  <div class="seg"><button id="t-s" onclick="scanTab('s')">Scanner un code</button><button id="t-c" onclick="scanTab('c')">Ma carte</button></div>
-</section>
-
-<!-- Paiements -->
-<section id="v-pays" class="scr v" hidden>
-  <button class="ct card" style="padding:14px" onclick="S.qrOnly=1;go('scan')"><span class="ac" id="ipsc"></span><span><b>Payer un commerçant</b><small>Scanner son QR code</small></span></button>
-  <input id="pq" placeholder="Chercher par nom" oninput="paysList()" autocomplete="off">
-  <div id="pl"></div>
-</section>
-
-<!-- Payer un commerçant -->
-<section id="v-pay" class="scr v" hidden><div class="card">
-  <p id="payto" style="font-weight:700"></p>
-  <label for="pa">Montant en FCFA</label><input id="pa" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" oninput="dig(this);updatePayPv()">
-  <div class="pv" id="pf">Commission marchand : entre 0,20 % et 0,35 %</div>
-  <button class="b" onclick="pay()">Payer</button>
-</div></section>
-
-<!-- Réglages -->
-<section id="v-set" class="scr v" hidden>
-  <div class="sec">Compte</div>
-  <div class="set" id="s1"></div>
-  <div class="sec">Partager</div>
-  <div class="set" id="s2"></div>
-  <div class="sec">Support</div>
-  <div class="set" id="s3"></div>
-  <div class="sec">Sécurité</div>
-  <div class="set" id="s4"></div>
-  <div class="set" style="margin-top:18px" id="s5"></div>
-  <p class="mut" style="text-align:center;margin-top:18px">WôyôPay · version 0.8</p>
-</section>
-
-<!-- Plafonds -->
-<section id="v-lim" class="scr v" hidden>
-  <div class="sec" style="margin-top:4px">Plafonds actuels</div>
-  <div class="card" style="padding:6px 16px">
-    <div class="kv"><span>Solde maximum de votre compte</span><b id="l1">…</b></div>
-    <div class="kv"><span>Cumul mensuel maximum</span><b id="l2">…</b></div>
-    <div class="kv"><span id="l3t">Cumul restant autorisé</span><b id="l3">…</b></div>
-  </div>
-  <p class="mut" id="l4" style="padding:0 6px"></p>
-  <button class="b" id="l5" onclick="go('kyc','Déplafonner mon compte')">Déplafonner mon compte</button>
-</section>
-
-<!-- Déplafonnement -->
-<section id="v-kyc" class="scr v" hidden>
-  <div class="card" id="kst" hidden></div>
-  <div id="kform">
-    <div class="card"><label style="margin-top:0">Type de pièce</label><div id="kdt"></div>
-      <p class="mut" style="margin-top:12px">Photo nette, sans reflet, avec les quatre coins visibles. Votre demande sera vérifiée par un agent WôyôPay.</p></div>
-    <div class="two">
-      <label class="up" for="kfile-f"><span id="kp-f"></span></label>
-      <label class="up" for="kfile-b"><span id="kp-b"></span></label>
-    </div>
-    <input id="kfile-f" type="file" accept="image/*" hidden onchange="pickImg('f',this)">
-    <input id="kfile-b" type="file" accept="image/*" hidden onchange="pickImg('b',this)">
-    <button class="b" onclick="kycSend()">Envoyer ma demande</button>
-  </div>
-</section>
-
-<section id="v-pin" class="scr v" hidden><div class="card">
-  <label for="op">Ancien code secret</label><input id="op" type="password" inputmode="numeric" maxlength="4">
-  <label for="np">Nouveau code secret (4 chiffres)</label><input id="np" type="password" inputmode="numeric" maxlength="4">
-  <label for="np2">Confirmez le nouveau code</label><input id="np2" type="password" inputmode="numeric" maxlength="4">
-  <button class="b" onclick="chPin()">Modifier</button>
-</div></section>
-
-<div id="toast" hidden></div>
-<div id="ov" hidden onclick="if(event.target===this){shut();S.cancel&&S.cancel()}"><div id="sh"></div></div>
-
-<script>
-const API = "https://script.google.com/macros/s/AKfycbyW1HFXK7C_vLhvdNRbroR4-2MUxiAI9vPafCAvJzZ5GgO3PumWbmBMKIGbbqkXx4Y/exec";
-
-/* Grille de frais WôyôPay */
-const FEES = {
-  jekoCollect: 0.015,     // 1,5 % pris par Jèko à l'encaissement
-  woyoTopupMargin: 0.005, // 0,5 % de marge WôyôPay ajoutée
-  topupTotal: 0.02,       // 2,0 % total facturé sur la recharge
-  merchantMin: 0.002,     // 0,20 % minimum commission marchand
-  merchantMax: 0.0035     // 0,35 % maximum commission marchand
-};
-function merchantFeeRate(amount) {
-  const a = Math.max(0, Number(amount) || 0);
-  if (a <= 10000) return FEES.merchantMin;
-  if (a >= 250000) return FEES.merchantMax;
-  const ratio = (a - 10000) / (250000 - 10000);
-  return FEES.merchantMin + ratio * (FEES.merchantMax - FEES.merchantMin);
-}
-function calcMerchantFee(amount) {
-  const a = Math.max(0, Math.round(Number(amount) || 0));
-  if (!a) return { rate: FEES.merchantMin, fee: 0 };
-  const rate = merchantFeeRate(a);
-  return { rate, fee: Math.round(a * rate) };
-}
-
-const OPS = { wave: ["Wave", "#1dc8ff", "W"], orange: ["Orange Money", "#ff7900", "O"], mtn: ["MTN Money", "#ffcc00", "M"], moov: ["Moov Money", "#0a6ebd", "M"], woyopay: ["WôyôPay", "#10261e", "W"] };
-const logo = (k, s) => `<span class="lg" style="width:${s}px;height:${s}px;background:${OPS[k][1]};font-size:${s * .45}px;${k === "woyopay" ? "color:#f5b700" : ""}">${OPS[k][2]}<img src="logos/${k}.png" alt="" onerror="this.remove()"></span>`;
-
-const IC = {
-  transfer: "M7 17L17 7M9 7h8v8",
-  bag: "M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0", user: "M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z",
-  topup: "M12 22a10 10 0 100-20 10 10 0 000 20zM12 8v8M8 12h8",
-  phone: "M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z",
-  globe: "M12 22a10 10 0 100-20 10 10 0 000 20zM2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20",
-  sliders: "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6", eye: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12zM12 15a3 3 0 100-6 3 3 0 000 6z",
-  eyeoff: "M17.9 17.9A10.1 10.1 0 0112 20C5 20 1 12 1 12a18.5 18.5 0 015.1-5.9M9.9 4.2A9.1 9.1 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.2 3.2M1 1l22 22",
-  scan: "M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10", x: "M18 6L6 18M6 6l12 12", chev: "M9 18l6-6-6-6",
-  lock: "M5 11h14v10H5zM8 11V7a4 4 0 018 0v4", share: "M4 12v8h16v-8M16 6l-4-4-4 4M12 2v13", out: "M9 21H5V3h4M16 17l5-5-5-5M21 12H9", chart: "M18 20V10M12 20V4M6 20v-6",
-  pin: "M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0zM12 13a3 3 0 100-6 3 3 0 000 6z", up: "M12 19V5M5 12l7-7 7 7", back: "M19 12H5M12 19l-7-7 7-7",
-  fp: "M12 11v4a8 8 0 01-1.5 4.5M7.5 7.5A6 6 0 0118 10v3M6 11v2a10 10 0 002 6M9 10a3 3 0 016 0v5a14 14 0 01-1 3M3 11a9 9 0 0114-7.5",
-  ok: "M20 6L9 17l-5-5", err: "M12 8v5M12 17h.01", info: "M12 8h.01M11 12h1v5h1", edit: "M3 21l3-1 12-12-2-2L4 18zM14 6l2 2",
-  user2: "M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM19 8v6M22 11h-6",
-  vault: "M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2zM7 20v2M17 20v2M9 12a2 2 0 104 0 2 2 0 10-4 0M16 9h2M16 12h2M16 15h2",
-  shield: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4",
-  dl: "M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3",
-  plus: "M12 5v14M5 12h14",
-  home: "M3 10l9-7 9 7v10a2 2 0 01-2 2H5a2 2 0 01-2-2zM9 22V12h6v10",
-  sack: "M9 3h6l-1.5 3h-3zM6 14c0-4 2.5-7 6-7s6 3 6 7a5 5 0 01-5 5h-2a5 5 0 01-5-5zM12 11v6M10 13h4",
-  gift: "M20 12v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 110-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 100-5C13 2 12 7 12 7z",
-  bell: "M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0",
-  swacc: "M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16",
-  mega: "M3 11l18-5v12L3 13v-2zM11.6 16.8a3 3 0 11-5.8-1.6"
-};
-const ic = k => `<svg class="i" viewBox="0 0 24 24"><path d="${IC[k]}"/></svg>`;
-
-const S = {
-  token: localStorage.getItem("wp_t") || sessionStorage.getItem("wp_t") || "",
-  phone: localStorage.getItem("wp_p") || "",
-  userName: localStorage.getItem("wp_un") || "",
-  bal: 0, lim: 0,
-  hide: localStorage.getItem("wp_h") === "1",
-  hideV: localStorage.getItem("wp_hv") === "1",
-  idem: {}, op: "wave", cur: "",
-  txs: [], txCat: "all",
-  vaults: [], curVault: "",
-  anns: [], pollTimer: null
-};
-const $ = id => document.getElementById(id);
-const fmt = n => Number(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ") + " FCFA";
-const F = n => Number(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ");
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "i" + Date.now() + Math.random().toString(36).slice(2));
-const norm = v => { let s = String(v || "").replace(/\D/g, ""); if (s.length === 13 && s.startsWith("225")) s = s.slice(3); return s.length === 10 ? s : ""; };
-const fp = p => p ? p.replace(/(\d{2})(?=\d)/g, "$1 ") : "";
-const idem = (k, v) => { const key = k + JSON.stringify(v); return S.idem[key] || (S.idem[key] = uuid()); };
-const done = (k, v) => delete S.idem[k + JSON.stringify(v)];
-const jget = (k, def) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : (def || []); } catch (e) { return def || []; } };
-const jset = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-
-/* ---------- Bande défilante d'informations WôyôPay (Google Sheet / Tableau de bord) ---------- */
-const ANN_THEMES = {
-  rose: { bg: "#fce7f3", fg: "#9d174d", icon: "vault" },
-  violet: { bg: "#ede9fe", fg: "#5b21b6", icon: "chart" },
-  vert: { bg: "#dcfce7", fg: "#166534", icon: "shield" },
-  or: { bg: "#fef3c7", fg: "#92400e", icon: "mega" }
-};
-const DEFAULT_ANNS = [
-  { id: "def_1", title: "Coffre business & épargne", message: "Gardez de l'argent de côté pour vos projets, factures ou dépenses prévues avec vos coffres WôyôPay.", badge: "WôyôPay", color: "rose", target: "vaults" },
-  { id: "def_2", title: "Reçus & suivi des mouvements", message: "Appuyez sur n'importe quelle opération de l'historique pour consulter ses détails et télécharger votre reçu.", badge: "Service", color: "violet", target: "txs" },
-  { id: "def_3", title: "Déplafonnez votre compte", message: "Vérifiez votre pièce d'identité dans Réglages pour augmenter vos limites de détention et de cumul.", badge: "Sécurité", color: "vert", target: "kyc" }
-];
-const annClosedKey = () => "wp_ann_closed_" + (S.phone || "guest");
-
-function renderAnns(list) {
-  const closed = new Set(jget(annClosedKey()));
-  const items = (list || []).filter(a => !closed.has(String(a.id || a.title)));
-  S.anns = items;
-  const wrap = $("annWrap"), rail = $("annRail"), dots = $("annDots");
-  clearInterval(S.annTm);
-  if (!items.length) { wrap.hidden = true; return; }
-  wrap.hidden = false;
-
-  rail.innerHTML = items.map((a, idx) => {
-    const th = ANN_THEMES[String(a.color || "").toLowerCase()] || ANN_THEMES.or;
-    const icoKey = a.icon && IC[a.icon] ? a.icon : th.icon;
-    return `<div class="ann-card" style="background:${th.bg}" onclick="openAnn(${idx})">
-      <button type="button" class="ann-close" aria-label="Masquer cette annonce" onclick="event.stopPropagation();dismissAnn('${esc(String(a.id || a.title))}')">×</button>
-      <div class="ann-txt">
-        <span class="ann-badge">${esc(a.badge || "WôyôPay")}</span>
-        <h4>${esc(a.title)}</h4>
-        <p>${esc(a.message || "")}</p>
+        <div class="grid-4">
+          <button onclick="openSection('recharge')">Recharger</button>
+          <button onclick="openSection('transfer')">Transférer</button>
+          <button onclick="openSection('qr')">Mon QR 60s</button>
+          <button onclick="openSection('bills')">Factures</button>
+        </div>
       </div>
-      <span class="ann-ico" style="color:${th.fg}">${ic(icoKey)}</span>
-    </div>`;
-  }).join("");
 
-  dots.innerHTML = items.length > 1
-    ? items.map((_, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("")
-    : "";
+      <!-- RECHARGER MON COMPTE WÔYÔPAY -->
+      <div id="sec-recharge" class="card hidden">
+        <h3>Recharger mon compte WôyôPay</h3>
+        <p class="subtitle">Alimentez votre solde WôyôPay depuis votre compte Mobile Money.</p>
 
-  let curIdx = 0;
-  const syncDot = () => {
-    const cardW = rail.firstElementChild ? rail.firstElementChild.offsetWidth + 12 : 1;
-    curIdx = Math.min(items.length - 1, Math.max(0, Math.round(rail.scrollLeft / cardW)));
-    [...dots.children].forEach((d, i) => d.classList.toggle("on", i === curIdx));
-  };
-  rail.onscroll = syncDot;
+        <div class="field-group">
+          <label>Opérateur Mobile Money</label>
+          <div class="operator-box">
+            <img
+              id="opLogo"
+              class="operator-logo"
+              src="https://lh3.googleusercontent.com/d/1ua3M26xYVe5Lb4lkCPnWZ9oevkyxsBaf"
+              onerror="this.src='https://drive.google.com/uc?export=view&id=1ua3M26xYVe5Lb4lkCPnWZ9oevkyxsBaf'"
+              alt="Wave"
+            />
+            <select id="recOperator" onchange="onOperatorChange()">
+              <option value="wave">Wave</option>
+              <option value="orange">Orange Money</option>
+              <option value="mtn">MTN MoMo</option>
+              <option value="moov">Moov Africa</option>
+            </select>
+          </div>
+        </div>
 
-  if (items.length > 1) {
-    S.annTm = setInterval(() => {
-      if (S.cur !== "home") return;
-      curIdx = (curIdx + 1) % items.length;
-      const cardW = rail.firstElementChild ? rail.firstElementChild.offsetWidth + 12 : 0;
-      rail.scrollTo({ left: curIdx * cardW, behavior: "smooth" });
-      syncDot();
-    }, 4500);
-  }
-}
-function dismissAnn(id) {
-  const closed = new Set(jget(annClosedKey()));
-  closed.add(String(id));
-  jset(annClosedKey(), [...closed]);
-  renderAnns(S.anns);
-}
-function openAnn(idx) {
-  const a = S.anns[idx];
-  if (!a) return;
-  const mapTarget = { vaults: ["vaults", "Coffres"], txs: ["txs", "Transactions"], kyc: ["kyc", "Déplafonner mon compte"], send: ["send", "Transfert d’argent"], mm: ["mm", "Mobile money"], topup: ["topup", "Recharger mon compte WôyôPay"] };
-  const actBtn = a.target && mapTarget[a.target]
-    ? `<button class="b" onclick="shut();go('${mapTarget[a.target][0]}','${mapTarget[a.target][1]}')">Découvrir</button>`
-    : "";
-  sheet(`<h3>${esc(a.title)}</h3><p class="mut" style="margin-top:6px;font-size:15px;line-height:1.5;color:var(--ink)">${esc(a.message || "")}</p>${actBtn}<button class="l" onclick="shut()">Fermer</button>`);
-}
-async function loadAnnouncements() {
-  const cached = jget("wp_ann_cache", null);
-  renderAnns(Array.isArray(cached) && cached.length ? cached : DEFAULT_ANNS);
-  try {
-    const r = await api({ action: "announcements" });
-    if (Array.isArray(r.items) && r.items.length) {
-      jset("wp_ann_cache", r.items);
-      renderAnns(r.items);
+        <div class="field-group">
+          <label>Numéro Mobile Money à débiter</label>
+          <input id="recSourcePhone" type="tel" placeholder="0173110743" />
+        </div>
+
+        <div class="field-group">
+          <label>Montant à créditer sur WôyôPay (FCFA)</label>
+          <input id="recAmount" type="number" min="100" placeholder="0" oninput="updateRechargeSummary()" />
+        </div>
+
+        <div class="quick-amounts">
+          <button type="button" class="chip-amount" onclick="selectQuickAmount(1000, this)">1 000 F</button>
+          <button type="button" class="chip-amount" onclick="selectQuickAmount(5000, this)">5 000 F</button>
+          <button type="button" class="chip-amount" onclick="selectQuickAmount(10000, this)">10 000 F</button>
+          <button type="button" class="chip-amount" onclick="selectQuickAmount(25000, this)">25 000 F</button>
+          <button type="button" class="chip-amount" onclick="selectQuickAmount(50000, this)">50 000 F</button>
+          <button type="button" class="chip-amount" onclick="selectQuickAmount(100000, this)">100 000 F</button>
+        </div>
+
+        <div id="ussdHint" class="hidden" style="padding:12px 14px; background:#fff7ed; border-radius:12px; font-size:0.86rem; line-height:1.45;">
+          Composez <strong id="ussdCodeText">*144*4*4#</strong> sur votre téléphone pour obtenir votre code OTP, puis saisissez-le ci-dessous :
+          <div class="field-group" style="margin-top:8px;">
+            <input id="recOtp" type="text" placeholder="Code OTP (ex. 123456)" />
+          </div>
+        </div>
+
+        <div class="summary-pill">
+          <span>Frais de rechargement</span>
+          <strong id="rechargeFeeText">0 FCFA</strong>
+        </div>
+
+        <button onclick="doRecharge()">Recharger mon compte</button>
+      </div>
+
+      <!-- TRANSFERT & SCAN QR -->
+      <div id="sec-transfer" class="card hidden">
+        <h3>Envoyer de l'argent</h3>
+        <div class="field-group">
+          <label>Destination</label>
+          <select id="trChannel">
+            <option value="WOYOPAY">Compte WôyôPay (0,95%)</option>
+            <option value="MOBILE_MONEY">Wave / Orange / MTN / Moov (1,00%)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Numéro destinataire</label>
+          <input id="trDest" type="tel" placeholder="0100000000" />
+        </div>
+        <div class="field-group">
+          <label>Montant (FCFA)</label>
+          <input id="trAmount" type="number" min="100" placeholder="2000" />
+        </div>
+        <button class="secondary" onclick="startQrScanner()">Scanner un QR code</button>
+        <video id="scanVideo" autoplay playsinline class="hidden"></video>
+        <input id="trQrToken" type="hidden" />
+        <button onclick="doTransfer()">Envoyer maintenant</button>
+      </div>
+
+      <!-- QR CODE DYNAMIQUE 60s -->
+      <div id="sec-qr" class="card hidden">
+        <h3>Mon QR Code (renouvelé toutes les 60s)</h3>
+        <div class="qr-box">
+          <div id="qrcodeContainer"></div>
+          <div id="qrTimer" style="margin-top:12px; font-weight:700; color:var(--primary);">Expire dans 60s</div>
+        </div>
+        <button onclick="refreshQr60s()">Régénérer maintenant</button>
+      </div>
+
+      <!-- FACTURES & SERVICES -->
+      <div id="sec-bills" class="card hidden">
+        <h3>Crédit, Data, CIE, Canal+ & TiviOne</h3>
+        <div class="field-group">
+          <label>Service</label>
+          <select id="billService">
+            <option value="CREDIT">Crédit d'appel</option>
+            <option value="DATA">Pass Internet / Data</option>
+            <option value="CIE">Facture / Compteur CIE</option>
+            <option value="CANAL">Abonnement Canal+</option>
+            <option value="TIVIONE">Abonnement TiviOne (IPTV)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Numéro / Compteur / Identifiant</label>
+          <input id="billRef" type="text" placeholder="Ex. compteur CIE ou ID TiviOne" />
+        </div>
+        <div class="field-group">
+          <label>Montant (FCFA)</label>
+          <input id="billAmount" type="number" min="100" placeholder="1000" />
+        </div>
+        <button onclick="doPayBill()">Payer le service</button>
+      </div>
+
+      <!-- HISTORIQUE -->
+      <div class="card">
+        <h3>Historique des transactions</h3>
+        <div id="txList"><span style="color:var(--muted); font-size:0.88rem;">Aucune transaction pour le moment.</span></div>
+      </div>
+    </div>
+
+    <!-- PROFIL & KYC -->
+    <div id="profileView" class="hidden">
+      <div class="card">
+        <h3>Mon Profil & Déplafonnement</h3>
+        <p id="profileInfo" style="font-size:0.9rem; line-height:1.6; margin:0;"></p>
+        <hr style="border:none; border-top:1px solid var(--border); margin:4px 0;" />
+        <h3>Vérification d'identité (KYC)</h3>
+        <p class="subtitle">
+          Déposez votre pièce d'identité pour passer de 500 000 FCFA/mois jusqu'à 10 000 000 FCFA+ (ou 50 000 000 FCFA+ pour les marchands).
+        </p>
+        <div class="field-group">
+          <label>Nom complet figurant sur la pièce</label>
+          <input id="kycName" type="text" placeholder="Identique à l'inscription" />
+        </div>
+        <button class="secondary" onclick="captureIdPhoto()">Prendre photo de la pièce (Caméra)</button>
+        <video id="kycVideo" autoplay playsinline class="hidden"></video>
+        <canvas id="kycCanvas" class="hidden"></canvas>
+        <button onclick="doSubmitKyc()">Soumettre pour vérification</button>
+      </div>
+    </div>
+  </div>
+
+  <nav id="bottomNav" class="hidden">
+    <button id="navHome" class="active" onclick="showTab('home')">Accueil</button>
+    <button id="navProfile" onclick="showTab('profile')">Profil & KYC</button>
+  </nav>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwiKMLyizZ8MivhCSxFJ-5HGwr8OWQ-cRY5bD3U9U9Zm8HWlIEXvMXMuJ7BuRfHSjzT/exec';
+    const WAVE_LOGO_PRIMARY = 'https://lh3.googleusercontent.com/d/1ua3M26xYVe5Lb4lkCPnWZ9oevkyxsBaf';
+    const WAVE_LOGO_FALLBACK = 'https://drive.google.com/uc?export=view&id=1ua3M26xYVe5Lb4lkCPnWZ9oevkyxsBaf';
+
+    let session = { telephone: '', pin: '', user: null };
+    let qrInterval = null;
+    let countdownInterval = null;
+    let capturedIdBase64 = '';
+
+    const operatorsOtpMap = {
+      wave: { required: false, ussd: '' },
+      orange: { required: true, ussd: '*144*4*4#' },
+      mtn: { required: false, ussd: '' },
+      moov: { required: false, ussd: '' }
+    };
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.style.display = 'none', 3500);
     }
-  } catch (e) {}
-}
 
-/* ---------- Notifications professionnelles & Centre de notifications ---------- */
-const nKey = () => "wp_notifs_" + (S.phone || "guest");
-function pushNotif(title, msg, kind, tag, silent) {
-  kind = kind || "info";
-  tag = tag || "Mouvement";
-  const item = { id: "N-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), title, msg, kind, tag, ts: new Date().toISOString() };
-  if (S.phone) {
-    const list = jget(nKey());
-    list.unshift(item);
-    jset(nKey(), list.slice(0, 60));
-  }
-  paintBell();
-  if (!silent) {
-    const e = $("toast");
-    e.className = kind;
-    e.innerHTML = `<i>${ic(kind === "ok" ? "ok" : kind === "err" ? "x" : "bell")}</i><div class="t-body"><div class="t-top"><span class="t-title">${esc(title)}</span><span class="t-tag">${esc(tag)}</span></div><div class="t-msg">${esc(msg)}</div></div>`;
-    e.hidden = false;
-    clearTimeout(S.tt);
-    S.tt = setTimeout(() => e.hidden = true, 4600);
-  }
-}
-function toast(m, t) {
-  const kind = t || "info";
-  const title = kind === "ok" ? "Opération confirmée" : (kind === "err" ? "Alerte WôyôPay" : "Information");
-  pushNotif(title, m, kind, kind === "ok" ? "Succès" : (kind === "err" ? "Erreur" : "Info"));
-}
-function paintBell() {
-  const b = $("ibell");
-  if (!b) return;
-  const unread = localStorage.getItem("wp_nread_" + S.phone) === "1" ? 0 : jget(nKey()).length;
-  b.innerHTML = ic("bell") + (unread > 0 ? '<span class="badge-dot"></span>' : "");
-}
-function openNotifsSheet() {
-  localStorage.setItem("wp_nread_" + S.phone, "1");
-  paintBell();
-  const list = jget(nKey());
-  const html = list.length
-    ? list.map(n => {
-      const bg = n.kind === "ok" ? "var(--in)" : (n.kind === "err" ? "var(--out)" : "var(--ink2)");
-      const dt = new Date(n.ts).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-      return `<div class="notif-item"><span class="notif-ic" style="background:${bg}">${ic(n.kind === "ok" ? "ok" : (n.kind === "err" ? "x" : "bell"))}</span><div style="flex:1"><b>${esc(n.title)}</b><p class="mut" style="margin-top:2px">${esc(n.msg)}</p><small class="mut" style="font-size:12px">${dt}</small></div></div>`;
-    }).join("")
-    : '<p class="mut" style="padding:14px 0;text-align:center">Aucune notification enregistrée pour ce compte.</p>';
-  sheet(`<h3>Notifications</h3><div style="max-height:55vh;overflow:auto">${html}</div><button class="l" onclick="clearNotifs()">Effacer les notifications</button><button class="b" style="margin-top:8px" onclick="shut()">Fermer</button>`);
-}
-function clearNotifs() {
-  jset(nKey(), []);
-  paintBell();
-  openNotifsSheet();
-}
-function checkIncomingMoves(items) {
-  if (!S.phone || !Array.isArray(items) || !items.length) return;
-  const seenKey = "wp_seen_tx_" + S.phone;
-  const seen = new Set(jget(seenKey));
-  const firstRun = seen.size === 0;
-  const me = "CLIENT_" + S.phone;
-  const incoming = [];
-
-  items.forEach(t => {
-    if (String(t.Status || "").toUpperCase() === "PENDING") return;
-    const id = String(t.Id || t.Ref || t.Ts);
-    if (!seen.has(id)) {
-      seen.add(id);
-      if (!firstRun && t.FromAcc !== me && t.dir !== "out") {
-        incoming.push(t);
+    async function apiCall(payload) {
+      if (!API_URL || API_URL.startsWith('VOTRE_URL')) {
+        throw new Error('Configurez API_URL avec l’URL de votre Google Apps Script.');
       }
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Erreur serveur');
+      return data;
     }
-  });
-  jset(seenKey, [...seen].slice(-200));
 
-  incoming.slice(0, 3).forEach(t => {
-    const inf = txInfo(t);
-    pushNotif(
-      "Fonds crédités sur votre compte",
-      "Vous avez reçu " + fmt(t.Amount) + (inf.peerName ? " de " + inf.peerName : "") + ". Votre solde WôyôPay a été mis à jour.",
-      "ok",
-      "Crédit reçu"
-    );
-  });
-}
-
-function sheet(h) { S.cancel = null; $("sh").innerHTML = h; $("ov").hidden = false; }
-function shut() { $("ov").hidden = true; }
-function ask(title, rows, ok) {
-  return new Promise(r => {
-    sheet(`<h3>${title}</h3>${rows.map(x => `<div class="kv"><span>${x[0]}</span><b>${x[1]}</b></div>`).join("")}<button class="b" id="ok">${ok || "Confirmer"}</button><button class="l" id="no">Annuler</button>`);
-    $("ok").onclick = () => { shut(); r(true); }; $("no").onclick = () => { shut(); r(false); }; S.cancel = () => r(false);
-  });
-}
-async function act(fn) { try { await fn(); } catch (e) { toast(e.message, "err"); } }
-async function api(p) {
-  if (S.token) p.token = S.token;
-  let r;
-  try { r = await (await fetch(API, { method: "POST", body: JSON.stringify(p) })).json(); }
-  catch (e) { throw new Error("Connexion impossible. Vérifiez votre réseau."); }
-  if (!r.ok) { if (/Session/.test(r.error || "")) { clearTok(); S.phone ? lockShow() : go("auth"); } throw new Error(r.error || "Erreur"); }
-  return r;
-}
-function saveTok(t) { S.token = t; clearTok(true); (localStorage.getItem("wp_b") ? localStorage : sessionStorage).setItem("wp_t", t); }
-function clearTok(keep) { if (!keep) S.token = ""; localStorage.removeItem("wp_t"); sessionStorage.removeItem("wp_t"); }
-
-/* QR code stylé */
-function drawQR(text, size) {
-  size = size || 216;
-  if (!window.QRCode) { const s = document.createElement("span"); s.textContent = "QR indisponible : vérifiez votre connexion."; return s; }
-  const INK = "#10261e", GOLD = "#f5b700", tmp = document.createElement("div");
-  const m = new QRCode(tmp, { text: text, width: 64, height: 64, correctLevel: QRCode.CorrectLevel.H })._oQRCode;
-  const n = m.getModuleCount(), cell = size / (n + 2), o = cell, dpr = window.devicePixelRatio || 1;
-  const cv = document.createElement("canvas"); cv.width = cv.height = size * dpr; cv.style.width = cv.style.height = size + "px";
-  const g = cv.getContext("2d"); g.scale(dpr, dpr);
-  const rr = (x, y, w, h, r, f) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); g.fillStyle = f; g.fill(); };
-  const fz = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7), mid = size / 2, hole = size * 0.16;
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-    if (fz(r, c) || !m.isDark(r, c)) continue;
-    const x = o + c * cell, y = o + r * cell;
-    if (Math.hypot(x + cell / 2 - mid, y + cell / 2 - mid) < hole) continue;
-    rr(x + cell * 0.04, y + cell * 0.04, cell * 0.92, cell * 0.92, cell * 0.34, INK);
-  }
-  [[0, 0], [0, n - 7], [n - 7, 0]].forEach(([r, c]) => {
-    const x = o + c * cell, y = o + r * cell;
-    rr(x, y, 7 * cell, 7 * cell, 2 * cell, INK); rr(x + cell, y + cell, 5 * cell, 5 * cell, 1.4 * cell, "#fff"); rr(x + 2 * cell, y + 2 * cell, 3 * cell, 3 * cell, cell, INK);
-  });
-  const L = size * 0.25, x0 = (size - L) / 2; rr(x0, x0, L, L, L * 0.28, "#fff");
-  const l = L * 0.8, y0 = (size - l) / 2; rr(y0, y0, l, l, l * 0.26, INK);
-  g.strokeStyle = GOLD; g.lineWidth = l * 0.13; g.lineCap = g.lineJoin = "round"; g.beginPath();
-  [[.22, .32], [.37, .72], [.5, .46], [.63, .72], [.78, .32]].forEach((p, i) => g[i ? "lineTo" : "moveTo"](y0 + p[0] * l, y0 + p[1] * l)); g.stroke();
-  return cv;
-}
-
-/* ---------- Navigation ---------- */
-function stopCam() { clearInterval(S.sc); if (S.cam) { S.cam.getTracks().forEach(t => t.stop()); S.cam = null; } }
-function back() {
-  if (S.cur === "amt") go("send", "Transfert d’argent");
-  else if (S.cur === "vault") go("vaults", "Coffres");
-  else if (["lim", "pin", "kyc"].includes(S.cur)) go("set", "Réglages");
-  else go("home");
-}
-function go(v, t) {
-  clearInterval(S.tm); clearInterval(S.annTm); clearInterval(S.pollTimer); stopCam(); shut(); S.cur = v;
-  document.querySelectorAll("section").forEach(e => e.hidden = true);
-  $("v-" + v).hidden = false;
-  $("top").hidden = ["home", "auth", "lock", "scan"].includes(v);
-  $("title").textContent = t || "";
-  const ta = $("topAct"); ta.hidden = true; ta.onclick = null;
-  scrollTo(0, 0);
-  if (v === "home") home();
-  if (v === "txs") initTxs();
-  if (v === "vaults") vaultsShow();
-  if (v === "vault") vaultDetail();
-  if (v === "scan") scanTab(S.qrOnly ? "s" : "s");
-  if (v === "set") settings();
-  if (v === "lim") lim();
-  if (v === "kyc") kyc();
-  if (v === "send") { $("sq").value = ""; $("sq").inputMode = "text"; sendList(); }
-  if (v === "mm") setOp(S.op);
-  if (v === "topup") initTopup();
-  if (v === "pays") { $("pq").value = ""; paysList(); }
-}
-
-/* ---------- Verrouillage (PIN + empreinte) ---------- */
-const b64 = a => btoa(String.fromCharCode(...new Uint8Array(a)));
-const unb = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-let pinBuf = "";
-const hasBio = () => !!localStorage.getItem("wp_b");
-function dots() {
-  [...$("dots").children].forEach((d, i) => d.classList.toggle("on", i < pinBuf.length));
-  const k = $("kr"); if (k) { const f = hasBio() && !pinBuf.length; k.innerHTML = ic(f ? "fp" : "back"); k.setAttribute("aria-label", f ? "Empreinte" : "Effacer"); }
-}
-function kr() { if (hasBio() && !pinBuf.length) bio(); else key("x"); }
-function lockShow() {
-  pinBuf = ""; clearInterval(S.tm); go("lock");
-  $("lgo").innerHTML = logo("woyopay", 64); $("lnum").textContent = "•••• " + S.phone.slice(-4);
-  $("iswitch").innerHTML = ic("swacc");
-  $("kp").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button onclick="key('${n}')">${n}</button>`).join("") +
-    `<button class="s" onclick="forgot()">OUBLIÉ ?</button><button onclick="key('0')">0</button>` +
-    `<button id="kr" onclick="kr()"></button>`;
-  dots(); if (hasBio() && S.token) bio();
-}
-function key(d) {
-  if (d === "x") pinBuf = pinBuf.slice(0, -1); else if (pinBuf.length < 4) pinBuf += d;
-  dots(); if (pinBuf.length === 4) unlock();
-}
-async function unlock() {
-  const pin = pinBuf;
-  try { sess(await api({ action: "login", phone: S.phone, pin }), S.phone); }
-  catch (e) { pinBuf = ""; dots(); $("dots").classList.add("err"); setTimeout(() => $("dots").classList.remove("err"), 400); toast(e.message, "err"); }
-}
-async function bio() {
-  try {
-    await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{ type: "public-key", id: unb(localStorage.getItem("wp_b")) }], userVerification: "required", timeout: 60000 } });
-    if (S.token) go("home"); else toast("Entrez votre code secret pour cette fois.", "info");
-  } catch (e) { toast("Empreinte non reconnue. Utilisez votre code secret.", "err"); }
-}
-async function bioEnable() {
-  try {
-    const c = await navigator.credentials.create({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: "WôyôPay" }, user: { id: new TextEncoder().encode(S.phone), name: S.phone, displayName: S.phone }, pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }], authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" }, timeout: 60000 } });
-    localStorage.setItem("wp_b", b64(c.rawId)); saveTok(S.token); toast("Empreinte activée.", "ok");
-  } catch (e) { toast("Activation de l’empreinte annulée.", "info"); }
-}
-function forgot() {
-  sheet(`<h3>Code secret oublié ?</h3><p class="mut">Contactez le service client pour réinitialiser votre code, ou connectez-vous avec un autre compte.</p><button class="b" onclick="switchAccount()">Se connecter avec un autre compte</button><button class="l" onclick="shut()">Fermer</button>`);
-}
-function switchAccount() {
-  ["wp_p", "wp_b", "wp_un", "wp_bn"].forEach(k => localStorage.removeItem(k));
-  clearTok();
-  S.phone = ""; S.userName = ""; S.bal = 0; S.txs = []; S.vaults = [];
-  $("lp").value = ""; $("lpin").value = "";
-  go("auth");
-  swap(false);
-  pushNotif("Session fermée", "Entrez le numéro et le code PIN du compte avec lequel vous souhaitez vous connecter.", "info", "Compte");
-}
-
-/* ---------- Connexion ---------- */
-async function cfg() { if (S.otpReq === undefined) { try { S.otpReq = (await api({ action: "config" })).otpRequired; } catch (e) { S.otpReq = true; } } return S.otpReq; }
-function swap(reg) { $("loginBox").hidden = reg; $("regBox").hidden = !reg;
-  if (reg) act(async () => { const o = await cfg(); $("reg2").hidden = o; $("rotpb").hidden = !o; $("rb").textContent = o ? "Recevoir le code par SMS" : "Créer mon compte"; }); }
-function sess(r, p, explicitName) {
-  S.phone = p; localStorage.setItem("wp_p", p);
-  const nm = explicitName || r.name || (r.user && r.user.name) || "";
-  if (nm) { S.userName = nm; localStorage.setItem("wp_un", nm); }
-  saveTok(r.token); go("home");
-  pushNotif("Connexion réussie", "Bienvenue sur votre espace WôyôPay (" + fp(p) + ").", "ok", "Sécurité");
-  if (window.PublicKeyCredential && !localStorage.getItem("wp_b") && !localStorage.getItem("wp_bn")) {
-    localStorage.setItem("wp_bn", "1");
-    ask("Activer l’empreinte ?", [["Déverrouillage", "Empreinte digitale"]], "Activer").then(ok => ok && bioEnable());
-  }
-}
-function login() { act(async () => {
-  const p = norm($("lp").value), pin = $("lpin").value;
-  if (!p || !/^\d{4}$/.test(pin)) throw new Error("Entrez votre numéro (10 chiffres) et votre PIN à 4 chiffres.");
-  sess(await api({ action: "login", phone: p, pin }), p); $("lpin").value = "";
-}); }
-function reg() { act(async () => {
-  const p = norm($("rp").value), name = $("rn").value.trim();
-  if (!p) throw new Error("Numéro invalide (10 chiffres).");
-  if (!name) throw new Error("Entrez votre nom.");
-  const o = await cfg();
-  if (o && $("reg2").hidden) {
-    await api({ action: "request_otp", phone: p });
-    $("reg2").hidden = false; $("rb").textContent = "Créer mon compte"; toast("Code envoyé par SMS.", "ok");
-  } else {
-    const pin = $("rpin").value;
-    if (!/^\d{4}$/.test(pin)) throw new Error("Le PIN doit avoir 4 chiffres.");
-    sess(await api({ action: "register", phone: p, otp: o ? $("ro").value : "", pin, name }), p, name);
-  }
-}); }
-function logout() {
-  clearTok();
-  lockShow();
-  pushNotif("Compte déconnecté", "Votre session a été verrouillée. Vous pouvez déverrouiller ou changer de compte.", "info", "Session");
-}
-function chPin() { act(async () => {
-  const o = $("op").value, n = $("np").value;
-  if (!/^\d{4}$/.test(o) || !/^\d{4}$/.test(n)) throw new Error("Les codes doivent avoir 4 chiffres.");
-  if (n !== $("np2").value) throw new Error("Les deux nouveaux codes sont différents.");
-  await api({ action: "change_pin", oldPin: o, newPin: n });
-  ["op", "np", "np2"].forEach(i => $(i).value = "");
-  pushNotif("Code secret mis à jour", "Votre code PIN à 4 chiffres a bien été modifié.", "ok", "Sécurité");
-  go("set", "Réglages");
-}); }
-function invite() { const d = { title: "WôyôPay", text: "Rejoins-moi sur WôyôPay pour envoyer et recevoir de l’argent.", url: location.origin }; if (navigator.share) navigator.share(d).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(d.url); toast("Lien copié.", "ok"); } }
-
-/* ---------- Résolution des noms & Historique enrichi ---------- */
-const names = () => {
-  const m = {};
-  jget("wp_c").concat(jget("wp_f")).forEach(x => { if (x.n && !m[x.p]) m[x.p] = x.n; });
-  return m;
-};
-function rememberName(p, n) {
-  p = norm(p); n = String(n || "").trim();
-  if (!p || !n) return;
-  const f = jget("wp_f");
-  const idx = f.findIndex(x => x.p === p);
-  if (idx >= 0) { f[idx].n = n; jset("wp_f", f); }
-  else {
-    const c = jget("wp_c");
-    const ci = c.findIndex(x => x.p === p);
-    if (ci >= 0) { c[ci].n = n; jset("wp_c", c); }
-    else { c.unshift({ p, n }); jset("wp_c", c.slice(0, 300)); }
-  }
-}
-const accPhone = acc => {
-  const m = String(acc || "").match(/(\d{10})$/);
-  return m ? m[1] : "";
-};
-const LB = {
-  TRANSFER: "Transfert WôyôPay",
-  DEPOSIT: "Dépôt chez un point de vente",
-  WITHDRAW: "Retrait chez un point de vente",
-  PAY: "Paiement commerçant",
-  B2C: "Reçu du compte Business",
-  PAYOUT_HOLD: "Transfert mobile money",
-  PAYOUT_REFUND: "Remboursement",
-  TOPUP_MOBILE: "Recharge Mobile Money",
-  FLOAT_IN: "Recharge Mobile Money",
-  VAULT_IN: "Dépôt dans le coffre",
-  VAULT_OUT: "Retrait du coffre"
-};
-function txInfo(t) {
-  const me = "CLIENT_" + S.phone;
-  const out = t.FromAcc === me || t.dir === "out";
-  const amt = Number(t.Amount) + (out && ["TRANSFER", "PAYOUT_HOLD", "PAY"].includes(t.Type) ? Number(t.Fee || 0) : 0);
-  const nmap = names();
-  const peerAcc = out ? t.ToAcc : t.FromAcc;
-  const peerPhone = norm(t.PeerPhone || t.Phone || accPhone(peerAcc));
-  const rawName = (out ? (t.ToName || t.RecipientName) : (t.FromName || t.SenderName)) || t.PeerName || t.Name || t.MerchantName || "";
-  if (peerPhone && rawName) rememberName(peerPhone, rawName);
-  const peerName = rawName || (peerPhone ? nmap[peerPhone] : "") || "";
-
-  let title = t.Label || LB[t.Type] || t.Type;
-  let party = peerName || (peerPhone ? fp(peerPhone) : "");
-
-  if (t.Type === "TRANSFER") {
-    if (out) title = "À " + (peerName ? peerName + (peerPhone ? " " + fp(peerPhone) : "") : (peerPhone ? fp(peerPhone) : "un contact"));
-    else title = "De " + (peerName ? peerName + (peerPhone ? " " + fp(peerPhone) : "") : (peerPhone ? fp(peerPhone) : "un contact"));
-  } else if (t.Type === "PAY") {
-    title = "Paiement " + (peerName || t.BusinessName || "commerçant");
-  } else if (t.Type === "PAYOUT_HOLD") {
-    const opLabel = t.Operator && OPS[t.Operator] ? OPS[t.Operator][0] : "Mobile Money";
-    title = "Vers " + (peerName || opLabel) + (peerPhone ? " " + fp(peerPhone) : "");
-  } else if (t.Type === "TOPUP_MOBILE" || t.Type === "FLOAT_IN") {
-    const opLabel = t.Operator && OPS[t.Operator] ? OPS[t.Operator][0] : "Mobile Money";
-    title = "Recharge via " + opLabel;
-  } else if (t.Type === "B2C") {
-    title = "Fonds reçus de " + (peerName || "Business");
-  } else if (t.Type === "DEPOSIT") {
-    title = "Dépôt" + (peerName ? " · " + peerName : " chez un point de vente");
-  } else if (t.Type === "WITHDRAW") {
-    title = "Retrait" + (peerName ? " · " + peerName : "");
-  } else if (t.Type === "VAULT_IN") {
-    title = "Vers coffre " + (t.VaultName || "");
-  } else if (t.Type === "VAULT_OUT") {
-    title = "Du coffre " + (t.VaultName || "");
-  }
-
-  return { out, amt, title, party, peerPhone, peerName };
-}
-function rows(a) {
-  if (!a.length) return '<p class="mut" style="padding:16px 0">Aucune opération pour le moment. Rechargez votre compte ou faites un dépôt chez un point de vente WôyôPay.</p>';
-  return a.map(t => {
-    const inf = txInfo(t);
-    const dt = new Date(t.Ts).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-    const ref = t.Id || t.Ref || t.Ts;
-    const stBadge = t.Status === "REFUNDED" ? " · remboursé" : (t.Status === "PENDING" ? " · en attente" : (t.Status === "FAILED" ? " · échoué" : ""));
-    return `<button class="row" onclick="openTx('${esc(String(ref))}')"><div><b>${esc(inf.title)}</b><small>${dt}${stBadge}</small></div><span class="a ${inf.out ? "neg" : "pos"}">${inf.out ? "−" : "+"}${F(inf.amt)} F</span></button>`;
-  }).join("");
-}
-function mergedHistory(serverItems) {
-  const vtx = jget(vTxKey());
-  const all = (serverItems || []).concat(vtx);
-  all.sort((a, b) => new Date(b.Ts) - new Date(a.Ts));
-  return all;
-}
-function openTx(ref) {
-  const t = S.txs.find(x => String(x.Id || x.Ref || x.Ts) === String(ref));
-  if (!t) return;
-  S.selTx = t;
-  const inf = txInfo(t);
-  const dt = new Date(t.Ts).toLocaleString("fr-FR", { day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
-  const fee = Number(t.Fee || 0);
-  const statusTxt = t.Status === "REFUNDED" ? "Remboursé" : (t.Status === "PENDING" ? "En cours" : (t.Status === "FAILED" ? "Échoué" : "Effectué"));
-  const details = [
-    ["Opération", esc(LB[t.Type] || t.Type)],
-    ["Statut", statusTxt],
-    ["Date et heure", dt],
-    [inf.out ? "Bénéficiaire" : "Expéditeur", esc(inf.party || "—")],
-    ["Montant", fmt(t.Amount)],
-    ...(fee > 0 ? [["Frais", fmt(fee)], ["Total", fmt(Number(t.Amount) + fee)]] : []),
-    ["Référence", esc(String(t.Id || t.Ref || ("WP-" + new Date(t.Ts).getTime())))]
-  ];
-  sheet(`<h3>Reçu de transaction</h3>
-    <div style="text-align:center;padding:10px 0 14px">
-      <div style="font-size:30px;font-weight:800;color:${inf.out ? "var(--ink)" : "var(--in)"}">${inf.out ? "−" : "+"}${fmt(inf.amt)}</div>
-      <div class="mut" style="margin-top:4px">${esc(inf.title)}</div>
-    </div>
-    ${details.map(x => `<div class="kv"><span>${x[0]}</span><b>${x[1]}</b></div>`).join("")}
-    <button class="b" onclick="downloadReceipt()">${ic("dl")}Télécharger le reçu</button>
-    <button class="l" onclick="shut()">Fermer</button>`);
-}
-function downloadReceipt() {
-  const t = S.selTx;
-  if (!t) return;
-  const inf = txInfo(t);
-  const W = 760, H = 1040;
-  const cv = document.createElement("canvas");
-  cv.width = W; cv.height = H;
-  const g = cv.getContext("2d");
-
-  g.fillStyle = "#f2f4ef";
-  g.fillRect(0, 0, W, H);
-
-  g.fillStyle = "#10261e";
-  g.fillRect(0, 0, W, 240);
-
-  g.fillStyle = "#ffffff";
-  g.font = "800 44px system-ui, -apple-system, sans-serif";
-  g.fillText("Wôyô", 56, 95);
-  const wW = g.measureText("Wôyô").width;
-  g.fillStyle = "#f5b700";
-  g.beginPath();
-  if (g.roundRect) g.roundRect(56 + wW + 8, 54, 102, 52, 12);
-  else g.rect(56 + wW + 8, 54, 102, 52);
-  g.fill();
-  g.fillStyle = "#10261e";
-  g.fillText("Pay", 56 + wW + 18, 95);
-
-  g.fillStyle = "#b9cbc2";
-  g.font = "500 22px system-ui, -apple-system, sans-serif";
-  g.fillText("Reçu officiel de transaction", 56, 145);
-
-  const statusTxt = t.Status === "REFUNDED" ? "REMBOURSÉ" : (t.Status === "PENDING" ? "EN COURS" : (t.Status === "FAILED" ? "ÉCHOUÉ" : "EFFECTUÉ"));
-  g.fillStyle = (t.Status === "REFUNDED" || t.Status === "FAILED") ? "#c0392b" : (t.Status === "PENDING" ? "#b37b00" : "#0e7a4b");
-  g.beginPath();
-  if (g.roundRect) g.roundRect(56, 170, 175, 40, 20);
-  else g.rect(56, 170, 175, 40);
-  g.fill();
-  g.fillStyle = "#ffffff";
-  g.font = "700 18px system-ui, -apple-system, sans-serif";
-  g.fillText(statusTxt, 82, 196);
-
-  g.fillStyle = "#ffffff";
-  g.beginPath();
-  if (g.roundRect) g.roundRect(40, 265, W - 80, 660, 28);
-  else g.rect(40, 265, W - 80, 660);
-  g.fill();
-
-  g.fillStyle = "#6b776f";
-  g.font = "600 20px system-ui, -apple-system, sans-serif";
-  g.fillText("MONTANT DE L'OPÉRATION", 80, 325);
-
-  g.fillStyle = inf.out ? "#10261e" : "#0e7a4b";
-  g.font = "800 54px system-ui, -apple-system, sans-serif";
-  g.fillText((inf.out ? "−" : "+") + fmt(inf.amt), 80, 390);
-
-  g.strokeStyle = "#e4e8e1";
-  g.lineWidth = 2;
-  g.beginPath(); g.moveTo(80, 425); g.lineTo(W - 80, 425); g.stroke();
-
-  const dt = new Date(t.Ts).toLocaleString("fr-FR", { day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
-  const ref = String(t.Id || t.Ref || ("WP-" + new Date(t.Ts).getTime()));
-  const fee = Number(t.Fee || 0);
-  const rowsData = [
-    ["Type d'opération", LB[t.Type] || t.Type],
-    [inf.out ? "Bénéficiaire" : "Expéditeur", inf.party || "—"],
-    ["Compte client", (S.userName ? S.userName + " · " : "") + fp(S.phone)],
-    ["Date et heure", dt],
-    ["Montant net", fmt(t.Amount)],
-    ...(fee > 0 ? [["Frais appliqués", fmt(fee)]] : []),
-    ["Référence", ref]
-  ];
-
-  let y = 480;
-  rowsData.forEach(([k, v]) => {
-    g.fillStyle = "#6b776f";
-    g.font = "500 22px system-ui, -apple-system, sans-serif";
-    g.fillText(k, 80, y);
-
-    g.fillStyle = "#10261e";
-    g.font = "700 22px system-ui, -apple-system, sans-serif";
-    const maxW = 360;
-    let val = String(v);
-    while (g.measureText(val).width > maxW && val.length > 6) val = val.slice(0, -2) + "…";
-    const vw = g.measureText(val).width;
-    g.fillText(val, W - 80 - vw, y);
-    y += 58;
-  });
-
-  g.fillStyle = "#6b776f";
-  g.font = "500 18px system-ui, -apple-system, sans-serif";
-  g.fillText("Document généré électroniquement par WôyôPay.", 80, 975);
-
-  const link = document.createElement("a");
-  link.download = "Recu_WoyoPay_" + ref.replace(/[^a-zA-Z0-9_-]/g, "") + ".png";
-  link.href = cv.toDataURL("image/png");
-  link.click();
-  pushNotif("Reçu téléchargé", "Le reçu de référence " + ref + " a été enregistré sur votre appareil.", "ok", "Reçu");
-}
-
-/* ---------- Écran Transactions complet (recherche & filtres) ---------- */
-function initTxs() {
-  $("txq").value = "";
-  S.txCat = "all";
-  renderTxs();
-}
-function renderTxs() {
-  const cats = [
-    ["all", "Tout"],
-    ["transfer", "Transferts"],
-    ["pay", "Paiements"],
-    ["vault", "Coffre"]
-  ];
-  $("txf").innerHTML = cats.map(([k, l]) => `<button class="${S.txCat === k ? "on" : ""}" onclick="S.txCat='${k}';renderTxs()">${l}</button>`).join("");
-  const q = $("txq").value.trim().toLowerCase();
-  const filtered = S.txs.filter(t => {
-    if (S.txCat === "transfer" && !["TRANSFER", "PAYOUT_HOLD", "PAYOUT_REFUND", "B2C"].includes(t.Type)) return false;
-    if (S.txCat === "pay" && !["PAY", "DEPOSIT", "WITHDRAW", "TOPUP_MOBILE", "FLOAT_IN"].includes(t.Type)) return false;
-    if (S.txCat === "vault" && !["VAULT_IN", "VAULT_OUT"].includes(t.Type)) return false;
-    if (!q) return true;
-    const inf = txInfo(t);
-    return inf.title.toLowerCase().includes(q) || String(t.Amount).includes(q) || (inf.peerPhone && inf.peerPhone.includes(q.replace(/\s/g, "")));
-  });
-  $("txl").innerHTML = filtered.length ? rows(filtered) : '<p class="mut" style="padding:18px 4px;text-align:center">Aucune transaction trouvée.</p>';
-}
-
-/* ---------- Coffres (Multi-coffres) ---------- */
-const VAULT_STYLES = [
-  { id: "safe", label: "Coffre", icon: "vault", bg: "#f9dff0", fg: "#b81d8a" },
-  { id: "home", label: "Maison / Projet", icon: "home", bg: "#e2def9", fg: "#4c3fb5" },
-  { id: "sack", label: "Épargne", icon: "sack", bg: "#d9effa", fg: "#0e6ba8" },
-  { id: "gold", label: "Réserve", icon: "sack", bg: "#fbf0cc", fg: "#b37b00" },
-  { id: "gift", label: "Cadeau / Fête", icon: "gift", bg: "#dcf4e4", fg: "#0e7a4b" }
-];
-const vStyle = id => VAULT_STYLES.find(x => x.id === id) || VAULT_STYLES[0];
-const vKey = () => "wp_v_" + S.phone;
-const vLockKey = () => "wp_vl_" + S.phone;
-const vTxKey = () => "wp_vtx_" + S.phone;
-
-function loadVaultsLocal() {
-  let list = jget(vKey(), null);
-  if (!list) {
-    list = [{ id: "v_main", name: "Coffre Principal", balance: 0, style: "safe", locked: true }];
-    jset(vKey(), list);
-  }
-  return list;
-}
-function saveVaultsLocal(list) {
-  S.vaults = list;
-  jset(vKey(), list);
-}
-function vaultTotal() {
-  return S.vaults.reduce((s, v) => s + Number(v.balance || 0), 0);
-}
-function spendableBal() {
-  return Math.max(0, Number(S.bal || 0) - vaultTotal());
-}
-function toggleV() {
-  S.hideV = !S.hideV;
-  localStorage.setItem("wp_hv", S.hideV ? "1" : "0");
-  paintVaults();
-}
-function paintVaults() {
-  const tot = vaultTotal();
-  $("vtot").textContent = S.hideV ? "••••" : F(tot) + " F";
-  $("veye").innerHTML = ic(S.hideV ? "eyeoff" : "eye");
-  const locked = localStorage.getItem(vLockKey()) === "1";
-  $("vsw").classList.toggle("on", locked);
-}
-function toggleVaultLock() {
-  const cur = localStorage.getItem(vLockKey()) === "1";
-  localStorage.setItem(vLockKey(), cur ? "0" : "1");
-  paintVaults();
-  pushNotif(
-    cur ? "Protection des coffres désactivée" : "Protection des coffres activée",
-    cur ? "Les retraits depuis vos coffres ne demanderont plus votre code PIN." : "Votre code PIN sera demandé à chaque retrait depuis un coffre.",
-    "ok",
-    "Coffre"
-  );
-}
-function vaultsShow() {
-  const ta = $("topAct");
-  ta.hidden = false;
-  ta.innerHTML = ic("plus") + "Ajouter Coffre";
-  ta.onclick = newVaultSheet;
-  $("ishield").innerHTML = ic("shield");
-
-  S.vaults = loadVaultsLocal();
-  paintVaults();
-  renderVaultList();
-
-  api({ action: "vault_list" }).then(r => {
-    if (Array.isArray(r.vaults) && r.vaults.length) {
-      saveVaultsLocal(r.vaults);
-      paintVaults();
-      renderVaultList();
+    function switchAuthTab(tab) {
+      document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
+      document.getElementById('tabLogin').classList.toggle('secondary', tab !== 'login');
+      document.getElementById('tabRegister').classList.toggle('secondary', tab !== 'register');
+      if (tab === 'register') requestCameraPermission(true);
     }
-  }).catch(() => {});
-}
-function renderVaultList() {
-  $("vlist").innerHTML = S.vaults.map(v => {
-    const st = vStyle(v.style);
-    const balTxt = S.hideV ? "••••" : F(v.balance || 0) + " F";
-    return `<button class="vcard" onclick="openVault('${esc(v.id)}')">
-      <span class="vico" style="background:${st.bg};color:${st.fg}">${ic(st.icon)}</span>
-      <span class="vinfo"><b>${esc(v.name)}</b><span>${balTxt}</span></span>
-    </button>`;
-  }).join("");
-}
-function newVaultSheet() {
-  let selStyle = "sack";
-  const render = () => {
-    sheet(`<h3>Nouveau coffre</h3>
-      <label for="vname">Nom du coffre (ex : Loyer, Projet, Église TP...)</label>
-      <input id="vname" placeholder="Nom du coffre" autocomplete="off">
-      <label>Icône et couleur</label>
-      <div class="chp" id="vstyles">${VAULT_STYLES.map(s => `<button type="button" class="${selStyle === s.id ? "on" : ""}" data-st="${s.id}" style="${selStyle === s.id ? "" : `background:${s.bg};color:${s.fg};border-color:transparent`}">${ic(s.icon)} ${s.label}</button>`).join("")}</div>
-      <button class="b" id="vcreate">Créer le coffre</button>
-      <button class="l" onclick="shut()">Annuler</button>`);
-    document.querySelectorAll("#vstyles button").forEach(btn => {
-      btn.onclick = () => { const curName = $("vname").value; selStyle = btn.dataset.st; render(); $("vname").value = curName; };
-    });
-    $("vcreate").onclick = () => act(async () => {
-      const name = $("vname").value.trim();
-      if (!name) throw new Error("Entrez un nom pour ce coffre.");
-      const nv = { id: "v_" + Date.now(), name, balance: 0, style: selStyle };
+
+    async function requestCameraPermission(showPreview) {
       try {
-        const r = await api({ action: "vault_create", name, style: selStyle });
-        if (r.vault) nv.id = r.vault.id || nv.id;
-      } catch (e) {}
-      const list = loadVaultsLocal();
-      list.push(nv);
-      saveVaultsLocal(list);
-      shut();
-      pushNotif("Nouveau coffre créé", "Votre coffre « " + name + " » est prêt pour votre épargne.", "ok", "Coffre");
-      vaultsShow();
-    });
-  };
-  render();
-}
-function openVault(id) {
-  S.curVault = id;
-  const v = loadVaultsLocal().find(x => x.id === id);
-  if (!v) return;
-  go("vault", v.name);
-}
-function vaultDetail() {
-  const v = loadVaultsLocal().find(x => x.id === S.curVault);
-  if (!v) return go("vaults", "Coffres");
-  const st = vStyle(v.style);
-  $("vhero").style.background = st.bg;
-  $("vhero").innerHTML = `<div class="vi" style="color:${st.fg}">${ic(st.icon)}</div><b>${esc(v.name)}</b><div class="vb" style="color:${st.fg}">${fmt(v.balance || 0)}</div>`;
-  $("vdel").hidden = v.locked || v.id === "v_main";
-  const txs = jget(vTxKey()).filter(t => t.VaultId === v.id);
-  $("vhl").innerHTML = txs.length ? rows(txs) : '<p class="mut" style="padding:16px 4px;text-align:center">Aucune opération sur ce coffre.</p>';
-}
-function vaultMove(dir) {
-  const v = loadVaultsLocal().find(x => x.id === S.curVault);
-  if (!v) return;
-  const isIn = dir === "in";
-  const maxAvail = isIn ? spendableBal() : Number(v.balance || 0);
-  const needPin = !isIn && localStorage.getItem(vLockKey()) === "1";
-
-  sheet(`<h3>${isIn ? "Déposer dans " : "Retirer de "}${esc(v.name)}</h3>
-    <p class="mut">Disponible : <b>${fmt(maxAvail)}</b></p>
-    <label for="vamt">Montant en FCFA</label>
-    <input id="vamt" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="0" oninput="dig(this)">
-    ${needPin ? `<label for="vpin">Code PIN requis (coffres protégés)</label><input id="vpin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">` : ""}
-    <button class="b" id="vmok">${isIn ? "Déposer" : "Retirer"}</button>
-    <button class="l" onclick="shut()">Annuler</button>`);
-
-  $("vmok").onclick = () => act(async () => {
-    const a = Math.round(+$("vamt").value);
-    if (!(a > 0)) throw new Error("Entrez un montant valide.");
-    if (a > maxAvail) throw new Error(isIn ? "Solde principal disponible insuffisant." : "Solde du coffre insuffisant.");
-    if (needPin) {
-      const pin = $("vpin").value;
-      if (!/^\d{4}$/.test(pin)) throw new Error("Entrez votre code PIN à 4 chiffres.");
-      await api({ action: "login", phone: S.phone, pin });
-    }
-    try {
-      await api({ action: isIn ? "vault_deposit" : "vault_withdraw", vaultId: v.id, amount: a, idem: idem("v", [dir, v.id, a]) });
-      done("v", [dir, v.id, a]);
-    } catch (e) {}
-
-    const list = loadVaultsLocal();
-    const item = list.find(x => x.id === v.id);
-    if (item) item.balance = Number(item.balance || 0) + (isIn ? a : -a);
-    saveVaultsLocal(list);
-
-    const vtx = jget(vTxKey());
-    vtx.unshift({
-      Id: "V-" + Date.now(),
-      Type: isIn ? "VAULT_IN" : "VAULT_OUT",
-      VaultId: v.id,
-      VaultName: v.name,
-      Amount: a,
-      Fee: 0,
-      dir: isIn ? "out" : "in",
-      Ts: new Date().toISOString(),
-      Status: "OK"
-    });
-    jset(vTxKey(), vtx.slice(0, 100));
-
-    shut();
-    pushNotif(
-      isIn ? "Épargne mise en coffre" : "Fonds retirés du coffre",
-      (isIn ? fmt(a) + " déposés dans « " + v.name + " »." : fmt(a) + " transférés de « " + v.name + " » vers votre solde principal."),
-      "ok",
-      "Coffre"
-    );
-    vaultDetail();
-  });
-}
-function delVault() {
-  const v = loadVaultsLocal().find(x => x.id === S.curVault);
-  if (!v) return;
-  if (Number(v.balance || 0) > 0) { toast("Retirez d'abord tout l'argent de ce coffre avant de le supprimer.", "err"); return; }
-  ask("Supprimer ce coffre ?", [["Coffre", esc(v.name)]], "Supprimer").then(ok => {
-    if (!ok) return;
-    api({ action: "vault_delete", vaultId: v.id }).catch(() => {});
-    saveVaultsLocal(loadVaultsLocal().filter(x => x.id !== v.id));
-    pushNotif("Coffre supprimé", "Le coffre « " + v.name + " » a été retiré de votre liste.", "info", "Coffre");
-    go("vaults", "Coffres");
-  });
-}
-
-/* ---------- Accueil & Synchronisation automatique ---------- */
-const TILES = [
-  ["transfer", "Transfert", "#dff3e8", "go('send','Transfert d’argent')"],
-  ["bag", "Payer", "#fde1ea", "S.qrOnly=0;go('pays','Paiements')"],
-  ["vault", "Coffre", "#f5dff0", "go('vaults','Coffres')"],
-  ["phone", "Crédit", "#e8f6fb"],
-  ["globe", "Internet", "#eee4fb"],
-  ["topup", "Recharger", "#dff3e8", "go('topup','Recharger mon compte WôyôPay')"]
-];
-function paint() {
-  S.vaults = loadVaultsLocal();
-  const disp = spendableBal();
-  $("bal").innerHTML = S.hide ? "••••" : F(disp) + "<small> F</small>";
-  $("eye").innerHTML = ic(S.hide ? "eyeoff" : "eye");
-  paintBell();
-}
-function toggle() { S.hide = !S.hide; localStorage.setItem("wp_h", S.hide ? "1" : "0"); paint(); }
-
-async function refreshBalanceAndHistory(watchPending) {
-  if (!S.token || !S.phone) return;
-  const b = await api({ action: "balance", type: "CLIENT" });
-  const prevBal = Number(S.bal || 0);
-  S.bal = Number(b.balance || 0);
-  S.lim = b.limit;
-  if (b.name && !S.userName) { S.userName = b.name; localStorage.setItem("wp_un", b.name); }
-  paint();
-
-  const h = await api({ action: "history", type: "CLIENT" });
-  const srvItems = h.items || [];
-  checkIncomingMoves(srvItems);
-  S.txs = mergedHistory(srvItems);
-  if (S.cur === "home" && $("hl")) $("hl").innerHTML = rows(S.txs.slice(0, 15));
-
-  const pendingRef = sessionStorage.getItem("wp_pending_topup");
-  if (pendingRef) {
-    try {
-      const st = await api({ action: "mobile_status", ref: pendingRef });
-      const statusUp = String(st.status || "").toUpperCase();
-      if (statusUp === "OK") {
-        sessionStorage.removeItem("wp_pending_topup");
-        clearInterval(S.pollTimer);
-        pushNotif("Recharge confirmée", "Votre paiement Mobile Money a été validé et votre solde WôyôPay est à jour.", "ok", "Recharge");
-      } else if (statusUp === "FAILED" || statusUp === "CANCELLED" || statusUp === "EXPIRED") {
-        sessionStorage.removeItem("wp_pending_topup");
-        clearInterval(S.pollTimer);
-        pushNotif("Recharge non aboutie", "La demande de recharge a échoué ou a été annulée.", "err", "Recharge");
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        if (showPreview) {
+          const vid = document.getElementById('regVideo');
+          vid.srcObject = stream;
+          vid.classList.remove('hidden');
+        }
+        toast('Autorisation caméra accordée.');
+        return stream;
+      } catch (e) {
+        toast('Caméra non autorisée ou indisponible.');
+        return null;
       }
-    } catch (e) {}
-  } else if (watchPending && S.bal > prevBal) {
-    clearInterval(S.pollTimer);
-  }
-}
+    }
 
-function startPendingPoll() {
-  clearInterval(S.pollTimer);
-  let ticks = 0;
-  S.pollTimer = setInterval(async () => {
-    ticks++;
-    if (ticks > 36) { clearInterval(S.pollTimer); return; }
-    if (S.cur !== "home") return;
-    try { await refreshBalanceAndHistory(true); } catch (e) {}
-  }, 5000);
-}
+    async function doRegister() {
+      try {
+        await requestCameraPermission(false);
+        const data = await apiCall({
+          action: 'register',
+          nomPrenom: document.getElementById('regName').value,
+          telephone: document.getElementById('regPhone').value,
+          pays: document.getElementById('regCountry').value,
+          pin: document.getElementById('regPin').value,
+          typeCompte: 'CLIENT'
+        });
+        toast(data.message);
+        document.getElementById('loginPhone').value = document.getElementById('regPhone').value;
+        document.getElementById('loginPin').value = document.getElementById('regPin').value;
+        switchAuthTab('login');
+      } catch (e) { toast(e.message); }
+    }
 
-function home() {
-  $("chip").textContent = "•••• " + S.phone.slice(-4); $("igear").innerHTML = ic("sliders"); $("iscan").innerHTML = ic("scan");
-  $("tiles").innerHTML = TILES.map(t => `<button class="tile ${t[3] ? "" : "soon"}" onclick="${t[3] || "toast('Bientôt disponible')"}"><i style="background:${t[2]}">${ic(t[0])}</i>${t[1]}</button>`).join("");
-  paint(); qrLoop("qrbox", "pg", 216);
-  loadAnnouncements();
-  S.txs = mergedHistory([]);
-  $("hl").innerHTML = rows(S.txs.slice(0, 15));
-  act(async () => {
-    await refreshBalanceAndHistory(false);
-    if (sessionStorage.getItem("wp_pending_topup")) startPendingPoll();
-  });
-}
-function qrLoop(box, bar, size) {
-  let t = 60;
-  const run = async () => {
-    try { const r = await api({ action: "qr_generate", type: "CLIENT" }); $(box).replaceChildren(drawQR(r.qr, size)); t = 60; }
-    catch (e) { $(box).textContent = "QR indisponible : " + e.message; t = 5; }
-  };
-  run();
-  S.tm = setInterval(() => { t--; $(bar).style.width = Math.max(t, 0) / 60 * 100 + "%"; if (t <= 0) { t = 60; run(); } }, 1000);
-}
-function openCard() { go("scan"); scanTab("c"); }
-function pv(i, o, rate) { const a = Math.round(+$(i).value) || 0, f = Math.round(a * rate); $(o).textContent = a ? "Frais : " + fmt(f) + " — total débité : " + fmt(a + f) : "Frais : " + (rate * 100).toString().replace(".", ",") + " %"; }
+    async function doLogin() {
+      try {
+        const phone = document.getElementById('loginPhone').value;
+        const pin = document.getElementById('loginPin').value;
+        const dash = await apiCall({ action: 'getDashboard', telephone: phone, pin: pin });
+        session = { telephone: phone, pin: pin, user: dash.user };
+        enterApp(dash);
+      } catch (e) { toast(e.message); }
+    }
 
-/* ---------- Réglages & plafonds ---------- */
-function settings() {
-  const R = (i, t, a, e) => `<button onclick="${a}">${ic(i)}${t}${e ? `<em>${e}</em>` : ""}</button>`;
-  $("s1").innerHTML = R("phone", "Mon numéro", "", fp(S.phone)) + R("topup", "Recharger mon compte WôyôPay", "go('topup','Recharger mon compte WôyôPay')") + R("vault", "Mes coffres", "go('vaults','Coffres')", fmt(vaultTotal())) + R("chart", "Plafonds du compte", "go('lim','Plafonds du compte')") + R("up", "Déplafonner mon compte", "go('kyc','Déplafonner mon compte')");
-  $("s2").innerHTML = R("share", "Inviter un ami à rejoindre WôyôPay", "invite()");
-  $("s3").innerHTML = R("phone", "Contacter le service client", "toast('Bientôt disponible')", "Bientôt") + R("pin", "Trouver un point de vente", "toast('Bientôt disponible')", "Bientôt");
-  $("s4").innerHTML = R("lock", "Modifier mon code secret", "go('pin','Code secret')") + (window.PublicKeyCredential && !localStorage.getItem("wp_b") ? R("fp", "Activer l’empreinte", "bioEnable()") : "");
-  $("s5").innerHTML = R("out", "Se déconnecter", "logout()", fp(S.phone));
-}
-function lim() { act(async () => {
-  const b = await api({ action: "balance", type: "CLIENT" }), f = v => v == null ? "—" : fmt(v), mois = new Date().toLocaleString("fr-FR", { month: "long" });
-  S.lim = b.limit;
-  $("l1").textContent = f(b.limit); $("l2").textContent = f(b.monthLimit); $("l3").textContent = f(b.monthRemaining); $("l3t").textContent = "Cumul " + mois + " restant autorisé";
-  $("l4").textContent = Number(b.limit) <= 500000 ? "Votre compte n’est pas encore déplafonné : il ne peut pas dépasser " + fmt(b.limit) + "." : "Votre compte dispose du plafond maximum alloué.";
-  $("l5").hidden = Number(b.limit) > 500000;
-}); }
+    function enterApp(dash) {
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('bottomNav').classList.remove('hidden');
+      document.getElementById('btnLogout').classList.remove('hidden');
+      document.getElementById('recSourcePhone').value = dash.user.Telephone || '';
+      renderDashboard(dash);
+      showTab('home');
+      openSection('recharge');
+    }
 
-/* ---------- Déplafonnement (pièce d'identité) ---------- */
-const DOCS = ["Carte nationale d’identité", "Passeport", "Carte consulaire"];
-function kdt() { $("kdt").innerHTML = '<div class="chp">' + DOCS.map((d, i) => `<button class="${S.k.t === i ? "on" : ""}" onclick="S.k.t=${i};kdt()">${d}</button>`).join("") + "</div>"; }
-function kyc() {
-  S.k = { t: 0, f: "", b: "" };
-  ["f", "b"].forEach(x => { $("kp-" + x).innerHTML = ic("up") + "<br>" + (x === "f" ? "Recto" : "Verso"); $("kfile-" + x).value = ""; });
-  kdt(); $("kform").hidden = false; $("kst").hidden = true;
-  api({ action: "kyc_status" }).then(kst).catch(() => {});
-}
-function kst(r) {
-  const m = { PENDING: ["info", "Demande en cours d’examen", "Un agent WôyôPay vérifie vos documents. Votre compte sera déplafonné après validation."], APPROVED: ["ok", "Compte déplafonné", "Votre pièce a été validée."], REJECTED: ["x", "Demande refusée", r.reason || "Vos documents n’ont pas pu être validés. Vous pouvez envoyer une nouvelle demande."] }[r.status];
-  if (!m) return;
-  $("kst").innerHTML = `<div class="st"><i style="background:${{ info: "var(--ink2)", ok: "var(--in)", x: "var(--out)" }[m[0]]}">${ic(m[0])}</i><div><b>${m[1]}</b><p class="mut" style="margin-top:4px">${esc(m[2])}</p></div></div>`;
-  $("kst").hidden = false; $("kform").hidden = r.status === "PENDING" || r.status === "APPROVED";
-}
-function shrink(file, max) {
-  max = max || 1400;
-  return new Promise((res, rej) => {
-    const img = new Image(), u = URL.createObjectURL(file);
-    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg", 0.75)); };
-    img.onerror = () => rej(new Error("Image illisible. Essayez une autre photo.")); img.src = u;
-  });
-}
-function pickImg(x, el) { act(async () => {
-  const f = el.files[0]; if (!f) return;
-  S.k[x] = await shrink(f); $("kp-" + x).innerHTML = `<img src="${S.k[x]}" alt="">`;
-}); }
-function kycSend() { act(async () => {
-  if (!S.k.f || !S.k.b) throw new Error("Ajoutez le recto et le verso de votre pièce.");
-  if (!await ask("Envoyer ma demande", [["Pièce", DOCS[S.k.t]], ["Documents", "Recto + verso"]], "Envoyer")) return;
-  await api({ action: "kyc_submit", docType: DOCS[S.k.t], front: S.k.f, back: S.k.b });
-  pushNotif("Dossier soumis", "Votre demande de déplafonnement a été transmise à nos équipes.", "ok", "Conformité");
-  go("set", "Réglages");
-}); }
+    function logout() {
+      session = { telephone: '', pin: '', user: null };
+      clearInterval(qrInterval);
+      clearInterval(countdownInterval);
+      document.getElementById('authView').classList.remove('hidden');
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('profileView').classList.add('hidden');
+      document.getElementById('bottomNav').classList.add('hidden');
+      document.getElementById('btnLogout').classList.add('hidden');
+    }
 
-/* ---------- Transfert : destinataire puis montant ---------- */
-function addFav(p, n) { const f = jget("wp_f").filter(x => x.p !== p); f.unshift({ p, n: n || "" }); localStorage.setItem("wp_f", JSON.stringify(f.slice(0, 8))); }
-function ctItem(p, n) { return `<button class="ct" onclick="toAmt('${p}')"><span class="av">${esc((n || "#").trim()[0] || "#").toUpperCase()}</span><span><b>${esc(n || fp(p))}</b>${n ? `<small>${fp(p)}</small>` : ""}</span></button>`; }
-const dig = el => { el.value = el.value.replace(/\D/g, ""); };
-let sT; const sendSoon = () => { clearTimeout(sT); sT = setTimeout(sendList, 150); };
-function sendList() {
-  const q = $("sq").value.trim(), d = q.replace(/\D/g, ""), ql = q.toLowerCase(), ok = x => !q || (x.n || "").toLowerCase().includes(ql) || (d && x.p.includes(d));
-  let h = "";
-  if (norm(q)) h += `<div class="set" style="margin-bottom:12px"><button onclick="toAmt('${norm(q)}')"><span class="ac">${ic("transfer")}</span>Envoyer au ${fp(norm(q))}</button></div>`;
-  h += `<div class="set"><button onclick="const q=$('sq');q.inputMode='tel';q.blur();q.focus()"><span class="ac" style="background:var(--gold);color:var(--ink)">${ic("user2")}</span>Saisir un nouveau numéro</button><button onclick="S.qrOnly=0;go('scan')"><span class="ac" style="background:#dff3e8;color:var(--ink)">${ic("scan")}</span>Scanner pour envoyer</button></div>`;
-  const fv = jget("wp_f").filter(ok), ct = jget("wp_c").filter(ok);
-  if (fv.length) h += `<div class="sec">Favoris</div><div class="set">${fv.map(x => ctItem(x.p, x.n)).join("")}</div>`;
-  if (navigator.contacts && navigator.contacts.select) h += `<button class="l" onclick="impContacts()">Importer mes contacts</button>`;
-  if (ct.length) h += `<div class="sec">Contacts</div><div class="set">${ct.slice(0, 80).map(x => ctItem(x.p, x.n)).join("")}</div>`;
-  $("sl").innerHTML = h;
-}
-async function impContacts() {
-  try {
-    const r = await navigator.contacts.select(["name", "tel"], { multiple: true }), m = new Map(jget("wp_c").map(x => [x.p, x]));
-    r.forEach(c => (c.tel || []).forEach(t => { const p = norm(t); if (p) m.set(p, { p, n: (c.name && c.name[0]) || "" }); }));
-    localStorage.setItem("wp_c", JSON.stringify([...m.values()].slice(0, 300))); sendList(); toast("Contacts importés.", "ok");
-  } catch (e) {}
-}
-function toAmt(p) {
-  S.to = p; const n = names()[p];
-  $("ata").textContent = (n || "#").trim()[0].toUpperCase(); $("atn").textContent = n || fp(p); $("atp").textContent = n ? fp(p) : "Compte WôyôPay";
-  $("sa").value = ""; $("sf").textContent = "Frais : 0,95 %"; go("amt", "Montant");
-}
-function send() { act(async () => {
-  const to = S.to, a = Math.round(+$("sa").value);
-  if (!to || !(a > 0)) throw new Error("Entrez le montant à envoyer.");
-  if (to === S.phone) throw new Error("Choisissez un autre numéro que le vôtre.");
-  const f = Math.round(a * 0.0095), n = names()[to];
-  if (a + f > spendableBal()) throw new Error("Solde principal disponible insuffisant (hors coffres).");
-  if (!await ask("Confirmer le transfert", [["Destinataire", esc(n || fp(to))], ["Montant", fmt(a)], ["Frais", fmt(f)], ["Total débité", fmt(a + f)]], "Envoyer")) return;
-  const res = await api({ action: "transfer", to, amount: a, idem: idem("t", [to, a]) });
-  done("t", [to, a]);
-  const rName = res.recipientName || res.toName || res.name || n || "";
-  addFav(to, rName); $("sa").value = "";
-  pushNotif("Transfert envoyé", fmt(a) + " envoyés à " + (rName || fp(to)) + " (frais : " + fmt(f) + ").", "ok", "Transfert");
-  go("home");
-}); }
+    function renderDashboard(dash) {
+      const u = dash.user;
+      session.user = u;
+      document.getElementById('headerUser').textContent = u.Nom_Prenom + ' • ' + u.Telephone;
+      document.getElementById('balanceDisplay').textContent = Number(u.Solde).toLocaleString('fr-FR') + ' FCFA';
+      document.getElementById('kycBadge').textContent = u.Statut_KYC;
 
-/* ---------- Mobile money & Recharge compte WôyôPay ---------- */
-function setOp(k) {
-  S.op = k;
-  if ($("mol")) { $("mol").innerHTML = logo(k, 38); $("mon").textContent = OPS[k][0]; $("ich").innerHTML = ic("chev"); }
-  if ($("tol")) { $("tol").innerHTML = logo(k, 38); $("ton").textContent = OPS[k][0]; $("tich").innerHTML = ic("chev"); }
-  shut();
-}
-function pickOp() {
-  sheet(`<h3>Choisir un opérateur</h3><div class="set">${["wave", "orange", "mtn", "moov"].map(k => `<button onclick="setOp('${k}')">${logo(k, 40)}<b style="font-weight:600">${OPS[k][0]}</b>${S.op === k ? ic("ok") : ""}</button>`).join("")}</div>`);
-}
-function initTopup() {
-  setOp(S.op);
-  if (!$("tp").value) $("tp").value = S.phone;
-  $("ta").value = "";
-  updateTopupPv();
-}
-function updateTopupPv() {
-  const a = Math.round(+$("ta").value) || 0;
-  const jekoFee = Math.round(a * FEES.jekoCollect);
-  const woyoFee = Math.round(a * FEES.woyoTopupMargin);
-  const totalFee = jekoFee + woyoFee;
-  $("tf").textContent = a
-    ? "Frais (2,0 % : " + fmt(jekoFee) + " Jèko + " + fmt(woyoFee) + " WôyôPay) = " + fmt(totalFee) + " — total débité : " + fmt(a + totalFee) + " (crédité : " + fmt(a) + ")"
-    : "Frais : 2,0 % (1,5 % Jèko + 0,5 % marge WôyôPay)";
-}
-function topup() { act(async () => {
-  const op = S.op, payerPhone = norm($("tp").value), a = Math.round(+$("ta").value);
-  if (!payerPhone) throw new Error("Entrez un numéro Mobile Money valide (10 chiffres).");
-  if (!(a >= 100)) throw new Error("Le montant minimum de recharge est de 100 FCFA.");
-  const jekoFee = Math.round(a * FEES.jekoCollect);
-  const woyoFee = Math.round(a * FEES.woyoTopupMargin);
-  const totalFee = jekoFee + woyoFee;
-  const totalDebit = a + totalFee;
+      const plafond = Number(u.Plafond_Effectif || u.Plafond_Mensuel || 500000);
+      const cumul = Number(u.Cumul_Mois || 0);
+      document.getElementById('plafondText').textContent = cumul.toLocaleString('fr-FR') + ' / ' + plafond.toLocaleString('fr-FR') + ' FCFA';
+      document.getElementById('plafondBar').style.width = Math.min(100, (cumul / plafond) * 100) + '%';
 
-  if (!await ask(
-    "Confirmer la recharge",
-    [
-      ["Opérateur", OPS[op][0]],
-      ["Numéro débité", fp(payerPhone)],
-      ["Montant crédité", fmt(a)],
-      ["Frais (1,5 % + 0,5 %)", fmt(totalFee)],
-      ["Total débité", fmt(totalDebit)]
-    ],
-    "Valider la recharge"
-  )) return;
+      document.getElementById('profileInfo').innerHTML =
+        '<strong>Nom :</strong> ' + u.Nom_Prenom + '<br>' +
+        '<strong>Téléphone :</strong> ' + u.Telephone + '<br>' +
+        '<strong>Statut KYC :</strong> ' + u.Statut_KYC + '<br>' +
+        '<strong>Plafond mensuel :</strong> ' + plafond.toLocaleString('fr-FR') + ' FCFA';
 
-  const v = ["topup", op, payerPhone, a, totalFee];
-  const key = idem("tu", v);
-  const res = await api({
-    action: "float_collect",
-    accountType: "CLIENT",
-    operator: op,
-    payerPhone: payerPhone,
-    phone: payerPhone,
-    amount: a,
-    fee: totalFee,
-    jekoFee: jekoFee,
-    woyoMarginFee: woyoFee,
-    totalAmount: totalDebit,
-    idem: key
-  });
-  done("tu", v);
-  $("ta").value = "";
+      const listEl = document.getElementById('txList');
+      if (!dash.transactions || dash.transactions.length === 0) {
+        listEl.innerHTML = '<span style="color:var(--muted); font-size:0.88rem;">Aucune transaction enregistrée.</span>';
+      } else {
+        listEl.innerHTML = dash.transactions.map(tx =>
+          '<div class="tx-item">' +
+            '<div><strong>' + tx.Type + '</strong><div style="font-size:0.78rem; color:var(--muted);">' + tx.Destinataire + '</div></div>' +
+            '<div style="text-align:right;"><strong>' + Number(tx.Montant).toLocaleString('fr-FR') + ' FCFA</strong><div style="font-size:0.75rem; color:var(--muted);">Frais: ' + Number(tx.Frais || 0).toLocaleString('fr-FR') + '</div></div>' +
+          '</div>'
+        ).join('');
+      }
+    }
 
-  const payUrl = res.paymentUrl || res.url || res.redirectUrl || "";
-  if (payUrl) {
-    window.open(payUrl, "_blank", "noopener");
-  }
-  if (res.ref || res.txId) {
-    sessionStorage.setItem("wp_pending_topup", String(res.ref || res.txId));
-  }
-  pushNotif(
-    "Recharge Mobile Money initiée",
-    "Validez le débit de " + fmt(totalDebit) + " sur " + OPS[op][0] + " (" + fp(payerPhone) + ") pour créditer " + fmt(a) + ".",
-    "ok",
-    "Recharge"
-  );
-  go("home");
-  startPendingPoll();
-}); }
-function mm() { act(async () => {
-  const op = S.op, to = norm($("mp").value), n = $("mn").value.trim(), a = Math.round(+$("ma").value);
-  if (!to || !n || !(a > 0)) throw new Error("Renseignez le nom, le numéro et le montant.");
-  const f = Math.round(a * 0.03);
-  if (a + f > spendableBal()) throw new Error("Solde principal disponible insuffisant (hors coffres).");
-  if (!await ask("Confirmer le transfert", [["Réseau", OPS[op][0]], ["Bénéficiaire", esc(n)], ["Numéro", fp(to)], ["Montant reçu", fmt(a)], ["Frais", fmt(f)], ["Total débité", fmt(a + f)]], "Envoyer")) return;
-  const v = [op, to, n, a];
-  await api({ action: "transfer_mobile", to, name: n, operator: op, amount: a, idem: idem("m", v) });
-  done("m", v); rememberName(to, n); $("ma").value = "";
-  pushNotif("Transfert Mobile Money initié", fmt(a) + " vers " + n + " (" + OPS[op][0] + "). Remboursement automatique si échec.", "ok", "Mobile Money");
-  go("home");
-}); }
+    async function refreshDash() {
+      const dash = await apiCall({ action: 'getDashboard', telephone: session.telephone, pin: session.pin });
+      renderDashboard(dash);
+    }
 
-/* ---------- Scanner / Ma carte ---------- */
-function scanTab(t) {
-  clearInterval(S.tm); stopCam();
-  $("sc-s").hidden = t !== "s"; $("sc-c").hidden = t !== "c";
-  $("v-scan").classList.toggle("lt", t === "c"); $("t-s").classList.toggle("on", t === "s"); $("t-c").classList.toggle("on", t === "c");
-  $("ix").innerHTML = ic("x"); $("mlg").innerHTML = logo("woyopay", 40); $("cnm").textContent = "•••• " + S.phone.slice(-4);
-  if (t === "s") scan(); else qrLoop("cqr", "cpg", 230);
-}
-async function scan() {
-  const st = $("sst");
-  if (!("BarcodeDetector" in window)) { st.textContent = "Le scan n’est pas pris en charge par ce navigateur. Ouvrez WôyôPay dans Chrome."; return; }
-  try {
-    S.cam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-    $("vid").srcObject = S.cam; await $("vid").play();
-    const det = new BarcodeDetector({ formats: ["qr_code"] });
-    S.sc = setInterval(async () => { try { const c = await det.detect($("vid")); if (c.length) { const v = c[0].rawValue; stopCam(); onScan(v); } } catch (e) {} }, 400);
-  } catch (e) { st.textContent = "Autorisez l’appareil photo pour scanner un QR code."; }
-}
-function onScan(v) {
-  const p = v.split("|");
-  if (p.length === 4 && p[0] === "BUSINESS") { S.qr = v; $("payto").textContent = "Paiement au commerçant " + p[1]; $("pa").value = ""; updatePayPv(); go("pay", "Payer"); }
-  else if (p.length === 4 && p[0] === "CLIENT") { const to = norm(p[1]); if (to) { if (p[2]) rememberName(to, p[2]); toAmt(to); } else { toast("QR code non reconnu.", "err"); go("home"); } }
-  else { toast("QR code non reconnu.", "err"); go("home"); }
-}
-function updatePayPv() {
-  const a = Math.round(+$("pa").value) || 0;
-  if (!a) { $("pf").textContent = "Commission marchand : entre 0,20 % et 0,35 %"; return; }
-  const { rate, fee } = calcMerchantFee(a);
-  const pct = (rate * 100).toFixed(2).replace(".", ",");
-  $("pf").textContent = "Commission (" + pct + " %) : " + fmt(fee) + " — total débité : " + fmt(a + fee);
-}
-function pay() { act(async () => {
-  const a = Math.round(+$("pa").value);
-  if (!(a > 0)) throw new Error("Entrez un montant.");
-  const { rate, fee } = calcMerchantFee(a);
-  if (a + fee > spendableBal()) throw new Error("Solde principal disponible insuffisant (hors coffres).");
-  const merch = $("payto").textContent.replace("Paiement au commerçant ", "");
-  const pct = (rate * 100).toFixed(2).replace(".", ",");
-  if (!await ask("Confirmer le paiement", [["Commerçant", esc(merch)], ["Montant", fmt(a)], ["Commission (" + pct + " %)", fmt(fee)], ["Total débité", fmt(a + fee)]], "Payer")) return;
-  await api({ action: "pay_business", qr: S.qr, amount: a, fee: fee, merchantFeeRate: rate, idem: idem("p", [S.qr, a, fee]) });
-  done("p", [S.qr, a, fee]);
-  pushNotif("Paiement marchand validé", fmt(a) + " réglés auprès de " + merch + " (commission : " + fmt(fee) + ").", "ok", "Paiement");
-  go("home");
-}); }
+    function showTab(tab) {
+      document.getElementById('homeView').classList.toggle('hidden', tab !== 'home');
+      document.getElementById('profileView').classList.toggle('hidden', tab !== 'profile');
+      document.getElementById('navHome').classList.toggle('active', tab === 'home');
+      document.getElementById('navProfile').classList.toggle('active', tab === 'profile');
+    }
 
-/* ---------- Paiements (services à venir) ---------- */
-const SERV = [["Factures", [["Canal+", "#111"], ["SODECI", "#2f9e6e"], ["Factures CIE", "#f08a24"], ["CANALBOX", "#e8559b"], ["StarTimes", "#2a6fdb"], ["MySol", "#0b3d2e"], ["Lumos", "#3b3f9e"]]],
-  ["Recharges", [["Crédit", "#0e7a4b"], ["Internet", "#7b4fd0"], ["SOTRA Liberté", "#2f9e6e"], ["SOTRA Abonnement", "#2f9e6e"], ["Pont HKB", "#d9534f"]]],
-  ["Éducation", [["MENAET Inscription", "#3a8f4a"], ["SEDEC Daloa", "#d4a017"], ["Université Polytechnique", "#2a4fa0"], ["L’Ardoise", "#c0392b"]]]];
-function paysList() {
-  const q = $("pq").value.trim().toLowerCase();
-  $("pl").innerHTML = SERV.map(([c, a]) => { a = a.filter(x => x[0].toLowerCase().includes(q)); return a.length ? `<div class="sec">${c}</div><div class="set"><div class="grid4">${a.map(x => `<button class="gi" onclick="toast('Bientôt disponible')"><span class="lg" style="background:${x[1]}">${esc(x[0][0])}</span>${esc(x[0])}</button>`).join("")}</div></div>` : ""; }).join("") || '<p class="mut" style="padding:16px">Aucun service trouvé.</p>';
-}
+    function openSection(sec) {
+      ['recharge', 'transfer', 'qr', 'bills'].forEach(s => {
+        document.getElementById('sec-' + s).classList.toggle('hidden', s !== sec);
+      });
+      if (sec === 'qr') startQrLoop60s();
+      if (sec === 'recharge') loadOperatorsInfo();
+    }
 
-/* ---------- Démarrage & Retour d'onglet ---------- */
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) S.hid = Date.now();
-  else if (S.phone && S.hid && Date.now() - S.hid > 60000 && !["auth", "lock"].includes(S.cur)) lockShow();
-  else if (S.phone && S.token && S.cur === "home") refreshBalanceAndHistory(true).catch(() => {});
-});
-$("lp").value = S.phone;
-S.phone ? lockShow() : go("auth");
-</script>
-<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
+    function selectQuickAmount(montant, btn) {
+      document.getElementById('recAmount').value = montant;
+      document.querySelectorAll('.chip-amount').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      updateRechargeSummary();
+    }
+
+    function updateRechargeSummary() {
+      document.getElementById('rechargeFeeText').textContent = '0 FCFA';
+    }
+
+    async function loadOperatorsInfo() {
+      try {
+        const res = await apiCall({ action: 'getSebpayOperators', country: session.user.Pays || 'CI' });
+        if (Array.isArray(res.operators)) {
+          res.operators.forEach(op => {
+            operatorsOtpMap[op.slug] = { required: !!op.otp_required, ussd: op.ussd_code || '*144*4*4#' };
+          });
+        }
+      } catch (_) {}
+      onOperatorChange();
+    }
+
+    function onOperatorChange() {
+      const op = document.getElementById('recOperator').value;
+      const logo = document.getElementById('opLogo');
+
+      if (op === 'wave') {
+        logo.src = WAVE_LOGO_PRIMARY;
+        logo.onerror = () => { logo.src = WAVE_LOGO_FALLBACK; };
+      } else if (op === 'orange') {
+        logo.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="16" fill="#ff7900"/><text x="40" y="48" font-size="26" font-weight="bold" fill="#fff" text-anchor="middle" font-family="sans-serif">OM</text></svg>');
+      } else if (op === 'mtn') {
+        logo.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="16" fill="#ffcc00"/><text x="40" y="48" font-size="22" font-weight="bold" fill="#000" text-anchor="middle" font-family="sans-serif">MTN</text></svg>');
+      } else {
+        logo.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="16" fill="#0066b3"/><text x="40" y="48" font-size="20" font-weight="bold" fill="#fff" text-anchor="middle" font-family="sans-serif">MOOV</text></svg>');
+      }
+
+      const info = operatorsOtpMap[op] || { required: false, ussd: '' };
+      const box = document.getElementById('ussdHint');
+      box.classList.toggle('hidden', !info.required);
+      if (info.required) {
+        document.getElementById('ussdCodeText').textContent = info.ussd || '*144*4*4#';
+      }
+    }
+
+    async function doRecharge() {
+      try {
+        const res = await apiCall({
+          action: 'rechargeSebpay',
+          telephone: session.telephone,
+          pin: session.pin,
+          sourcePhone: document.getElementById('recSourcePhone').value,
+          amount: Number(document.getElementById('recAmount').value),
+          operator: document.getElementById('recOperator').value,
+          country: session.user.Pays || 'CI',
+          otpCode: document.getElementById('recOtp').value
+        });
+        toast(res.message);
+        await refreshDash();
+      } catch (e) { toast(e.message); }
+    }
+
+    async function doTransfer() {
+      try {
+        const res = await apiCall({
+          action: 'transfer',
+          telephone: session.telephone,
+          pin: session.pin,
+          channel: document.getElementById('trChannel').value,
+          destinataire: document.getElementById('trDest').value,
+          qrToken: document.getElementById('trQrToken').value,
+          amount: Number(document.getElementById('trAmount').value)
+        });
+        toast('Transfert réussi (Frais : ' + Number(res.frais).toLocaleString('fr-FR') + ' FCFA).');
+        await refreshDash();
+      } catch (e) { toast(e.message); }
+    }
+
+    async function doPayBill() {
+      try {
+        const res = await apiCall({
+          action: 'payBill',
+          telephone: session.telephone,
+          pin: session.pin,
+          service: document.getElementById('billService').value,
+          reference: document.getElementById('billRef').value,
+          amount: Number(document.getElementById('billAmount').value)
+        });
+        toast(res.message);
+        await refreshDash();
+      } catch (e) { toast(e.message); }
+    }
+
+    async function refreshQr60s() {
+      try {
+        const res = await apiCall({
+          action: 'generateQr',
+          telephone: session.telephone,
+          pin: session.pin,
+          typeQr: 'RECEPTION_CLIENT'
+        });
+        const container = document.getElementById('qrcodeContainer');
+        container.innerHTML = '';
+        new QRCode(container, { text: res.qrData, width: 180, height: 180 });
+
+        let left = res.expiresInSeconds || 60;
+        document.getElementById('qrTimer').textContent = 'Expire dans ' + left + 's';
+        clearInterval(countdownInterval);
+        countdownInterval = setInterval(() => {
+          left--;
+          if (left <= 0) {
+            clearInterval(countdownInterval);
+            document.getElementById('qrTimer').textContent = 'Actualisation...';
+          } else {
+            document.getElementById('qrTimer').textContent = 'Expire dans ' + left + 's';
+          }
+        }, 1000);
+      } catch (e) { toast(e.message); }
+    }
+
+    function startQrLoop60s() {
+      clearInterval(qrInterval);
+      refreshQr60s();
+      qrInterval = setInterval(refreshQr60s, 60000);
+    }
+
+    async function startQrScanner() {
+      const stream = await requestCameraPermission(false);
+      if (!stream) return;
+      const vid = document.getElementById('scanVideo');
+      vid.srcObject = stream;
+      vid.classList.remove('hidden');
+      if ('BarcodeDetector' in window) {
+        const detector = new BarcodeDetector({ formats: ['qr_code'] });
+        const scanLoop = async () => {
+          if (vid.classList.contains('hidden')) return;
+          try {
+            const codes = await detector.detect(vid);
+            if (codes.length > 0) {
+              const parsed = JSON.parse(codes[0].rawValue);
+              document.getElementById('trDest').value = parsed.phone || '';
+              document.getElementById('trQrToken').value = parsed.token || '';
+              vid.classList.add('hidden');
+              stream.getTracks().forEach(t => t.stop());
+              toast('QR scanné : ' + (parsed.name || parsed.phone));
+              return;
+            }
+          } catch (_) {}
+          requestAnimationFrame(scanLoop);
+        };
+        scanLoop();
+      } else {
+        toast('Caméra ouverte : saisissez le numéro ou collez le jeton QR.');
+      }
+    }
+
+    async function captureIdPhoto() {
+      const stream = await requestCameraPermission(false);
+      if (!stream) return;
+      const vid = document.getElementById('kycVideo');
+      const canvas = document.getElementById('kycCanvas');
+      vid.srcObject = stream;
+      vid.classList.remove('hidden');
+      setTimeout(() => {
+        canvas.width = vid.videoWidth || 640;
+        canvas.height = vid.videoHeight || 480;
+        canvas.getContext('2d').drawImage(vid, 0, 0, canvas.width, canvas.height);
+        capturedIdBase64 = canvas.toDataURL('image/jpeg', 0.7);
+        canvas.classList.remove('hidden');
+        vid.classList.add('hidden');
+        stream.getTracks().forEach(t => t.stop());
+        toast('Photo de la pièce capturée.');
+      }, 1500);
+    }
+
+    async function doSubmitKyc() {
+      try {
+        const res = await apiCall({
+          action: 'submitKyc',
+          telephone: session.telephone,
+          pin: session.pin,
+          nomSurPiece: document.getElementById('kycName').value,
+          photoIdBase64: capturedIdBase64
+        });
+        toast(res.message);
+        await refreshDash();
+      } catch (e) { toast(e.message); }
+    }
+  </script>
 </body>
 </html>
