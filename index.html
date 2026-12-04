@@ -51,7 +51,9 @@ input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1p
 /* Accueil */
 .top{background:linear-gradient(160deg,var(--ink),var(--ink2));color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 112px;text-align:center;border-radius:0 0 30px 30px}
 .tr{display:flex;justify-content:space-between;align-items:center}
-.circ{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);border:0;color:#fff;font-size:20px;display:grid;place-items:center}
+.tr-r{display:flex;align-items:center;gap:8px}
+.circ{position:relative;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);border:0;color:#fff;font-size:20px;display:grid;place-items:center}
+.nbadge{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--out);color:#fff;font-size:11px;font-weight:800;line-height:19px;text-align:center;border:2px solid var(--ink)}
 .chip{background:#fff;color:var(--ink);border-radius:20px;padding:7px 13px;font-weight:700;font-size:14px}
 .bal{font-size:46px;font-weight:800;letter-spacing:-1px;margin-top:12px;display:flex;justify-content:center;align-items:center;gap:10px}
 .bal small{font-size:24px}.bal button{background:none;border:0;font-size:24px;opacity:.85;display:grid;place-items:center}
@@ -84,6 +86,14 @@ input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1p
 .who{display:flex;align-items:center;gap:12px;margin-bottom:6px}.who b{font-size:18px}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;padding:14px 8px}
 .gi{background:none;border:0;text-align:center;font-size:13px;font-weight:600}.gi .lg{width:56px;height:56px;margin:0 auto 6px;border-radius:16px;font-size:22px}
+/* Centre de notifications */
+.nitem{display:flex;gap:12px;align-items:flex-start;padding:14px;background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:10px}
+.nitem.unread{border-left:4px solid var(--gold);background:#fffdf6}
+.nitem i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none;font-size:17px}
+.nitem .ntop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.nitem b{font-size:15px;color:var(--ink)}
+.nitem time{font-size:12px;color:var(--mut);white-space:nowrap}
+.nitem p{font-size:14px;color:#34433c;margin-top:4px;line-height:1.4}
 /* Scanner / Ma carte */
 .full{position:fixed;inset:0;max-width:none;z-index:8;background:#0b0f0d;color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
 .full.lt{background:#fff;color:var(--ink)}
@@ -151,7 +161,13 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
 <!-- Accueil -->
 <section id="v-home" class="scr" hidden>
   <div class="top">
-    <div class="tr"><button class="circ" onclick="go('set','Réglages')" aria-label="Réglages" id="igear"></button><span class="chip" id="chip"></span></div>
+    <div class="tr">
+      <button class="circ" onclick="go('set','Réglages')" aria-label="Réglages" id="igear"></button>
+      <div class="tr-r">
+        <button class="circ" onclick="go('notif','Notifications')" aria-label="Notifications" id="ibell"><span id="nbadge" class="nbadge" hidden>0</span></button>
+        <span class="chip" id="chip"></span>
+      </div>
+    </div>
     <div class="bal"><span id="bal">…</span><button onclick="toggle()" aria-label="Afficher ou masquer le solde" id="eye"></button></div>
   </div>
   <div class="qc"><div class="qp">
@@ -161,6 +177,18 @@ video{width:min(86vw,360px);aspect-ratio:1;object-fit:cover;border-radius:32px;b
   </div></div>
   <div class="tiles" id="tiles"></div>
   <div class="hist"><h3>Historique</h3><div id="hl"></div></div>
+</section>
+
+<!-- Notifications -->
+<section id="v-notif" class="scr v" hidden>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <span class="mut" id="ncount">0 notification</span>
+    <div style="display:flex;gap:8px">
+      <button type="button" onclick="playNotifSound()" style="border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:12px;font-size:13px;font-weight:600">Tester le son</button>
+      <button type="button" onclick="clearNotifs()" style="border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:12px;font-size:13px;font-weight:600;color:var(--out)">Tout effacer</button>
+    </div>
+  </div>
+  <div id="nlist"></div>
 </section>
 
 <!-- Recharger -->
@@ -324,7 +352,8 @@ const IC = {
   pin: "M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0zM12 13a3 3 0 100-6 3 3 0 000 6z", up: "M12 19V5M5 12l7-7 7 7", back: "M19 12H5M12 19l-7-7 7-7",
   fp: "M12 11v4a8 8 0 01-1.5 4.5M7.5 7.5A6 6 0 0118 10v3M6 11v2a10 10 0 002 6M9 10a3 3 0 016 0v5a14 14 0 01-1 3M3 11a9 9 0 0114-7.5",
   ok: "M20 6L9 17l-5-5", err: "M12 8v5M12 17h.01", info: "M12 8h.01M11 12h1v5h1", edit: "M3 21l3-1 12-12-2-2L4 18zM14 6l2 2",
-  user2: "M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM19 8v6M22 11h-6"
+  user2: "M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM19 8v6M22 11h-6",
+  bell: "M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"
 };
 const ic = k => `<svg class="i" viewBox="0 0 24 24"><path d="${IC[k]}"/></svg>`;
 
@@ -351,8 +380,148 @@ function formatAccParty(raw, fallbackName) {
   return s;
 }
 
-/* ---------- Notifications et feuilles ---------- */
-function toast(m, t) { t = t || "info"; const e = $("toast"); e.className = t; e.innerHTML = `<i>${ic(t === "ok" ? "ok" : t === "err" ? "x" : "info")}</i><span>${esc(m)}</span>`; e.hidden = false; clearTimeout(S.tt); S.tt = setTimeout(() => e.hidden = true, 3200); }
+/* ---------- Centre de notifications + Alerte sonore ---------- */
+const NOTIF_KEY = "wp_notifs_v1";
+const SEEN_TX_KEY = "wp_seen_tx_v1";
+const SEEN_ANN_KEY = "wp_seen_ann_v1";
+let NOTIFS = [];
+let UNREAD_NOTIFS = 0;
+let WP_AUDIO_CTX = null;
+
+function initAudioUnlock() {
+  const unlock = () => {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!WP_AUDIO_CTX) WP_AUDIO_CTX = new Ctx();
+      if (WP_AUDIO_CTX.state === "suspended") WP_AUDIO_CTX.resume();
+    } catch (_) {}
+  };
+  document.addEventListener("pointerdown", unlock, { passive: true });
+  document.addEventListener("keydown", unlock, { passive: true });
+}
+
+function playNotifSound() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!WP_AUDIO_CTX) WP_AUDIO_CTX = new Ctx();
+    if (WP_AUDIO_CTX.state === "suspended") WP_AUDIO_CTX.resume();
+
+    const now = WP_AUDIO_CTX.currentTime;
+    const osc = WP_AUDIO_CTX.createOscillator();
+    const gain = WP_AUDIO_CTX.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(784, now);
+    osc.frequency.setValueAtTime(1046.5, now + 0.11);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.24, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+    osc.connect(gain);
+    gain.connect(WP_AUDIO_CTX.destination);
+    osc.start(now);
+    osc.stop(now + 0.38);
+  } catch (_) {}
+}
+
+function loadNotifs() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(NOTIF_KEY) || "{}");
+    NOTIFS = Array.isArray(raw.items) ? raw.items : [];
+    UNREAD_NOTIFS = Number(raw.unread || 0);
+  } catch (_) {
+    NOTIFS = [];
+    UNREAD_NOTIFS = 0;
+  }
+}
+
+function saveNotifs() {
+  try {
+    localStorage.setItem(NOTIF_KEY, JSON.stringify({
+      items: NOTIFS.slice(0, 60),
+      unread: UNREAD_NOTIFS
+    }));
+  } catch (_) {}
+}
+
+function updateBellBadge() {
+  const b = $("nbadge");
+  if (!b) return;
+  b.textContent = UNREAD_NOTIFS > 99 ? "99+" : String(UNREAD_NOTIFS);
+  b.hidden = UNREAD_NOTIFS <= 0;
+}
+
+function renderNotifList() {
+  const list = $("nlist");
+  const count = $("ncount");
+  if (count) count.textContent = NOTIFS.length + (NOTIFS.length > 1 ? " notifications" : " notification");
+  if (!list) return;
+  if (!NOTIFS.length) {
+    list.innerHTML = '<div class="card"><p class="mut" style="text-align:center;padding:12px 0">Aucune notification pour le moment.</p></div>';
+    return;
+  }
+  const bgMap = { ok: "var(--in)", err: "var(--out)", info: "var(--ink2)" };
+  const icMap = { ok: "ok", err: "x", info: "bell" };
+  list.innerHTML = NOTIFS.map(n => `
+    <div class="nitem ${n.unread ? "unread" : ""}">
+      <i style="background:${bgMap[n.type] || bgMap.info}">${ic(icMap[n.type] || "bell")}</i>
+      <div style="flex:1;min-width:0">
+        <div class="ntop"><b>${esc(n.title)}</b><time>${esc(n.time)}</time></div>
+        <p>${esc(n.body)}</p>
+      </div>
+    </div>
+  `).join("");
+}
+
+function addNotification(title, body, type = "info", withSound = true) {
+  const d = new Date();
+  const time = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  NOTIFS.unshift({
+    id: uuid(),
+    title: String(title || "WôyôPay"),
+    body: String(body || ""),
+    type: type,
+    time: time,
+    unread: S.cur !== "notif"
+  });
+  if (S.cur !== "notif") UNREAD_NOTIFS += 1;
+  saveNotifs();
+  updateBellBadge();
+  if (S.cur === "notif") renderNotifList();
+  if (withSound) playNotifSound();
+}
+
+function markAllNotifsRead() {
+  UNREAD_NOTIFS = 0;
+  NOTIFS.forEach(n => { n.unread = false; });
+  saveNotifs();
+  updateBellBadge();
+  renderNotifList();
+}
+
+function clearNotifs() {
+  NOTIFS = [];
+  UNREAD_NOTIFS = 0;
+  saveNotifs();
+  updateBellBadge();
+  renderNotifList();
+}
+
+/* ---------- Notifications toast et feuilles ---------- */
+function toast(m, t) {
+  t = t || "info";
+  const e = $("toast");
+  e.className = t;
+  e.innerHTML = `<i>${ic(t === "ok" ? "ok" : t === "err" ? "x" : "info")}</i><span>${esc(m)}</span>`;
+  e.hidden = false;
+  clearTimeout(S.tt);
+  S.tt = setTimeout(() => e.hidden = true, 3200);
+  if (t === "ok" || t === "err") {
+    addNotification(t === "ok" ? "Confirmation" : "Alerte", m, t, true);
+  }
+}
 function sheet(h) { S.cancel = null; $("sh").innerHTML = h; $("ov").hidden = false; }
 function shut() { $("ov").hidden = true; }
 function ask(title, rows, ok) {
@@ -412,6 +581,7 @@ function go(v, t) {
   $("title").textContent = t || "";
   scrollTo(0, 0);
   if (v === "home") home();
+  if (v === "notif") markAllNotifsRead();
   if (v === "rec") { setOp(S.op, "rec"); if (!$("rp2").value && S.phone) $("rp2").value = S.phone; $("ra").value = ""; pvRec(); }
   if (v === "scan") scanTab(S.qrOnly ? "s" : "s");
   if (v === "set") settings();
@@ -530,7 +700,7 @@ function chPin() { act(async () => {
 function invite() { const d = { title: "WôyôPay", text: "Rejoins-moi sur WôyôPay pour envoyer et recevoir de l’argent.", url: location.origin }; if (navigator.share) navigator.share(d).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(d.url); toast("Lien copié.", "ok"); } }
 
 /* ---------- Accueil & Reçus (Image PNG + Partage direct) ---------- */
-const LB = { TRANSFER: "Transfert WôyôPay", DEPOSIT: "Rechargement / Dépôt", JEKO_COLLECT: "Rechargement Mobile Money", WITHDRAW: "Retrait chez un point de vente", PAY: "Paiement commerçant", B2C: "Reçu du compte Business", PAYOUT_HOLD: "Transfert mobile money", JEKO_TRANSFER: "Transfert mobile money", PAYOUT_REFUND: "Remboursement" };
+const LB = { TRANSFER: "Transfert WôyôPay", DEPOSIT: "Rechargement / Dépôt", JEKO_COLLECT: "Rechargement Mobile Money", FLOAT_IN: "Rechargement Mobile Money", WITHDRAW: "Retrait chez un point de vente", PAY: "Paiement commerçant", B2C: "Reçu du compte Business", PAYOUT_HOLD: "Transfert mobile money", JEKO_TRANSFER: "Transfert mobile money", PAYOUT_REFUND: "Remboursement" };
 const TILES = [
   ["plus", "Recharger", "#e1e8fb", "go('rec','Recharger mon compte')"],
   ["transfer", "Transfert", "#dff3e8", "go('send','Transfert d’argent')"],
@@ -859,6 +1029,24 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 function paint() { $("bal").innerHTML = S.hide ? "••••" : F(S.bal) + "<small> F</small>"; $("eye").innerHTML = ic(S.hide ? "eyeoff" : "eye"); }
 function toggle() { S.hide = !S.hide; localStorage.setItem("wp_h", S.hide ? "1" : "0"); paint(); }
 
+async function checkAnnouncements() {
+  try {
+    const res = await api({ action: "announcements" });
+    const items = Array.isArray(res.items) ? res.items : [];
+    if (!items.length) return;
+    const seen = new Set(jget(SEEN_ANN_KEY));
+    let added = false;
+    items.forEach(it => {
+      const id = String(it.id || it.title || "");
+      if (!id || seen.has(id)) return;
+      seen.add(id);
+      added = true;
+      addNotification(it.title || "Message WôyôPay", it.message || "", "info", true);
+    });
+    if (added) localStorage.setItem(SEEN_ANN_KEY, JSON.stringify([...seen].slice(-100)));
+  } catch (_) {}
+}
+
 async function syncHomeData() {
   if (S.cur !== "home" || !S.token || document.hidden) return;
   try {
@@ -868,12 +1056,45 @@ async function syncHomeData() {
     if (b.name) { S.name = String(b.name).trim(); localStorage.setItem("wp_n", S.name); }
     paint();
     const h = await api({ action: "history", type: "CLIENT" });
-    $("hl").innerHTML = rows(h.items || []);
+    const items = h.items || [];
+    $("hl").innerHTML = rows(items);
+
+    /* Détection des nouvelles transactions entrantes pour notification + son */
+    const seenRaw = localStorage.getItem(SEEN_TX_KEY);
+    const seenSet = new Set(seenRaw ? JSON.parse(seenRaw) : []);
+    const me = "CLIENT_" + S.phone;
+    if (seenRaw === null) {
+      items.forEach(tx => { if (tx.TxId || tx.Id) seenSet.add(String(tx.TxId || tx.Id)); });
+      localStorage.setItem(SEEN_TX_KEY, JSON.stringify([...seenSet].slice(-200)));
+    } else {
+      let updated = false;
+      items.forEach(tx => {
+        const id = String(tx.TxId || tx.Id || "");
+        if (!id || seenSet.has(id)) return;
+        seenSet.add(id);
+        updated = true;
+        if (tx.ToAcc === me) {
+          const sender = formatAccParty(tx.FromAcc, tx.FromName);
+          addNotification(
+            "Argent reçu : +" + fmt(tx.Amount || 0),
+            (LB[tx.Type] || "Crédit") + (sender ? " de " + sender : ""),
+            "ok",
+            true
+          );
+        }
+      });
+      if (updated) localStorage.setItem(SEEN_TX_KEY, JSON.stringify([...seenSet].slice(-200)));
+    }
+    checkAnnouncements();
   } catch (_) {}
 }
 
 function home() {
-  $("chip").textContent = "•••• " + S.phone.slice(-4); $("igear").innerHTML = ic("sliders"); $("iscan").innerHTML = ic("scan");
+  $("chip").textContent = "•••• " + S.phone.slice(-4);
+  $("igear").innerHTML = ic("sliders");
+  $("ibell").innerHTML = ic("bell") + `<span id="nbadge" class="nbadge" hidden>0</span>`;
+  updateBellBadge();
+  $("iscan").innerHTML = ic("scan");
   $("tiles").innerHTML = TILES.map(t => `<button class="tile ${t[3] ? "" : "soon"}" onclick="${t[3] || "toast('Bientôt disponible')"}"><i style="background:${t[2]}">${ic(t[0])}</i>${t[1]}</button>`).join("");
   paint();
   setTimeout(() => { if (S.cur === "home") qrLoop("qrbox", "pg", 216); }, 0);
@@ -921,7 +1142,7 @@ function recharge() { act(async () => {
 /* ---------- Réglages & plafonds ---------- */
 function settings() {
   const R = (i, t, a, e) => `<button onclick="${a}">${ic(i)}${t}${e ? `<em>${e}</em>` : ""}</button>`;
-  $("s1").innerHTML = R("phone", "Mon numéro", "", fp(S.phone)) + R("chart", "Plafonds du compte", "go('lim','Plafonds du compte')") + R("up", "Déplafonner mon compte", "go('kyc','Déplafonner mon compte')");
+  $("s1").innerHTML = R("phone", "Mon numéro", "", fp(S.phone)) + R("bell", "Notifications", "go('notif','Notifications')", UNREAD_NOTIFS ? UNREAD_NOTIFS + " non lue(s)" : "") + R("chart", "Plafonds du compte", "go('lim','Plafonds du compte')") + R("up", "Déplafonner mon compte", "go('kyc','Déplafonner mon compte')");
   $("s2").innerHTML = R("share", "Inviter un ami à rejoindre WôyôPay", "invite()");
   $("s3").innerHTML = R("phone", "Contacter le service client", "toast('Bientôt disponible')", "Bientôt") + R("pin", "Trouver un point de vente", "toast('Bientôt disponible')", "Bientôt");
   $("s4").innerHTML = R("lock", "Modifier mon code secret", "go('pin','Code secret')") + (window.PublicKeyCredential && !localStorage.getItem("wp_b") ? R("fp", "Activer l’empreinte", "bioEnable()") : "");
@@ -1075,6 +1296,8 @@ function paysList() {
 }
 
 /* ---------- Démarrage ---------- */
+initAudioUnlock();
+loadNotifs();
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) S.hid = Date.now();
   else if (S.phone && S.hid && Date.now() - S.hid > 60000 && !["auth", "lock"].includes(S.cur)) lockShow();
