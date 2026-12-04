@@ -20,7 +20,9 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
 input{width:100%;padding:15px;font-size:17px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
 input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
-.b{width:100%;margin-top:16px;padding:16px;border:0;border-radius:16px;background:var(--ink);color:#fff;font-size:17px;font-weight:700}
+.b{width:100%;margin-top:14px;padding:15px;border:0;border-radius:16px;background:var(--ink);color:#fff;font-size:16px;font-weight:700}
+.b-gold{background:var(--gold);color:var(--ink)}
+.b-out{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
 .l{width:100%;margin-top:8px;padding:12px;border:0;background:none;font-size:16px;text-decoration:underline}
 .pv{margin-top:12px;padding:10px 12px;background:#f1f4ee;border-radius:12px;font-size:14px;color:var(--mut)}
 .mut{color:var(--mut);font-size:14px}
@@ -76,7 +78,7 @@ input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1p
 .ct small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
 .av{width:44px;height:44px;border-radius:50%;background:#e4ece7;display:grid;place-items:center;font-weight:800;color:var(--ink2);flex:none}
 .ac{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--gold);display:grid;place-items:center;font-size:22px;flex:none}
-.kv{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:16px}.kv span{color:var(--mut)}.kv:last-of-type{border:0}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}.kv span{color:var(--mut)}.kv b{text-align:right}.kv:last-of-type{border:0}
 .pick{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-size:17px;text-align:left}
 .pick b{flex:1}
 .who{display:flex;align-items:center;gap:12px;margin-bottom:6px}.who b{font-size:18px}
@@ -527,7 +529,7 @@ function chPin() { act(async () => {
 }); }
 function invite() { const d = { title: "WôyôPay", text: "Rejoins-moi sur WôyôPay pour envoyer et recevoir de l’argent.", url: location.origin }; if (navigator.share) navigator.share(d).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(d.url); toast("Lien copié.", "ok"); } }
 
-/* ---------- Accueil & Reçus ---------- */
+/* ---------- Accueil & Reçus (Image PNG + Partage direct) ---------- */
 const LB = { TRANSFER: "Transfert WôyôPay", DEPOSIT: "Rechargement / Dépôt", JEKO_COLLECT: "Rechargement Mobile Money", WITHDRAW: "Retrait chez un point de vente", PAY: "Paiement commerçant", B2C: "Reçu du compte Business", PAYOUT_HOLD: "Transfert mobile money", JEKO_TRANSFER: "Transfert mobile money", PAYOUT_REFUND: "Remboursement" };
 const TILES = [
   ["plus", "Recharger", "#e1e8fb", "go('rec','Recharger mon compte')"],
@@ -554,6 +556,36 @@ function getReceiptParties(t) {
   };
 }
 
+function getReceiptData(idx) {
+  const t = TX_CACHE[idx];
+  if (!t) return null;
+  const parties = getReceiptParties(t);
+  const out = parties.out;
+  const txRef = String(t.TxId || t.Id || ("WP-" + (idx + 1)));
+  const label = String(LB[t.Type] || t.Type || "Opération");
+  const amt = Number(t.Amount || 0);
+  const fee = Number(t.Fee || 0);
+  const total = amt + (out && t.Type === "TRANSFER" ? fee : 0);
+  const dateObj = t.Ts ? new Date(t.Ts) : new Date();
+  const dateStr = isNaN(dateObj.getTime()) ? String(t.Ts || "") : dateObj.toLocaleString("fr-FR");
+  const statusTxt = String(t.Status || "OK");
+  const details = [
+    ["Opération", label],
+    ["Date et heure", dateStr]
+  ];
+  if (parties.sender) details.push(["Expéditeur", parties.sender]);
+  if (parties.recipient) details.push(["Destinataire", parties.recipient]);
+  details.push(["Montant net", F(amt) + " FCFA"]);
+  details.push(["Frais (0,5 %)", F(fee) + " FCFA"]);
+  details.push(["Statut", statusTxt]);
+
+  return {
+    txRef, label, amt, fee, total, out, dateStr, statusTxt, details,
+    heroAmt: (out ? "−" : "+") + F(total) + " FCFA",
+    heroLbl: out ? "Montant débité" : "Montant reçu"
+  };
+}
+
 function rows(a) {
   TX_CACHE = Array.isArray(a) ? a : [];
   if (!TX_CACHE.length) return '<p class="mut" style="padding:16px 0">Aucune opération pour le moment. Cliquez sur Recharger pour alimenter votre compte.</p>';
@@ -568,49 +600,219 @@ function rows(a) {
 }
 
 function openReceipt(idx) {
-  const t = TX_CACHE[idx];
-  if (!t) return;
-  const parties = getReceiptParties(t);
-  const out = parties.out;
-  const txRef = esc(t.TxId || t.Id || ("WP-" + (idx + 1)));
-  const label = esc(LB[t.Type] || t.Type || "Opération");
-  const amt = Number(t.Amount || 0);
-  const fee = Number(t.Fee || 0);
-  const total = amt + (out && t.Type === "TRANSFER" ? fee : 0);
-  const dateObj = t.Ts ? new Date(t.Ts) : new Date();
-  const dateStr = isNaN(dateObj.getTime()) ? String(t.Ts || "") : dateObj.toLocaleString("fr-FR");
-
+  const d = getReceiptData(idx);
+  if (!d) return;
   sheet(`
     <h3>Reçu de transaction</h3>
-    <div class="kv"><span>Référence</span><b>${txRef}</b></div>
-    <div class="kv"><span>Type</span><b>${label}</b></div>
-    <div class="kv"><span>Date</span><b>${esc(dateStr)}</b></div>
-    ${parties.sender ? `<div class="kv"><span>Expéditeur</span><b>${esc(parties.sender)}</b></div>` : ""}
-    ${parties.recipient ? `<div class="kv"><span>Destinataire</span><b>${esc(parties.recipient)}</b></div>` : ""}
-    <div class="kv"><span>Montant</span><b>${F(amt)} FCFA</b></div>
-    <div class="kv"><span>Frais (0,5 %)</span><b>${F(fee)} FCFA</b></div>
-    <div class="kv"><span>Total</span><b>${out ? "−" : "+"}${F(total)} FCFA</b></div>
-    <div class="kv"><span>Statut</span><b>${esc(t.Status || "OK")}</b></div>
-    <button class="b" onclick="downloadReceipt(${idx})">Télécharger le reçu</button>
+    ${d.details.map(x => `<div class="kv"><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join("")}
+    <div class="kv"><span>Total opération</span><b>${esc(d.heroAmt)}</b></div>
+    <div class="kv"><span>Référence</span><b>${esc(d.txRef)}</b></div>
+    <button class="b b-gold" onclick="shareReceiptPng(${idx})">Partager le reçu (Image)</button>
+    <button class="b" onclick="downloadReceiptPng(${idx})">Télécharger le reçu (PNG)</button>
+    <button class="b b-out" onclick="printReceiptPdf(${idx})">Imprimer / Enregistrer en PDF</button>
     <button class="l" onclick="shut()">Fermer</button>
   `);
 }
 
-function downloadReceipt(idx) {
-  const t = TX_CACHE[idx];
-  if (!t) return;
-  const parties = getReceiptParties(t);
-  const out = parties.out;
-  const txRef = esc(t.TxId || t.Id || ("WP-" + (idx + 1)));
-  const label = esc(LB[t.Type] || t.Type || "Opération");
-  const amt = Number(t.Amount || 0);
-  const fee = Number(t.Fee || 0);
-  const total = amt + (out && t.Type === "TRANSFER" ? fee : 0);
-  const dateObj = t.Ts ? new Date(t.Ts) : new Date();
-  const dateStr = isNaN(dateObj.getTime()) ? String(t.Ts || "") : dateObj.toLocaleString("fr-FR");
-  const statusTxt = esc(t.Status || "OK");
+function buildReceiptCanvas(d) {
+  const W = 840, H = 1080, scale = 2;
+  const cv = document.createElement("canvas");
+  cv.width = W * scale;
+  cv.height = H * scale;
+  const g = cv.getContext("2d");
+  g.scale(scale, scale);
 
-  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reçu WôyôPay — ${txRef}</title>
+  const rr = (x, y, w, h, r) => {
+    g.beginPath();
+    if (g.roundRect) g.roundRect(x, y, w, h, r);
+    else g.rect(x, y, w, h);
+  };
+
+  /* Fond externe */
+  g.fillStyle = "#e9ede7";
+  g.fillRect(0, 0, W, H);
+
+  /* Carte principale */
+  const cx = 48, cy = 48, cw = W - 96, ch = H - 96;
+  g.save();
+  g.shadowColor = "rgba(16, 38, 30, 0.14)";
+  g.shadowBlur = 32;
+  g.shadowOffsetY = 12;
+  rr(cx, cy, cw, ch, 36);
+  g.fillStyle = "#ffffff";
+  g.fill();
+  g.restore();
+
+  /* Clip sur la carte */
+  g.save();
+  rr(cx, cy, cw, ch, 36);
+  g.clip();
+
+  /* En-tête dégradé vert WôyôPay */
+  const headH = 310;
+  const grad = g.createLinearGradient(cx, cy, cx + cw, cy + headH);
+  grad.addColorStop(0, "#10261e");
+  grad.addColorStop(1, "#1c4a37");
+  g.fillStyle = grad;
+  g.fillRect(cx, cy, cw, headH);
+
+  /* Marque WôyôPay */
+  g.fillStyle = "#ffffff";
+  g.font = "800 38px system-ui, -apple-system, sans-serif";
+  g.fillText("Wôyô", cx + 44, cy + 78);
+  const wWidth = g.measureText("Wôyô").width;
+  rr(cx + 52 + wWidth, cy + 44, 86, 44, 12);
+  g.fillStyle = "#f5b700";
+  g.fill();
+  g.fillStyle = "#10261e";
+  g.font = "800 32px system-ui, -apple-system, sans-serif";
+  g.fillText("Pay", cx + 65 + wWidth, cy + 77);
+
+  /* Badge statut */
+  const badgeText = d.statusTxt.toUpperCase();
+  g.font = "700 20px system-ui, -apple-system, sans-serif";
+  const bw = Math.max(110, g.measureText(badgeText).width + 36);
+  rr(cx + cw - 44 - bw, cy + 46, bw, 40, 20);
+  g.fillStyle = "rgba(245, 183, 0, 0.2)";
+  g.fill();
+  g.lineWidth = 2;
+  g.strokeStyle = "rgba(245, 183, 0, 0.65)";
+  g.stroke();
+  g.fillStyle = "#ffd54f";
+  g.textAlign = "center";
+  g.fillText(badgeText, cx + cw - 44 - bw / 2, cy + 73);
+  g.textAlign = "left";
+
+  /* Montant principal */
+  g.fillStyle = "#b9cbc2";
+  g.font = "700 20px system-ui, -apple-system, sans-serif";
+  g.fillText(d.heroLbl.toUpperCase(), cx + 44, cy + 145);
+
+  g.fillStyle = "#ffffff";
+  g.font = "800 56px system-ui, -apple-system, sans-serif";
+  g.fillText(d.heroAmt, cx + 44, cy + 212);
+
+  g.fillStyle = "#a8bfb4";
+  g.font = "600 21px ui-monospace, SFMono-Regular, Menlo, monospace";
+  g.fillText("Réf. " + d.txRef, cx + 44, cy + 258);
+
+  /* Section détails */
+  let y = cy + headH + 46;
+  g.fillStyle = "#6b776f";
+  g.font = "700 19px system-ui, -apple-system, sans-serif";
+  g.fillText("DÉTAILS DE L’OPÉRATION", cx + 44, y);
+  y += 28;
+
+  for (const [k, v] of d.details) {
+    y += 38;
+    g.fillStyle = "#6b776f";
+    g.font = "500 23px system-ui, -apple-system, sans-serif";
+    g.fillText(k, cx + 44, y);
+
+    g.fillStyle = "#10261e";
+    g.font = "700 23px system-ui, -apple-system, sans-serif";
+    g.textAlign = "right";
+    const maxValW = cw - 280;
+    let valDraw = String(v);
+    while (g.measureText(valDraw).width > maxValW && valDraw.length > 6) {
+      valDraw = valDraw.slice(0, -2) + "…";
+    }
+    g.fillText(valDraw, cx + cw - 44, y);
+    g.textAlign = "left";
+
+    y += 18;
+    g.strokeStyle = "#e7ece4";
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.moveTo(cx + 44, y);
+    g.lineTo(cx + cw - 44, y);
+    g.stroke();
+  }
+
+  /* Encadré Total */
+  y += 24;
+  rr(cx + 44, y, cw - 88, 76, 20);
+  g.fillStyle = "#f4f7f2";
+  g.fill();
+  g.strokeStyle = "#dfe6dc";
+  g.stroke();
+
+  g.fillStyle = "#10261e";
+  g.font = "700 24px system-ui, -apple-system, sans-serif";
+  g.fillText("Total opération", cx + 68, y + 47);
+
+  g.fillStyle = d.out ? "#10261e" : "#0e7a4b";
+  g.font = "800 28px system-ui, -apple-system, sans-serif";
+  g.textAlign = "right";
+  g.fillText(d.heroAmt, cx + cw - 68, y + 48);
+  g.textAlign = "left";
+
+  /* Pied de reçu */
+  const footY = cy + ch - 36;
+  g.fillStyle = "#7a867e";
+  g.font = "500 19px system-ui, -apple-system, sans-serif";
+  g.fillText("WôyôPay · Abidjan", cx + 44, footY);
+  g.textAlign = "right";
+  g.fillText("Reçu officiel", cx + cw - 44, footY);
+  g.textAlign = "left";
+
+  g.restore();
+  return cv;
+}
+
+function canvasToBlob(cv) {
+  return new Promise((resolve, reject) => {
+    cv.toBlob(b => b ? resolve(b) : reject(new Error("Impossible de créer l’image du reçu.")), "image/png");
+  });
+}
+
+async function downloadReceiptPng(idx) {
+  const d = getReceiptData(idx);
+  if (!d) return;
+  try {
+    const cv = buildReceiptCanvas(d);
+    const blob = await canvasToBlob(cv);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `recu-woyopay-${d.txRef}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2500);
+    toast("Reçu téléchargé en image PNG.", "ok");
+  } catch (e) {
+    toast(e.message || "Erreur de téléchargement.", "err");
+  }
+}
+
+async function shareReceiptPng(idx) {
+  const d = getReceiptData(idx);
+  if (!d) return;
+  try {
+    const cv = buildReceiptCanvas(d);
+    const blob = await canvasToBlob(cv);
+    const file = new File([blob], `recu-woyopay-${d.txRef}.png`, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+      await navigator.share({
+        title: `Reçu WôyôPay ${d.txRef}`,
+        text: `Reçu WôyôPay — ${d.heroAmt} (Réf. ${d.txRef})`,
+        files: [file]
+      });
+      toast("Reçu partagé.", "ok");
+    } else {
+      await downloadReceiptPng(idx);
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+    await downloadReceiptPng(idx);
+  }
+}
+
+function printReceiptPdf(idx) {
+  const d = getReceiptData(idx);
+  if (!d) return;
+  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reçu WôyôPay — ${esc(d.txRef)}</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#e9ede7;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;color:#10261e}
@@ -631,48 +833,27 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 .row strong{color:#10261e;text-align:right;font-weight:600}
 .total-box{margin-top:14px;background:#f4f7f2;border:1px solid #e1e7de;border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
 .total-box span{font-size:13px;font-weight:700;color:#10261e}
-.total-box b{font-size:18px;font-weight:800;color:${out ? "#10261e" : "#0e7a4b"}}
+.total-box b{font-size:18px;font-weight:800;color:${d.out ? "#10261e" : "#0e7a4b"}}
 .foot{margin-top:18px;padding-top:14px;border-top:1px solid #edf0eb;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#7a867e}
-.actions{display:flex;gap:10px;margin-top:14px}
-.btn{flex:1;padding:12px 14px;border-radius:12px;border:0;font-weight:700;font-size:14px;cursor:pointer}
-.btn-p{background:#10261e;color:#fff}
-.btn-s{background:#fff;color:#10261e;border:1px solid #cfd6cb}
-@media print{body{background:#fff;padding:0}.card{box-shadow:none;border:1px solid #d5dbd2}.actions{display:none}}
+@media print{body{background:#fff;padding:0}.card{box-shadow:none;border:1px solid #d5dbd2}}
 </style></head>
 <body><div class="wrap"><div class="card">
   <div class="top">
-    <div class="brand-row"><div class="brand">Wôyô<span>Pay</span></div><div class="badge">${statusTxt}</div></div>
-    <div class="hero-lbl">${out ? "Montant débité" : "Montant reçu"}</div>
-    <div class="hero-amt">${out ? "−" : "+"}${F(total)} FCFA</div>
-    <div class="hero-ref">Réf. ${txRef}</div>
+    <div class="brand-row"><div class="brand">Wôyô<span>Pay</span></div><div class="badge">${esc(d.statusTxt)}</div></div>
+    <div class="hero-lbl">${esc(d.heroLbl)}</div>
+    <div class="hero-amt">${esc(d.heroAmt)}</div>
+    <div class="hero-ref">Réf. ${esc(d.txRef)}</div>
   </div>
   <div class="body">
     <div class="sec">Détails de l’opération</div>
-    <div class="row"><span>Opération</span><strong>${label}</strong></div>
-    <div class="row"><span>Date et heure</span><strong>${esc(dateStr)}</strong></div>
-    ${parties.sender ? `<div class="row"><span>Expéditeur</span><strong>${esc(parties.sender)}</strong></div>` : ""}
-    ${parties.recipient ? `<div class="row"><span>Destinataire</span><strong>${esc(parties.recipient)}</strong></div>` : ""}
-    <div class="row"><span>Montant net</span><strong>${F(amt)} FCFA</strong></div>
-    <div class="row"><span>Frais (0,5 %)</span><strong>${F(fee)} FCFA</strong></div>
-    <div class="total-box"><span>Total opération</span><b>${out ? "−" : "+"}${F(total)} FCFA</b></div>
+    ${d.details.map(x => `<div class="row"><span>${esc(x[0])}</span><strong>${esc(x[1])}</strong></div>`).join("")}
+    <div class="total-box"><span>Total opération</span><b>${esc(d.heroAmt)}</b></div>
     <div class="foot"><span>WôyôPay · Abidjan</span><span>Reçu électronique</span></div>
   </div>
-</div>
-<div class="actions">
-  <button class="btn btn-p" onclick="window.print()">Imprimer / PDF</button>
-  <button class="btn btn-s" onclick="window.close()">Fermer</button>
-</div></div></body></html>`;
-
-  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `recu-woyopay-${txRef}.html`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-  toast("Reçu téléchargé.", "ok");
+</div></div><script>window.onload=function(){setTimeout(function(){window.print()},200)}<\/script></body></html>`;
+  const w = window.open("", "_blank");
+  if (w) { w.document.write(html); w.document.close(); }
+  else toast("Autorisez les pop-ups pour enregistrer en PDF.", "info");
 }
 
 function paint() { $("bal").innerHTML = S.hide ? "••••" : F(S.bal) + "<small> F</small>"; $("eye").innerHTML = ic(S.hide ? "eyeoff" : "eye"); }
