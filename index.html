@@ -392,7 +392,7 @@ function drawQR(text, size) {
 function stopCam() { clearInterval(S.sc); if (S.cam) { S.cam.getTracks().forEach(t => t.stop()); S.cam = null; } }
 function back() { S.cur === "amt" ? go("send", "Transfert d’argent") : ["lim", "pin", "kyc"].includes(S.cur) ? go("set", "Réglages") : go("home"); }
 function go(v, t) {
-  clearInterval(S.tm); stopCam(); shut(); S.cur = v;
+  clearInterval(S.tm); clearInterval(S.pol); stopCam(); shut(); S.cur = v;
   document.querySelectorAll("section").forEach(e => e.hidden = true);
   $("v-" + v).hidden = false;
   $("top").hidden = ["home", "auth", "lock", "scan"].includes(v);
@@ -420,7 +420,7 @@ function dots() {
 }
 function kr() { if (hasBio() && !pinBuf.length) bio(); else key("x"); }
 function lockShow() {
-  pinBuf = ""; clearInterval(S.tm); go("lock");
+  pinBuf = ""; clearInterval(S.tm); clearInterval(S.pol); go("lock");
   $("lgo").innerHTML = logo("woyopay", 64); $("lnum").textContent = "•••• " + S.phone.slice(-4);
   $("kp").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button onclick="key('${n}')">${n}</button>`).join("") +
     `<button class="s" onclick="forgot()">OUBLIÉ ?</button><button onclick="key('0')">0</button>` +
@@ -493,7 +493,7 @@ function chPin() { act(async () => {
 }); }
 function invite() { const d = { title: "WôyôPay", text: "Rejoins-moi sur WôyôPay pour envoyer et recevoir de l’argent.", url: location.origin }; if (navigator.share) navigator.share(d).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(d.url); toast("Lien copié.", "ok"); } }
 
-/* ---------- Accueil ---------- */
+/* ---------- Accueil & Reçus ---------- */
 const LB = { TRANSFER: "Transfert WôyôPay", DEPOSIT: "Rechargement / Dépôt", JEKO_COLLECT: "Rechargement Mobile Money", WITHDRAW: "Retrait chez un point de vente", PAY: "Paiement commerçant", B2C: "Reçu du compte Business", PAYOUT_HOLD: "Transfert mobile money", JEKO_TRANSFER: "Transfert mobile money", PAYOUT_REFUND: "Remboursement" };
 const TILES = [
   ["plus", "Recharger", "#e1e8fb", "go('rec','Recharger mon compte')"],
@@ -505,24 +505,109 @@ const TILES = [
   ["zap", "CIE", "#fff1c9"],
   ["tv", "Canal+ / TV", "#fbe4df"]
 ];
+let TX_CACHE = [];
+
 function rows(a) {
-  if (!a.length) return '<p class="mut" style="padding:16px 0">Aucune opération pour le moment. Cliquez sur Recharger pour alimenter votre compte.</p>';
+  TX_CACHE = Array.isArray(a) ? a : [];
+  if (!TX_CACHE.length) return '<p class="mut" style="padding:16px 0">Aucune opération pour le moment. Cliquez sur Recharger pour alimenter votre compte.</p>';
   const me = "CLIENT_" + S.phone;
-  return a.map(t => {
-    const out = t.FromAcc === me, amt = Number(t.Amount) + (out && t.Type === "TRANSFER" ? Number(t.Fee) : 0);
-    return `<div class="row"><div><b>${LB[t.Type] || t.Type}</b><small>${new Date(t.Ts).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}${t.Status === "REFUNDED" ? " · remboursé" : ""}</small></div><span class="a ${out ? "neg" : "pos"}">${out ? "−" : "+"}${F(amt)} F</span></div>`;
+  return TX_CACHE.map((t, idx) => {
+    const out = t.FromAcc === me;
+    const amt = Number(t.Amount || 0) + (out && t.Type === "TRANSFER" ? Number(t.Fee || 0) : 0);
+    const tsDate = t.Ts ? new Date(t.Ts) : new Date();
+    const dateLabel = isNaN(tsDate.getTime()) ? esc(String(t.Ts || "")) : tsDate.toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    return `<div class="row" style="cursor:pointer" onclick="openReceipt(${idx})"><div><b>${esc(LB[t.Type] || t.Type || "Opération")}</b><small>${dateLabel}${t.Status === "REFUNDED" ? " · remboursé" : ""} · Reçu</small></div><span class="a ${out ? "neg" : "pos"}">${out ? "−" : "+"}${F(amt)} F</span></div>`;
   }).join("");
 }
+
+function openReceipt(idx) {
+  const t = TX_CACHE[idx];
+  if (!t) return;
+  const me = "CLIENT_" + S.phone;
+  const out = t.FromAcc === me;
+  const txRef = esc(t.TxId || t.Id || ("WP-" + (idx + 1)));
+  const label = esc(LB[t.Type] || t.Type || "Opération");
+  const amt = Number(t.Amount || 0);
+  const fee = Number(t.Fee || 0);
+  const total = amt + (out && t.Type === "TRANSFER" ? fee : 0);
+  const dateObj = t.Ts ? new Date(t.Ts) : new Date();
+  const dateStr = isNaN(dateObj.getTime()) ? String(t.Ts || "") : dateObj.toLocaleString("fr-FR");
+  const party = out ? (t.ToName || t.ToAcc || "") : (t.FromName || t.FromAcc || "");
+
+  sheet(`
+    <h3>Reçu de transaction</h3>
+    <div class="kv"><span>Référence</span><b>${txRef}</b></div>
+    <div class="kv"><span>Type</span><b>${label}</b></div>
+    <div class="kv"><span>Date</span><b>${esc(dateStr)}</b></div>
+    ${party ? `<div class="kv"><span>${out ? "Destinataire" : "Expéditeur"}</span><b>${esc(party)}</b></div>` : ""}
+    <div class="kv"><span>Montant</span><b>${F(amt)} FCFA</b></div>
+    <div class="kv"><span>Frais</span><b>${F(fee)} FCFA</b></div>
+    <div class="kv"><span>Total</span><b>${out ? "−" : "+"}${F(total)} FCFA</b></div>
+    <div class="kv"><span>Statut</span><b>${esc(t.Status || "OK")}</b></div>
+    <button class="b" onclick="downloadReceipt(${idx})">Télécharger le reçu</button>
+    <button class="l" onclick="shut()">Fermer</button>
+  `);
+}
+
+function downloadReceipt(idx) {
+  const t = TX_CACHE[idx];
+  if (!t) return;
+  const me = "CLIENT_" + S.phone;
+  const out = t.FromAcc === me;
+  const txRef = esc(t.TxId || t.Id || ("WP-" + (idx + 1)));
+  const label = esc(LB[t.Type] || t.Type || "Opération");
+  const amt = Number(t.Amount || 0);
+  const fee = Number(t.Fee || 0);
+  const total = amt + (out && t.Type === "TRANSFER" ? fee : 0);
+  const dateObj = t.Ts ? new Date(t.Ts) : new Date();
+  const dateStr = isNaN(dateObj.getTime()) ? String(t.Ts || "") : dateObj.toLocaleString("fr-FR");
+  const party = out ? (t.ToName || t.ToAcc || "") : (t.FromName || t.FromAcc || "");
+
+  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Reçu ${txRef}</title>
+<style>body{font-family:system-ui,sans-serif;background:#f2f4ef;padding:24px;color:#10261e}.box{max-width:420px;margin:0 auto;background:#fff;border-radius:16px;padding:24px;border:1px solid #e4e8e1}h1{font-size:20px;margin:0 0 6px}.sub{color:#6b776f;font-size:13px;margin-bottom:18px}.line{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eef1ec;font-size:14px}.tot{font-weight:800;font-size:16px;border-bottom:0;margin-top:6px}@media print{body{background:#fff;padding:0}.box{border:0}}</style></head>
+<body><div class="box"><h1>WôyôPay — Reçu officiel</h1><div class="sub">Réf. ${txRef}</div>
+<div class="line"><span>Opération</span><strong>${label}</strong></div>
+<div class="line"><span>Date</span><strong>${esc(dateStr)}</strong></div>
+${party ? `<div class="line"><span>${out ? "Destinataire" : "Expéditeur"}</span><strong>${esc(party)}</strong></div>` : ""}
+<div class="line"><span>Montant</span><strong>${F(amt)} FCFA</strong></div>
+<div class="line"><span>Frais</span><strong>${F(fee)} FCFA</strong></div>
+<div class="line tot"><span>Total</span><strong>${out ? "−" : "+"}${F(total)} FCFA</strong></div>
+<div class="line"><span>Statut</span><strong>${esc(t.Status || "OK")}</strong></div>
+</div></body></html>`;
+
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `recu-woyopay-${txRef}.html`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  toast("Reçu téléchargé.", "ok");
+}
+
 function paint() { $("bal").innerHTML = S.hide ? "••••" : F(S.bal) + "<small> F</small>"; $("eye").innerHTML = ic(S.hide ? "eyeoff" : "eye"); }
 function toggle() { S.hide = !S.hide; localStorage.setItem("wp_h", S.hide ? "1" : "0"); paint(); }
+
+async function syncHomeData() {
+  if (S.cur !== "home" || !S.token || document.hidden) return;
+  try {
+    const b = await api({ action: "balance", type: "CLIENT" });
+    S.bal = Number(b.balance || 0);
+    S.lim = Number(b.limit || 0);
+    paint();
+    const h = await api({ action: "history", type: "CLIENT" });
+    $("hl").innerHTML = rows(h.items || []);
+  } catch (_) {}
+}
+
 function home() {
   $("chip").textContent = "•••• " + S.phone.slice(-4); $("igear").innerHTML = ic("sliders"); $("iscan").innerHTML = ic("scan");
   $("tiles").innerHTML = TILES.map(t => `<button class="tile ${t[3] ? "" : "soon"}" onclick="${t[3] || "toast('Bientôt disponible')"}"><i style="background:${t[2]}">${ic(t[0])}</i>${t[1]}</button>`).join("");
   paint(); qrLoop("qrbox", "pg", 216);
-  act(async () => {
-    const b = await api({ action: "balance", type: "CLIENT" }); S.bal = b.balance; S.lim = b.limit; paint();
-    $("hl").innerHTML = rows((await api({ action: "history", type: "CLIENT" })).items);
-  });
+  syncHomeData();
+  S.pol = setInterval(syncHomeData, 12000);
 }
 function qrLoop(box, bar, size) {
   let t = 60;
@@ -722,6 +807,7 @@ function paysList() {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) S.hid = Date.now();
   else if (S.phone && S.hid && Date.now() - S.hid > 60000 && !["auth", "lock"].includes(S.cur)) lockShow();
+  else if (!document.hidden && S.cur === "home") syncHomeData();
 });
 $("lp").value = S.phone;
 S.phone ? lockShow() : go("auth");
